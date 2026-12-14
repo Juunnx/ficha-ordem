@@ -167,7 +167,12 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
+const VERSAO='2026-12-14.4';
 const PREFIX='ordem-mesa-juunnx-';
+// avisa quando tem versão nova do site
+setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
+  if(m&&m[1]!==VERSAO&&!$('avisoVersao')){const d=document.createElement('div');d.id='avisoVersao';d.style.cssText='position:fixed;bottom:14px;left:50%;transform:translateX(-50%);background:#8b5cf6;color:#fff;padding:10px 14px;border-radius:10px;z-index:60;display:flex;gap:10px;align-items:center;box-shadow:0 4px 16px rgba(0,0,0,.4)';
+  d.innerHTML='Tem uma versão nova da ficha. <button style="background:#fff;color:#2a1a5e;border:0">Atualizar</button>';d.querySelector('button').onclick=()=>location.reload();document.body.appendChild(d)}}catch{}},60000);
 const KEY='fichaOrdem.v1';
 const KEY_MODO='fichaOrdem.modo';
 function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
