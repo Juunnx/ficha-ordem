@@ -178,7 +178,7 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-14.8';
+const VERSAO='2026-12-14.9';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -380,13 +380,16 @@ function abrirAjuste(t){const v=ficha[t],nome=t==='vida'?'Vida':'PD';
    <div class="row" style="margin-top:10px"><button id="ajDano" style="flex:1;border-color:var(--vida)">Dano / gasto</button><button id="ajCura" style="flex:1">Cura</button></div>
    <div class="lbl" style="margin-top:16px">Temporários (agora: ${Number(v.temp||0)})</div>
    <div class="row"><button id="ajTemp" style="flex:1">+ Somar aos temporários</button><button id="ajTempZ">Zerar</button></div>
-   <p class="dica">Dano tira primeiro dos temporários. Cura não passa do máximo. Temporários somam com os que você já tem.</p>`);
+   <p class="dica">Dano tira primeiro dos temporários. Cura não passa do máximo. Temporários somam com os que você já tem.</p>
+   ${(()=>{const tp=t==='vida'?'lesao':'trauma',T=TESTE[tp],n=Number(ficha.cena[tp])||0;if(!n)return '';
+     return `<div style="border-top:1px solid var(--line);padding-top:10px;margin-top:4px"><div class="lbl">Teste de ${T.nome} · DT atual ${dtTeste(ficha,tp)} (${n} ${tp==='lesao'?(n===1?'rodada':'rodadas'):(n===1?'teste':'testes')})</div><button id="ajResetDT" style="width:100%">Resetar DT do teste de ${T.cap}</button></div>`})()}`);
   const val=()=>Math.abs(parseInt($('ajVal').value)||0);
   setTimeout(()=>$('ajVal').focus(),50);
   $('ajDano').onclick=()=>{const x=val();fecharModal();mexer(t,-x)};
   $('ajCura').onclick=()=>{const x=val();fecharModal();mexer(t,x)};
   $('ajTemp').onclick=()=>{v.temp=Number(v.temp||0)+val();salvar();render();fecharModal()};
   $('ajTempZ').onclick=()=>{v.temp=0;salvar();render();fecharModal()};
+  if($('ajResetDT'))$('ajResetDT').onclick=()=>{const tp=t==='vida'?'lesao':'trauma';ficha.cena[tp]=0;ficha.histTestes=ficha.histTestes.filter(h=>h.tipo!==tp);salvar();render();fecharModal()};
   $('ajVal').onkeydown=e=>{if(e.key==='Enter'){const x=val();fecharModal();mexer(t,-x)}};
 }
 function abrirLimite(){
