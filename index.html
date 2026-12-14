@@ -81,6 +81,19 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 .abas{display:flex;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
 .abas span{border:1px solid var(--line);border-radius:7px;padding:4px 10px;font-size:13px;color:var(--dim)}
 .abas span.on{background:var(--acc);border-color:var(--acc);color:var(--txt)}
+/* início */
+.fgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:12px;margin-bottom:16px}
+.fcard{background:var(--card);border:1px solid var(--line);border-radius:12px;overflow:hidden;cursor:pointer}
+.fcard:hover{border-color:var(--acc)}
+.fcard .fimg{position:relative;aspect-ratio:1/1;background:#2a2238;display:flex;align-items:center;justify-content:center;font-size:46px;color:var(--dim)}
+.fcard .fimg img{width:100%;height:100%;object-fit:cover}
+.fcard .fmenu{position:absolute;top:6px;right:6px;padding:1px 8px;background:rgba(11,10,16,.85)}
+.fcard .tag{position:absolute;left:6px;top:6px;font-size:11px;background:rgba(11,10,16,.85);color:#5fd38d;border-radius:6px;padding:2px 6px}
+.fcard .finfo{padding:8px 10px;display:flex;flex-direction:column;gap:2px}
+.fcard .finfo span{font-size:11px;color:var(--mut);letter-spacing:.4px}
+.fcard.nova{border-style:dashed;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;color:var(--mut);min-height:180px}
+.fcard.nova span{font-size:32px}
+.hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 /* modal */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:50;padding:14px}
 .modal .box{background:var(--card);border:1px solid var(--line);border-radius:12px;width:min(520px,100%);max-height:85vh;display:flex;flex-direction:column}
@@ -100,12 +113,28 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 <body>
 <header>
   <h1>FICHA ORDEM · MESA</h1><span class="sp"></span>
-  <button id="btnPlayer">Minha ficha</button>
-  <button id="btnMestre">Modo mestre</button>
+  <button id="btnInicio" class="hidden">⌂ Início</button>
 </header>
 <main>
+  <!-- INÍCIO -->
+  <section id="viewHome">
+    <div class="row" style="margin-bottom:10px"><b style="font-size:18px">Minhas fichas</b><span class="sp"></span><button id="btnHomeImport">⇪ Importar</button></div>
+    <div class="fgrid" id="homeFichas"></div>
+    <div class="hgrid">
+      <div class="card"><div style="font-weight:600;margin-bottom:6px">🚪 Entrar numa sala</div>
+        <div id="homeSala"></div>
+        <div id="homeEntrarBox"><div class="lbl">Código do mestre e qual ficha vai entrar</div>
+        <div class="row"><input id="homeCodigo" placeholder="K7P-2QM" style="flex:1;min-width:120px;text-transform:uppercase" autocapitalize="characters"><select id="homeSel" style="flex:1;min-width:140px"></select></div>
+        <button class="pri" id="btnHomeEntrar" style="width:100%;margin-top:8px">Entrar</button></div></div>
+      <div class="card"><div style="font-weight:600;margin-bottom:6px">👑 Sou o mestre</div>
+        <div class="lbl">Cria a sala e abre a tela do mestre</div>
+        <button id="btnHomeMestre" style="width:100%;margin-top:8px;border-color:var(--acc)">Criar sala</button></div>
+    </div>
+    <input type="file" id="fileImport" accept=".json" class="hidden">
+  </section>
+
   <!-- PLAYER -->
-  <section id="viewPlayer">
+  <section id="viewPlayer" class="hidden">
     <div class="toolbar">
       <button id="btnModoEditar">✎ Editar</button>
       <button id="btnModoJogar">Jogar</button>
@@ -115,19 +144,7 @@ main{max-width:1100px;margin:0 auto;padding:14px}
       <section>
         <div class="card">
           <div class="abas"><span>Perícias</span><span>Habilidades</span><span>Rituais</span><span>Inventário</span><span>Lesão e trauma</span><span class="on">Sessão</span></div>
-          <div class="lbl">Sala da sessão</div>
-          <div class="row">
-            <input id="codigo" placeholder="Código da sala (ex.: K7P-2QM)" style="max-width:220px;text-transform:uppercase" autocapitalize="characters">
-            <button class="pri" id="btnEntrar">Entrar na sala</button>
-            <button id="btnSair" class="hidden">Sair</button>
-          </div>
-          <p class="status" id="stPlayer">Fora de sala. A ficha fica salva neste aparelho.</p>
-          <div class="lbl" style="margin-top:14px">Backup</div>
-          <div class="row">
-            <button id="btnExport">Exportar ficha</button>
-            <button id="btnImport">Importar ficha</button><input type="file" id="fileImport" accept=".json" class="hidden">
-          </div>
-          <p class="small">Exporte de vez em quando: se você trocar de aparelho ou limpar o navegador, é o arquivo que guarda sua ficha.</p>
+          <div id="sessao"></div>
           <p class="small" style="margin-top:14px;color:var(--dim)">As outras abas chegam nas próximas etapas.</p>
         </div>
       </section>
@@ -180,7 +197,7 @@ function calc(f){
   const limBase=s?1:n;
   return{pv,pd,defesa:10+Number(a.agi)+Number(b.defesa||0),limBase,limite:Math.max(0,limBase+Number(b.limite||0)+Number(f.limiteTemp||0)),desloc:9+Number(b.desloc||0)};
 }
-function aplicarCalc(){const c=calc(ficha);ficha.vida.max=c.pv.total;ficha.pd.max=c.pd.total;ficha.vida.atual=Math.min(ficha.vida.atual,ficha.vida.max);ficha.pd.atual=Math.min(ficha.pd.atual,ficha.pd.max);ficha.defesa=c.defesa;ficha.limite=c.limite;ficha.desloc=c.desloc;return c}
+function aplicarCalc(f=ficha){const c=calc(f);f.vida.max=c.pv.total;f.pd.max=c.pd.total;f.vida.atual=Math.min(f.vida.atual,f.vida.max);f.pd.atual=Math.min(f.pd.atual,f.pd.max);f.defesa=c.defesa;f.limite=c.limite;f.desloc=c.desloc;return c}
 
 // ---------- dados da biblioteca ----------
 let ORIGENS=[],TRILHAS=[...TRILHAS_SOBREV];
@@ -195,14 +212,20 @@ const novaFicha=()=>({id:crypto.randomUUID(),nome:'',jogador:'',imagem:'',classe
 function normalizar(f){const n=novaFicha();f={...n,...f};f.atrib={...n.atrib,...(f.atrib||{})};
   if(!Array.isArray(f.origens))f.origens=['',''];while(f.origens.length<2)f.origens.push('');
   f.vida={...n.vida,...(f.vida||{})};f.pd={...n.pd,...(f.pd||{})};f.bonus={...n.bonus,...(f.bonus||{})};return f}
-let ficha;
-try{ficha=normalizar(JSON.parse(localStorage.getItem(KEY))||{})}catch{ficha=novaFicha()}
-function salvar(){aplicarCalc();ficha.atualizado=Date.now();try{localStorage.setItem(KEY,JSON.stringify(ficha))}catch(e){alert('Não deu pra salvar: o navegador está sem espaço. Tente uma imagem menor.')} enviar();}
-let modoFicha=localStorage.getItem(KEY_MODO)||(ficha.nome?'jogar':'editar');
+const KEY_LISTA='fichaOrdem.fichas',KEY_ABERTA='fichaOrdem.aberta';
+let fichas=[];
+try{fichas=(JSON.parse(localStorage.getItem(KEY_LISTA))||[]).map(normalizar)}catch{}
+if(!fichas.length){try{const old=JSON.parse(localStorage.getItem(KEY));if(old&&(old.nome||old.classe||old.vida)){fichas.push(normalizar(old));}}catch{}}
+let ficha=fichas.find(f=>f.id===localStorage.getItem(KEY_ABERTA))||null;
+function gravar(){try{localStorage.setItem(KEY_LISTA,JSON.stringify(fichas))}catch(e){alert('Não deu pra salvar: o navegador está sem espaço. Tente imagens menores ou apague fichas que não usa.')}}
+function salvar(f=ficha){if(!f)return;aplicarCalc(f);f.atualizado=Date.now();const i=fichas.findIndex(x=>x.id===f.id);if(i<0)fichas.push(f);else fichas[i]=f;gravar();if(typeof salaFichaId!=='undefined'&&f.id===salaFichaId)enviar();}
+gravar();
+let modoFicha=localStorage.getItem(KEY_MODO)||'editar';
 const editando=()=>modoFicha==='editar';
 
 // ---------- render do painel ----------
 function render(){
+  if(!ficha||tela!=='ficha')return;
   $('btnModoEditar').classList.toggle('on',editando());$('btnModoJogar').classList.toggle('on',!editando());
   const f=ficha,E=editando(),P=[];
   // imagem
@@ -319,16 +342,14 @@ $('btnModoEditar').onclick=()=>{modoFicha='editar';localStorage.setItem(KEY_MODO
 $('btnModoJogar').onclick=()=>{modoFicha='jogar';localStorage.setItem(KEY_MODO,modoFicha);render()};
 
 // ---------- backup ----------
-$('btnExport').onclick=()=>{const b=new Blob([JSON.stringify(ficha,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(ficha.nome||'ficha')+'.json';a.click();URL.revokeObjectURL(a.href)};
-$('btnImport').onclick=()=>$('fileImport').click();
-$('fileImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.vida||!d.pd)throw 0;ficha=normalizar(d);salvar();render();alert('Ficha importada.')}catch{alert('Esse arquivo não é uma ficha válida.')}finally{e.target.value=''}};
-
+function exportar(f){const b=new Blob([JSON.stringify(f,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(f.nome||'ficha')+'.json';a.click();URL.revokeObjectURL(a.href)}
+$('fileImport').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{const d=JSON.parse(await fl.text());if(!d.vida||!d.pd)throw 0;const f=normalizar(d);if(fichas.some(x=>x.id===f.id)){if(!confirm('Essa ficha já existe aqui. Importar como uma cópia nova?'))return;f.id=crypto.randomUUID()}fichas.push(f);gravar();renderHome();alert('Ficha importada: '+(f.nome||'Sem nome'))}catch{alert('Esse arquivo não é uma ficha válida.')}finally{e.target.value=''}};
 
 // ---------- dano, cura e temporários ----------
-function mexer(t,d){const v=ficha[t];
+function mexer(t,d,f=ficha){const v=f[t];
   if(d<0){let dano=-d;const usaTemp=Math.min(Number(v.temp||0),dano);v.temp=Number(v.temp||0)-usaTemp;dano-=usaTemp;v.atual=Math.max(0,v.atual-dano)}
   else v.atual=Math.min(v.max,v.atual+d);
-  salvar();render()}
+  salvar(f);if(ficha&&f.id===ficha.id)render();renderHome()}
 function caixa(tit,html){$('mTit').textContent=tit;$('mBusca').classList.add('hidden');$('mCorpo').className='corpo';$('mCorpo').innerHTML=html;$('modal').classList.remove('hidden')}
 function abrirAjuste(t){const v=ficha[t],nome=t==='vida'?'Vida':'PD';
   caixa(nome,`<div class="lbl">Valor</div><input id="ajVal" type="number" inputmode="numeric" placeholder="ex.: 7">
@@ -354,23 +375,23 @@ function abrirLimite(){
 }
 // ---------- conexão player ----------
 const KEY_SALA='fichaOrdem.sala';
-let peerP=null,conn=null,salaAtual=null,tentarDeNovo=null,ping=null;
-function stP(t,c=''){$('stPlayer').className='status '+c;$('stPlayer').textContent=t}
-function enviar(){if(conn&&conn.open){const {imagem,...semImg}=ficha;conn.send({tipo:'ficha',ficha:semImg})}}
+let peerP=null,conn=null,salaAtual=null,salaFichaId=null,tentarDeNovo=null,ping=null,statusSala={t:'',c:''};
+function stP(t,c=''){statusSala={t,c};const el=$('stPlayer');if(el){el.className='status '+c;el.textContent=t}}
+const fichaDaSala=()=>fichas.find(f=>f.id===salaFichaId);
+function enviar(){const f=fichaDaSala();if(conn&&conn.open&&f){const {imagem,...semImg}=f;conn.send({tipo:'ficha',ficha:semImg})}}
 function fmt(c){return c.slice(0,3)+'-'+c.slice(3)}
-function entrar(code,auto=false){
-  limparP(); salaAtual=code; try{localStorage.setItem(KEY_SALA,code)}catch{}
-  $('btnSair').classList.remove('hidden');
-  stP(auto?'Reconectando à sala '+fmt(code)+'…':'Conectando…');
+function entrar(code,fichaId,auto=false){
+  limparP(); salaAtual=code; salaFichaId=fichaId; try{localStorage.setItem(KEY_SALA,JSON.stringify({code,fichaId}))}catch{}
+  stP(auto?'Reconectando à sala '+fmt(code)+'…':'Conectando…'); renderSessao(); renderHome();
   peerP=new Peer();
   peerP.on('open',()=>{
-    conn=peerP.connect(PREFIX+code,{reliable:true,metadata:{fichaId:ficha.id}});
-    conn.on('open',()=>{stP('Na sala '+fmt(code)+'. O mestre está vendo sua ficha.','ok');enviar();
+    conn=peerP.connect(PREFIX+code,{reliable:true,metadata:{fichaId}});
+    conn.on('open',()=>{stP('Na sala '+fmt(code)+'. O mestre está vendo esta ficha.','ok');enviar();renderSessao();renderHome();
       ping=setInterval(()=>{if(conn&&conn.open)conn.send({tipo:'ping'})},5000)});
     conn.on('data',m=>{
       if(m&&m.tipo==='expulso'){sairDaSala();stP('O mestre removeu você da sala.','err');return}
       if(m&&m.tipo==='fechada'){sairDaSala();stP('O mestre fechou a sala.');return}
-      if(m&&m.tipo==='ajuste'&&(m.campo==='vida'||m.campo==='pd')){const v=ficha[m.campo];v.atual=Math.min(v.max,Math.max(-99,v.atual+(Number(m.delta)||0)));salvar();render()}
+      if(m&&m.tipo==='ajuste'&&(m.campo==='vida'||m.campo==='pd')){const f=fichaDaSala();if(f){mexer(m.campo,Number(m.delta)||0,f)}}
     });
     conn.on('close',()=>reconectar());
   });
@@ -380,16 +401,30 @@ function entrar(code,auto=false){
     reconectar();
   });
 }
-function reconectar(){ if(!salaAtual||tentarDeNovo) return; clearInterval(ping); tentarDeNovo=setTimeout(()=>{tentarDeNovo=null; if(salaAtual) entrar(salaAtual,true)},4000) }
+function reconectar(){ if(!salaAtual||tentarDeNovo) return; clearInterval(ping); tentarDeNovo=setTimeout(()=>{tentarDeNovo=null; if(salaAtual) entrar(salaAtual,salaFichaId,true)},4000) }
 function limparP(){clearInterval(ping);clearTimeout(tentarDeNovo);tentarDeNovo=null;try{conn&&conn.open&&conn.send({tipo:'saiu'})}catch{} try{conn&&conn.close()}catch{} try{peerP&&peerP.destroy()}catch{} conn=null;peerP=null}
-function sairDaSala(){salaAtual=null;try{localStorage.removeItem(KEY_SALA)}catch{} limparP();$('btnSair').classList.add('hidden');stP('Fora de sala. A ficha fica salva neste aparelho.')}
-$('btnEntrar').onclick=()=>{
-  const code=$('codigo').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
-  if(code.length!==6){stP('Digite o código de 6 letras/números que o mestre passou.','err');return}
-  entrar(code);
-};
-$('btnSair').onclick=sairDaSala;
+function sairDaSala(){salaAtual=null;salaFichaId=null;try{localStorage.removeItem(KEY_SALA)}catch{} limparP();stP('');renderSessao();renderHome()}
+const lerCodigo=v=>String(v||'').trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
 window.addEventListener('pagehide',()=>{try{conn&&conn.open&&conn.send({tipo:'saiu'})}catch{}});
+
+// aba Sessão dentro da ficha
+function renderSessao(){
+  const el=$('sessao');if(!el||!ficha)return;
+  if(salaAtual&&salaFichaId===ficha.id){
+    el.innerHTML=`<div class="lbl">Sala da sessão</div><p class="status ${statusSala.c}" id="stPlayer">${esc(statusSala.t)}</p><button id="btnSair">Sair da sala</button>`;
+  } else if(salaAtual){
+    const o=fichaDaSala();
+    el.innerHTML=`<div class="lbl">Sala da sessão</div><p class="status">A ficha <b>${esc(o?o.nome||'Sem nome':'?')}</b> está na sala ${fmt(salaAtual)}. Só uma ficha pode estar numa sala por vez.</p><button id="btnTrocar">Trocar para esta ficha</button> <button id="btnSair">Sair da sala</button>`;
+  } else {
+    el.innerHTML=`<div class="lbl">Sala da sessão</div><div class="row"><input id="codigo" placeholder="Código da sala (ex.: K7P-2QM)" style="max-width:220px;text-transform:uppercase" autocapitalize="characters"><button class="pri" id="btnEntrar">Entrar com esta ficha</button></div><p class="status ${statusSala.c}" id="stPlayer">${esc(statusSala.t||'Fora de sala.')}</p>`;
+  }
+}
+document.addEventListener('click',e=>{
+  const id=e.target.id;
+  if(id==='btnEntrar'){const c=lerCodigo($('codigo').value);if(c.length!==6){stP('Digite o código de 6 letras/números que o mestre passou.','err');return}entrar(c,ficha.id)}
+  if(id==='btnSair')sairDaSala();
+  if(id==='btnTrocar')entrar(salaAtual,ficha.id);
+});
 
 // ---------- mestre ----------
 const KEY_MESA='fichaOrdem.mesa';
@@ -449,6 +484,53 @@ $('btnFechar').onclick=()=>{
 };
 checagem=setInterval(()=>{if(players.size)renderMesa()},5000);
 
+
+// ---------- telas: início, ficha, mestre ----------
+let tela='home';
+function irPara(t){tela=t;$('viewHome').classList.toggle('hidden',t!=='home');$('viewPlayer').classList.toggle('hidden',t!=='ficha');$('viewMestre').classList.toggle('hidden',t!=='mestre');
+  $('btnInicio').classList.toggle('hidden',t==='home');
+  if(t==='home')renderHome();if(t==='ficha'){render();renderSessao()}if(t==='mestre')renderMesa();
+  const h=t==='mestre'?'#mestre':t==='ficha'?'#ficha':'';if(location.hash!==h)history.replaceState(null,'',location.pathname+h);window.scrollTo(0,0)}
+function abrirFicha(id){ficha=fichas.find(f=>f.id===id)||null;if(!ficha)return irPara('home');localStorage.setItem(KEY_ABERTA,id);irPara('ficha')}
+$('btnInicio').onclick=()=>irPara('home');
+
+function renderHome(){
+  const el=$('homeFichas');if(!el)return;
+  el.innerHTML=fichas.map(f=>{const img=f.imagem&&f.imagem.startsWith('data:image/')?`<img src="${f.imagem}" alt="">`:'<span>👤</span>';
+    const sala=salaAtual&&salaFichaId===f.id?`<span class="tag">● na sala</span>`:'';
+    return `<div class="fcard" data-abrir="${esc(f.id)}"><div class="fimg">${img}${sala}<button class="fmenu" data-menu="${esc(f.id)}">⋯</button></div><div class="finfo"><b>${esc(f.nome||'Sem nome')}</b><span>${esc(f.classe?f.classe.toUpperCase()+' · '+(ehSobrev(f)?'ESTÁGIO ':'NÍVEL ')+f.nivel:'SEM CLASSE')}</span></div></div>`}).join('')
+    +`<div class="fcard nova" id="btnNova"><span>+</span>Nova ficha</div>`;
+  const sel=$('homeSel'),antes=sel.value;
+  sel.innerHTML=fichas.length?fichas.map(f=>`<option value="${esc(f.id)}">${esc(f.nome||'Sem nome')}</option>`).join(''):'<option value="">Crie uma ficha primeiro</option>';
+  if(fichas.some(f=>f.id===antes))sel.value=antes;
+  $('homeSala').innerHTML=salaAtual?`<p class="status ${statusSala.c}">${esc(fichaDaSala()?.nome||'Ficha')}: ${esc(statusSala.t)}</p><button id="btnSair">Sair da sala</button>`:'';
+  $('homeEntrarBox').classList.toggle('hidden',!!salaAtual);
+  $('btnHomeMestre').textContent=codeM?'Voltar para a sala '+fmt(codeM):'Criar sala';
+}
+$('homeFichas').addEventListener('click',e=>{
+  const m=e.target.closest('[data-menu]');if(m){e.stopPropagation();menuFicha(m.dataset.menu);return}
+  if(e.target.closest('#btnNova')){const f=normalizar({});fichas.push(f);gravar();localStorage.setItem(KEY_MODO,'editar');modoFicha='editar';abrirFicha(f.id);return}
+  const a=e.target.closest('[data-abrir]');if(a)abrirFicha(a.dataset.abrir);
+});
+function menuFicha(id){const f=fichas.find(x=>x.id===id);if(!f)return;
+  caixa(f.nome||'Sem nome',`<div style="display:flex;flex-direction:column;gap:8px"><button data-acao="abrir">Abrir</button><button data-acao="duplicar">Duplicar</button><button data-acao="exportar">Exportar (backup)</button><button data-acao="apagar" style="border-color:#ff6b6b;color:#ff6b6b">Apagar</button></div>`);
+  $('mCorpo').onclick=e=>{const b=e.target.closest('[data-acao]');if(!b)return;const ac=b.dataset.acao;
+    if(ac==='abrir'){fecharModal();abrirFicha(id)}
+    if(ac==='duplicar'){const c=normalizar(JSON.parse(JSON.stringify(f)));c.id=crypto.randomUUID();c.nome=(f.nome||'Sem nome')+' (cópia)';fichas.push(c);gravar();fecharModal();renderHome()}
+    if(ac==='exportar'){exportar(f)}
+    if(ac==='apagar'){if(!confirm(`Apagar a ficha "${f.nome||'Sem nome'}"? Isso não pode ser desfeito. Se quiser guardar, exporte antes.`))return;
+      if(salaFichaId===id)sairDaSala();fichas=fichas.filter(x=>x.id!==id);gravar();if(ficha&&ficha.id===id)ficha=null;fecharModal();renderHome()}
+  }}
+$('btnHomeImport').onclick=()=>$('fileImport').click();
+$('btnHomeEntrar').onclick=()=>{const c=lerCodigo($('homeCodigo').value),id=$('homeSel').value;
+  if(!id){alert('Crie uma ficha primeiro.');return} if(c.length!==6){alert('Digite o código de 6 letras/números que o mestre passou.');return}
+  entrar(c,id)};
+$('btnHomeMestre').onclick=()=>{irPara('mestre');if(!codeM)$('btnCriar').click()};
+
+// ---------- início ----------
+try{const m=JSON.parse(localStorage.getItem(KEY_MESA)||'null');if(m&&m.code){for(const [id,f] of m.fichas||[])players.set(id,{conn:null,ficha:f,visto:0});abrirSala(m.code)}}catch{}
+try{const raw=localStorage.getItem(KEY_SALA);if(raw){let s;try{s=JSON.parse(raw)}catch{s={code:raw,fichaId:fichas[0]?.id}}if(s&&s.code&&fichas.some(f=>f.id===s.fichaId))entrar(s.code,s.fichaId,true)}}catch{}
+irPara(location.hash==='#mestre'?'mestre':(location.hash==='#ficha'&&ficha)?'ficha':'home');
 </script>
 </body>
 </html>
