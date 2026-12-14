@@ -178,7 +178,7 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-14.7';
+const VERSAO='2026-12-14.8';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -226,10 +226,10 @@ const acharTrilha=n=>TRILHAS.find(t=>t.nome===n);
 
 // ---------- ficha ----------
 const novaFicha=()=>({id:crypto.randomUUID(),nome:'',jogador:'',imagem:'',classe:'',origens:['',''],trilha:'',patente:'Recruta',afinidade:'',nivel:1,nex:0,
-  atrib:{agi:1,for:1,int:1,pre:1,vig:1},vida:{atual:0,max:0,temp:0},pd:{atual:0,max:0,temp:0},bonus:{vida:0,pd:0,defesa:0,limite:0,desloc:0},limiteTemp:0,cena:{lesao:0,trauma:0},atualizado:Date.now()});
+  atrib:{agi:1,for:1,int:1,pre:1,vig:1},vida:{atual:0,max:0,temp:0},pd:{atual:0,max:0,temp:0},bonus:{vida:0,pd:0,defesa:0,limite:0,desloc:0},limiteTemp:0,cena:{lesao:0,trauma:0},traumaPendente:false,histTestes:[],atualizado:Date.now()});
 function normalizar(f){const n=novaFicha();f={...n,...f};f.atrib={...n.atrib,...(f.atrib||{})};
   if(!Array.isArray(f.origens))f.origens=['',''];while(f.origens.length<2)f.origens.push('');
-  f.vida={...n.vida,...(f.vida||{})};f.pd={...n.pd,...(f.pd||{})};f.bonus={...n.bonus,...(f.bonus||{})};f.cena={...n.cena,...(f.cena||{})};return f}
+  f.vida={...n.vida,...(f.vida||{})};f.pd={...n.pd,...(f.pd||{})};f.bonus={...n.bonus,...(f.bonus||{})};f.cena={...n.cena,...(f.cena||{})};if(!Array.isArray(f.histTestes))f.histTestes=[];return f}
 const KEY_LISTA='fichaOrdem.fichas',KEY_ABERTA='fichaOrdem.aberta';
 let fichas=[];
 try{fichas=(JSON.parse(localStorage.getItem(KEY_LISTA))||[]).map(normalizar)}catch{}
@@ -278,7 +278,7 @@ function render(){
   // vida / pd / defesa / limite
   const c=aplicarCalc();
   const barra=(t,cor,l)=>{const v=f[t],tmp=Number(v.temp||0),pct=v.max>0?Math.max(0,Math.min(100,v.atual/v.max*100)):0;
-    if(v.max>0&&v.atual<=0&&tmp<=0){const tp=t==='vida'?'lesao':'trauma',T=TESTE[tp],dt=dtTeste(f,tp);
+    if(v.max>0&&v.atual<=0&&tmp<=0&&(t==='vida'||f.traumaPendente)){const tp=t==='vida'?'lesao':'trauma',T=TESTE[tp],dt=dtTeste(f,tp);
       return `<div class="lbl">${l}</div><div class="vit" style="margin-bottom:10px"><button data-t="${t}" data-d="-1">−</button><div class="caido ${T.cl}" data-teste="${tp}">Fazer Teste de ${T.cap}</div><button data-t="${t}" data-d="1">+</button></div>`}
     return `<div class="lbl" style="display:flex;justify-content:space-between"><span>${l}</span>${tmp?`<span style="color:var(--acc2)">+${tmp} temp.</span>`:''}</div>
     <div class="vit" style="margin-bottom:10px"><button data-t="${t}" data-d="-1">−</button><div class="bar" data-ajuste="${t}" style="cursor:pointer"><i style="width:${pct}%;background:${cor}"></i><span>${v.atual} / ${v.max}${tmp?` <small style="color:var(--acc2);font-weight:400">&nbsp;+${tmp}</small>`:''}</span></div><button data-t="${t}" data-d="1">+</button></div>`};
@@ -368,10 +368,12 @@ function exportar(f){const b=new Blob([JSON.stringify(f,null,2)],{type:'applicat
 $('fileImport').onchange=async e=>{const fl=e.target.files[0];if(!fl)return;try{const d=JSON.parse(await fl.text());if(!d.vida||!d.pd)throw 0;const f=normalizar(d);if(fichas.some(x=>x.id===f.id)){if(!confirm('Essa ficha já existe aqui. Importar como uma cópia nova?'))return;f.id=crypto.randomUUID()}fichas.push(f);gravar();renderHome();alert('Ficha importada: '+(f.nome||'Sem nome'))}catch{alert('Esse arquivo não é uma ficha válida.')}finally{e.target.value=''}};
 
 // ---------- dano, cura e temporários ----------
-function mexer(t,d,f=ficha){const v=f[t];
-  if(d<0){let dano=-d;const usaTemp=Math.min(Number(v.temp||0),dano);v.temp=Number(v.temp||0)-usaTemp;dano-=usaTemp;v.atual=Math.max(0,v.atual-dano)}
-  else v.atual=Math.min(v.max,v.atual+d);
-  salvar(f);if(ficha&&f.id===ficha.id)render();renderHome()}
+function mexer(t,d,f=ficha,local=true){const v=f[t];let abrir=false;
+  if(d<0){const antes=v.atual;let dano=-d;const usaTemp=Math.min(Number(v.temp||0),dano);v.temp=Number(v.temp||0)-usaTemp;dano-=usaTemp;v.atual=Math.max(0,v.atual-dano);
+    // trauma: zerou agora, ou sofreu dano mental já em 0
+    if(t==='pd'&&v.max>0&&v.atual<=0&&Number(v.temp||0)<=0&&(dano>0||antes<=0)){abrir=antes<=0&&f.traumaPendente===false;f.traumaPendente=true}}
+  else{v.atual=Math.min(v.max,v.atual+d);if(t==='pd'&&v.atual>0)f.traumaPendente=false}
+  salvar(f);if(ficha&&f.id===ficha.id){render();if(abrir&&local&&tela==='ficha')abrirTeste('trauma')}renderHome()}
 function caixa(tit,html){$('mTit').textContent=tit;$('mBusca').classList.add('hidden');$('mCorpo').className='corpo';$('mCorpo').innerHTML=html;$('modal').classList.remove('hidden')}
 function abrirAjuste(t){const v=ficha[t],nome=t==='vida'?'Vida':'PD';
   caixa(nome,`<div class="lbl">Valor</div><input id="ajVal" type="number" inputmode="numeric" placeholder="ex.: 7">
@@ -381,11 +383,11 @@ function abrirAjuste(t){const v=ficha[t],nome=t==='vida'?'Vida':'PD';
    <p class="dica">Dano tira primeiro dos temporários. Cura não passa do máximo. Temporários somam com os que você já tem.</p>`);
   const val=()=>Math.abs(parseInt($('ajVal').value)||0);
   setTimeout(()=>$('ajVal').focus(),50);
-  $('ajDano').onclick=()=>{mexer(t,-val());fecharModal()};
-  $('ajCura').onclick=()=>{mexer(t,val());fecharModal()};
+  $('ajDano').onclick=()=>{const x=val();fecharModal();mexer(t,-x)};
+  $('ajCura').onclick=()=>{const x=val();fecharModal();mexer(t,x)};
   $('ajTemp').onclick=()=>{v.temp=Number(v.temp||0)+val();salvar();render();fecharModal()};
   $('ajTempZ').onclick=()=>{v.temp=0;salvar();render();fecharModal()};
-  $('ajVal').onkeydown=e=>{if(e.key==='Enter'){mexer(t,-val());fecharModal()}};
+  $('ajVal').onkeydown=e=>{if(e.key==='Enter'){const x=val();fecharModal();mexer(t,-x)}};
 }
 function abrirLimite(){
   caixa('Limite de PD',`<p class="small" style="margin-top:0">Ajuste temporário, para efeitos de um turno ou de uma cena (ex.: Mente Instável, ritual retido).</p>
@@ -397,28 +399,39 @@ function abrirLimite(){
 }
 
 // ---------- testes de lesão e trauma ----------
-function abrirTeste(tp){const f=ficha,T=TESTE[tp];
-  const desenhar=(msg='')=>{const ant=Number(f.cena[tp])||0,dt=dtTeste(f,tp),prox=dtTeste(f,tp,ant+1),trans=tp==='trauma'&&f.classe==='Transformado';
+function abrirTeste(tp){const f=ficha,T=TESTE[tp],les=tp==='lesao';
+  const desenhar=(msg='',d20=null)=>{const ant=Number(f.cena[tp])||0,dt=dtTeste(f,tp),prox=dtTeste(f,tp,ant+1),trans=tp==='trauma'&&f.classe==='Transformado';
+    const pode=f.histTestes.some(h=>h.tipo===tp);
+    const tabela=d20!==null?`<div style="background:var(--in);border:1px solid var(--line);border-radius:8px;padding:10px;margin-top:10px">
+        <div class="lbl">Role 1d20 na tabela de ${T.tab}</div>
+        <div class="row"><button data-res="d20">Rolar d20</button><b style="font-size:24px;min-width:34px;text-align:center">${d20||''}</b><span class="small">${d20?'':'ou use o dado físico'}</span></div>
+        ${les?'':`<button data-res="fechar" class="pri" style="width:100%;margin-top:10px">Ok, anotei o trauma</button>`}</div>`:'';
     caixa(`Teste de ${T.cap} — DT ${dt}`,`<p style="margin-top:0">Role <b>${T.per}</b> (${T.atr}).${trans?' <span class="small">Transformado: a DT de trauma só sobe a cada 2 testes.</span>':''}</p>
      <div style="background:var(--in);border:1px dashed #4a4560;border-radius:8px;padding:9px;color:var(--dim);text-align:center;margin-bottom:12px">Rolar pela ficha (etapa 3, com as perícias)</div>
-     <div class="lbl">${msg?'Próximo teste (DT '+dt+'), rolei e o resultado foi:':'Rolei com dado físico, o resultado foi:'}</div>
+     <div class="lbl">${msg&&les?'Próxima rodada (DT '+dt+'), rolei e o resultado foi:':'Rolei com dado físico, o resultado foi:'}</div>
      <div class="row" style="flex-wrap:nowrap"><button data-res="passou" style="flex:1;border-color:#5fd38d">Passei</button><button data-res="falhou" style="flex:1;border-color:var(--vida)">Falhei</button><button data-res="nat20" style="flex:1;border-color:var(--acc2)">20 natural</button></div>
-     ${msg||`<p class="small" style="line-height:1.6">Passei: nenhuma ${T.nome}, próxima DT ${prox}<br>Falhei: role na tabela de ${T.tab}, próxima DT ${prox}<br>20 natural: sai do estado com 1 ${T.rn}</p>`}
+     ${msg||`<p class="small" style="line-height:1.6">${les?`Passei: nenhuma lesão, continua morrendo, próxima DT ${prox}<br>Falhei: role na tabela de lesões, próxima DT ${prox}`:`Passei: nada acontece, continua com 0 PD<br>Falhei: role na tabela de traumas, continua com 0 PD`}<br>20 natural: volta com 1 ${T.rn}</p>`}
+     ${tabela}
      <div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px">
-      <div class="lbl">Testes de ${T.nome} nesta cena: ${ant}</div>
-      <div class="row" style="flex-wrap:nowrap">${f.ultimoTeste&&f.ultimoTeste.tipo===tp?'<button data-res="refazer" style="flex:1">Refazer teste</button>':''}<button data-res="curar" style="flex:1">Ajustar ${T.rn}</button><button data-res="encerrar" style="flex:1">Encerrar cena</button></div>
+      <div class="lbl">${les?'Rodadas morrendo':'Testes de trauma na cena'}: ${ant}</div>
+      <div class="row" style="flex-wrap:nowrap">${pode?'<button data-res="refazer" style="flex:1">Refazer teste</button>':''}<button data-res="curar" style="flex:1">Ajustar ${T.rn}</button><button data-res="encerrar" style="flex:1">Encerrar cena</button></div>
      </div>`);
-    $('mCorpo').onclick=e=>{const b=e.target.closest('[data-res]');if(!b||b.disabled)return;const r=b.dataset.res;
+    $('mCorpo').onclick=e=>{const b=e.target.closest('[data-res]');if(!b)return;const r=b.dataset.res;
       if(r==='curar'){fecharModal();abrirAjuste(T.rec);return}
-      if(r==='encerrar'){if(!confirm('Encerrar a cena? Os testes de lesão e trauma voltam a zero.'))return;f.cena={lesao:0,trauma:0};f.ultimoTeste=null;salvar();render();fecharModal();return}
-      if(r==='refazer'){const u=f.ultimoTeste;if(u){f.cena[tp]=u.antes;f[T.rec].atual=u.atual;f.ultimoTeste=null;salvar();render()}desenhar();return}
-      f.ultimoTeste={tipo:tp,antes:Number(f.cena[tp])||0,atual:f[T.rec].atual};
+      if(r==='fechar'){fecharModal();return}
+      if(r==='d20'){desenhar(msg,1+Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]%20));return}
+      if(r==='encerrar'){if(!confirm('Encerrar a cena? Os testes de lesão e trauma voltam a zero.'))return;f.cena={lesao:0,trauma:0};f.histTestes=[];salvar();render();fecharModal();return}
+      if(r==='refazer'){for(let i=f.histTestes.length-1;i>=0;i--){const h=f.histTestes[i];if(h.tipo!==tp)continue;f.histTestes.splice(i,1);f.cena[tp]=h.antes;f[T.rec].atual=h.atual;if(!les)f.traumaPendente=true;break}
+        salvar();render();desenhar();return}
+      f.histTestes.push({tipo:tp,antes:Number(f.cena[tp])||0,atual:f[T.rec].atual});if(f.histTestes.length>50)f.histTestes.shift();
       f.cena[tp]=(Number(f.cena[tp])||0)+1;
-      if(r==='nat20')f[T.rec].atual=1;
+      if(r==='nat20'){f[T.rec].atual=1;if(!les)f.traumaPendente=false;salvar();render();fecharModal();return}
+      if(!les)f.traumaPendente=false;
       salvar();render();
-      desenhar(r==='passou'?`<p class="ok" style="font-weight:600">Passou: nenhuma ${T.nome} desta vez. Próximo teste: DT ${prox}.</p>`
-        :r==='falhou'?`<p class="err" style="font-weight:600">Falhou: role na tabela de ${T.tab}. Próximo teste: DT ${prox}.</p>`
-        :`<p style="color:var(--acc2);font-weight:600">20 natural: sai do estado com 1 ${T.rn}.</p>`);
+      if(!les&&r==='passou'){fecharModal();return}
+      if(!les&&r==='falhou'){desenhar(`<p class="err" style="font-weight:600">Falhou: sofre um trauma. Próximo teste de trauma na cena: DT ${prox}.</p>`,0);return}
+      desenhar(r==='passou'?`<p class="ok" style="font-weight:600">Passou: nenhuma lesão, continua morrendo. Próxima rodada: DT ${prox}.</p>`
+        :`<p class="err" style="font-weight:600">Falhou: role na tabela de lesões. Próxima rodada: DT ${prox}.</p>`,r==='falhou'?0:null);
     }};
   desenhar();
 }
@@ -440,8 +453,8 @@ function entrar(code,fichaId,auto=false){
     conn.on('data',m=>{
       if(m&&m.tipo==='expulso'){sairDaSala();stP('O mestre removeu você da sala.','err');return}
       if(m&&m.tipo==='fechada'){sairDaSala();stP('O mestre fechou a sala.');return}
-      if(m&&m.tipo==='encerrarCena'){const f=fichaDaSala();if(f){f.cena={lesao:0,trauma:0};f.ultimoTeste=null;salvar(f);if(ficha&&ficha.id===f.id)render()}return}
-      if(m&&m.tipo==='ajuste'&&(m.campo==='vida'||m.campo==='pd')){const f=fichaDaSala();if(f){mexer(m.campo,Number(m.delta)||0,f)}}
+      if(m&&m.tipo==='encerrarCena'){const f=fichaDaSala();if(f){f.cena={lesao:0,trauma:0};f.histTestes=[];salvar(f);if(ficha&&ficha.id===f.id)render()}return}
+      if(m&&m.tipo==='ajuste'&&(m.campo==='vida'||m.campo==='pd')){const f=fichaDaSala();if(f){mexer(m.campo,Number(m.delta)||0,f,false)}}
     });
     conn.on('close',()=>reconectar());
   });
