@@ -84,7 +84,6 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 .abas span.off{cursor:default;color:var(--dim);opacity:.6}
 .abas span.on{background:var(--acc);border-color:var(--acc);color:var(--txt)}
 .caido{position:relative;height:auto;min-height:40px;border-radius:8px;display:flex;flex-direction:column;align-items:center;justify-content:center;cursor:pointer;font-weight:600;padding:5px;text-align:center;line-height:1.25}
-.caido small{font-weight:400;font-size:12px;opacity:.9}
 .caido.les{background:#3a1216;border:1px solid var(--vida);color:#ffd0d3}
 .caido.tra{background:#0d2a35;border:1px solid var(--pd);color:#cdeefa}
 .caido:hover{filter:brightness(1.2)}
@@ -97,7 +96,9 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 .fcard:hover{border-color:var(--acc)}
 .fcard .fimg{position:relative;aspect-ratio:1/1;background:#2a2238;display:flex;align-items:center;justify-content:center;font-size:46px;color:var(--dim)}
 .fcard .fimg img{width:100%;height:100%;object-fit:cover}
-.fcard .fmenu{position:absolute;top:6px;right:6px;padding:1px 8px;background:rgba(11,10,16,.85)}
+.fcard .fmenu{position:absolute;top:6px;right:6px;padding:2px 8px;font-size:12px;background:rgba(11,10,16,.85)}
+.sil{width:42%;height:42%;fill:#4a4560}
+.dot{display:inline-block;width:7px;height:7px;border-radius:50%;background:#5fd38d;margin-right:5px;vertical-align:1px}
 .fcard .tag{position:absolute;left:6px;top:6px;font-size:11px;background:rgba(11,10,16,.85);color:#5fd38d;border-radius:6px;padding:2px 6px}
 .fcard .finfo{padding:8px 10px;display:flex;flex-direction:column;gap:2px}
 .fcard .finfo span{font-size:11px;color:var(--mut);letter-spacing:.4px}
@@ -123,20 +124,20 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 <body>
 <header>
   <h1>FICHA ORDEM · MESA</h1><span class="sp"></span>
-  <button id="btnInicio" class="hidden">⌂ Início</button>
+  <button id="btnInicio" class="hidden">Início</button>
 </header>
 <main>
   <!-- INÍCIO -->
   <section id="viewHome">
-    <div class="row" style="margin-bottom:10px"><b style="font-size:18px">Minhas fichas</b><span class="sp"></span><button id="btnHomeImport">⇪ Importar</button></div>
+    <div class="row" style="margin-bottom:10px"><b style="font-size:18px">Minhas fichas</b><span class="sp"></span><button id="btnHomeImport">Importar</button></div>
     <div class="fgrid" id="homeFichas"></div>
     <div class="hgrid">
-      <div class="card"><div style="font-weight:600;margin-bottom:6px">🚪 Entrar numa sala</div>
+      <div class="card"><div style="font-weight:600;margin-bottom:6px">Entrar numa sala</div>
         <div id="homeSala"></div>
         <div id="homeEntrarBox"><div class="lbl">Código do mestre e qual ficha vai entrar</div>
         <div class="row"><input id="homeCodigo" placeholder="K7P-2QM" style="flex:1;min-width:120px;text-transform:uppercase" autocapitalize="characters"><select id="homeSel" style="flex:1;min-width:140px"></select></div>
         <button class="pri" id="btnHomeEntrar" style="width:100%;margin-top:8px">Entrar</button></div></div>
-      <div class="card"><div style="font-weight:600;margin-bottom:6px">👑 Sou o mestre</div>
+      <div class="card"><div style="font-weight:600;margin-bottom:6px">Sou o mestre</div>
         <div class="lbl">Cria a sala e abre a tela do mestre</div>
         <button id="btnHomeMestre" style="width:100%;margin-top:8px;border-color:var(--acc)">Criar sala</button></div>
     </div>
@@ -146,15 +147,14 @@ main{max-width:1100px;margin:0 auto;padding:14px}
   <!-- PLAYER -->
   <section id="viewPlayer" class="hidden">
     <div class="toolbar">
-      <button id="btnModoEditar">✎ Editar</button>
+      <button id="btnModoEditar">Editar</button>
       <button id="btnModoJogar">Jogar</button>
     </div>
     <div class="sheet">
       <aside id="painel"></aside>
       <section>
         <div class="card">
-          <div class="abas" id="abas"><span class="off">Perícias</span><span class="off">Habilidades</span><span class="off">Rituais</span><span class="off">Inventário</span><span data-aba="lt">Lesão e trauma</span><span data-aba="sessao" class="on">Sessão</span></div>
-          <div id="aba-lt" class="hidden"></div>
+          <div class="abas" id="abas"><span class="off">Perícias</span><span class="off">Habilidades</span><span class="off">Rituais</span><span class="off">Inventário</span><span data-aba="sessao" class="on">Sessão</span></div>
           <div id="aba-sessao"><div id="sessao"></div>
           <p class="small" style="margin-top:14px;color:var(--dim)">Perícias, habilidades, rituais e inventário chegam nas próximas etapas.</p></div>
         </div>
@@ -178,7 +178,7 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-14.5';
+const VERSAO='2026-12-14.6';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -206,7 +206,7 @@ const TRILHAS_SOBREV=[
  {nome:'Esperto',classe:[SOBREV],descricao:'Conhecimento, inteligência e persuasão. Estágio 2: perícia extra. Estágio 4: Entendido.',fonte:'Sobrevivendo ao Horror'},
  {nome:'Esotérico',classe:[SOBREV],descricao:'Ligado ao espiritual e ao Outro Lado. Estágio 2: Esotérico. Estágio 4: segundo poder da trilha.',fonte:'Sobrevivendo ao Horror'}];
 function dtTeste(f,tipo,ant=f.cena[tipo]){const n=Number(ant)||0;const ef=(tipo==='trauma'&&f.classe==='Transformado')?Math.floor(n/2):n;return 10+5*ef}
-const TESTE={lesao:{nome:'lesão',per:'Fortitude',atr:'VIG',rec:'vida',rn:'PV',cl:'les',ic:'💧',tab:'lesões'},trauma:{nome:'trauma',per:'Disciplina',atr:'PRE',rec:'pd',rn:'PD',cl:'tra',ic:'👁',tab:'traumas'}};
+const TESTE={lesao:{nome:'lesão',per:'Fortitude',atr:'VIG',rec:'vida',rn:'PV',cap:'Lesão',cl:'les',tab:'lesões'},trauma:{nome:'trauma',per:'Disciplina',atr:'PRE',rec:'pd',rn:'PD',cap:'Trauma',cl:'tra',tab:'traumas'}};
 function calc(f){
   const t=TAB[f.classe]||{pv:[0,0],pd:[0,0]},a=f.atrib,n=Math.max(1,f.nivel),b=f.bonus,s=ehSobrev(f);
   const parte=(ini,per,attr)=>({classe:ini,attr,niveis:(n-1)*(per+(s?0:attr)),per:per+(s?0:attr)});
@@ -247,7 +247,7 @@ function render(){
   $('btnModoEditar').classList.toggle('on',editando());$('btnModoJogar').classList.toggle('on',!editando());
   const f=ficha,E=editando(),P=[];
   // imagem
-  const img=f.imagem&&f.imagem.startsWith('data:image/')?`<img src="${f.imagem}" alt="">`:`<div class="vazio">${E?'<span style="font-size:26px">🖼</span>Toque para escolher a imagem':'<span style="font-size:60px;opacity:.5">👤</span>'}</div>`;
+  const img=f.imagem&&f.imagem.startsWith('data:image/')?`<img src="${f.imagem}" alt="">`:`<div class="vazio">${E?'<svg class="sil" style="width:30%;height:30%" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="24" r="12"/><path d="M10 58c2-13 11-20 22-20s20 7 22 20z"/></svg>Toque para escolher a imagem':'<svg class="sil" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="24" r="12"/><path d="M10 58c2-13 11-20 22-20s20 7 22 20z"/></svg>'}</div>`;
   P.push(`<div class="retrato ${E?'edit':''}" id="retrato">${img}
     ${E&&f.imagem?'<button class="rm" id="btnTirarImg">Remover</button>':''}
     <div class="over">${E?`<input id="inNome" placeholder="Nome do personagem" value="${esc(f.nome)}"><input id="inJog" placeholder="Nome do jogador" value="${esc(f.jogador)}">`
@@ -279,7 +279,7 @@ function render(){
   const c=aplicarCalc();
   const barra=(t,cor,l)=>{const v=f[t],tmp=Number(v.temp||0),pct=v.max>0?Math.max(0,Math.min(100,v.atual/v.max*100)):0;
     if(v.max>0&&v.atual<=0&&tmp<=0){const tp=t==='vida'?'lesao':'trauma',T=TESTE[tp],dt=dtTeste(f,tp);
-      return `<div class="lbl">${l}</div><div class="vit" style="margin-bottom:10px"><button data-t="${t}" data-d="-1">−</button><div class="caido ${T.cl}" data-teste="${tp}">${T.ic} Teste de ${T.nome} · DT ${dt}<small>${T.per} · toque para fazer o teste</small></div><button data-t="${t}" data-d="1">+</button></div>`}
+      return `<div class="lbl">${l}</div><div class="vit" style="margin-bottom:10px"><button data-t="${t}" data-d="-1">−</button><div class="caido ${T.cl}" data-teste="${tp}">Fazer Teste de ${T.cap}</div><button data-t="${t}" data-d="1">+</button></div>`}
     return `<div class="lbl" style="display:flex;justify-content:space-between"><span>${l}</span>${tmp?`<span style="color:var(--acc2)">+${tmp} temp.</span>`:''}</div>
     <div class="vit" style="margin-bottom:10px"><button data-t="${t}" data-d="-1">−</button><div class="bar" data-ajuste="${t}" style="cursor:pointer"><i style="width:${pct}%;background:${cor}"></i><span>${v.atual} / ${v.max}${tmp?` <small style="color:var(--acc2);font-weight:400">&nbsp;+${tmp}</small>`:''}</span></div><button data-t="${t}" data-d="1">+</button></div>`};
   const comp=(lbl,partes,bk,total)=>`<div style="margin-bottom:9px"><div class="lbl">${lbl}</div><div class="cmp">${partes.map(p=>`<span>${p}</span>`).join('+')}+<label class="bon">Bônus <input type="number" data-bonus="${bk}" value="${Number(f.bonus[bk]||0)}"></label>=<b>${total}</b></div></div>`;
@@ -293,7 +293,7 @@ function render(){
       ${comp('Limite de PD',[ehSobrev(f)?'Sobrevivente 1':`Nível ${f.nivel}`],'limite',c.limBase+Number(f.bonus.limite||0))}
       ${comp('Deslocamento',['9 m'],'desloc',c.desloc+' m')}</div>`:''}</div>`);
   $('painel').innerHTML=P.join('');
-  renderLT();
+
 }
 
 // ---------- interações do painel ----------
@@ -397,35 +397,31 @@ function abrirLimite(){
 }
 
 // ---------- testes de lesão e trauma ----------
-function abrirTeste(tp){const f=ficha,T=TESTE[tp],ant=Number(f.cena[tp])||0,dt=dtTeste(f,tp),prox=dtTeste(f,tp,ant+1);
-  const trans=tp==='trauma'&&f.classe==='Transformado';
-  caixa(`Teste de ${T.nome} — DT ${dt}`,`<p style="margin-top:0">Role <b>${T.per}</b> (${T.atr}). ${ant?`Já ${ant===1?'foi feito 1 teste':'foram feitos '+ant+' testes'} de ${T.nome} nesta cena.`:'É o primeiro teste de '+T.nome+' nesta cena.'}${trans?' <span class="small">(Transformado: a DT só sobe a cada 2 testes.)</span>':''}</p>
-   <div style="background:var(--in);border:1px dashed #4a4560;border-radius:8px;padding:9px;color:var(--dim);text-align:center;margin-bottom:12px">Rolar pela ficha chega na etapa 3, com as perícias</div>
-   <div class="lbl">Rolei com dado físico, o resultado foi:</div>
-   <div class="row" style="flex-wrap:nowrap"><button data-res="passou" style="flex:1;border-color:#5fd38d">Passei</button><button data-res="falhou" style="flex:1;border-color:var(--vida)">Falhei</button><button data-res="nat20" style="flex:1;border-color:var(--acc2)">20 natural</button></div>
-   <p class="small" style="line-height:1.6">Passei → nenhuma ${T.nome}, próxima DT ${prox}<br>Falhei → role na tabela de ${T.tab}, próxima DT ${prox}<br>20 natural → sai do estado com 1 ${T.rn}</p>
-   <div id="resTeste"></div>
-   <div class="row" style="margin-top:6px"><button data-res="curar" style="flex:1">Ajustar ${T.rn} (cura, dano…)</button></div>`);
-  $('mCorpo').onclick=e=>{const b=e.target.closest('[data-res]');if(!b)return;const r=b.dataset.res;
-    if(r==='curar'){fecharModal();abrirAjuste(T.rec);return}
-    f.cena[tp]=ant+1;
-    if(r==='nat20'){f[T.rec].atual=1;salvar();render();fecharModal();return}
-    salvar();render();
-    $('resTeste').innerHTML=r==='passou'?`<p class="ok" style="font-weight:600">Passou: nenhuma ${T.nome} desta vez. Próximo teste: DT ${prox}.</p>`
-      :`<p class="err" style="font-weight:600">Falhou: role na tabela de ${T.tab}. Próximo teste: DT ${prox}.</p>`;
-    $('mCorpo').querySelectorAll('[data-res="passou"],[data-res="falhou"],[data-res="nat20"]').forEach(x=>x.disabled=true);
-  }}
-function renderLT(){const el=$('aba-lt');if(!el||!ficha)return;const f=ficha;
-  const bloco=tp=>{const T=TESTE[tp];return `<div><div class="lbl">Testes de ${T.nome} na cena</div><div class="step"><button data-cena="${tp}" data-d="-1">−</button><b>${Number(f.cena[tp])||0}</b><button data-cena="${tp}" data-d="1">+</button></div><div class="small">Próxima DT ${dtTeste(f,tp)} · ${T.per}</div></div>`};
-  el.innerHTML=`<div class="cont">${bloco('lesao')}${bloco('trauma')}</div>
-   <button id="btnEncerrarCena" style="width:100%;margin-top:10px">Encerrar cena (zera os dois)</button>
-   ${f.classe==='Transformado'?'<p class="small">Transformado: a DT de trauma só sobe a cada 2 testes.</p>':''}
-   <p class="small" style="color:var(--dim);margin-top:14px">Aqui depois entram as lesões e traumas que o personagem tem.</p>`}
-$('aba-lt').addEventListener('click',e=>{const b=e.target.closest('[data-cena]');if(b){const k=b.dataset.cena;ficha.cena[k]=Math.max(0,(Number(ficha.cena[k])||0)+Number(b.dataset.d));salvar();render();return}
-  if(e.target.id==='btnEncerrarCena'){if(!confirm('Encerrar a cena? Os testes de lesão e trauma voltam a zero.'))return;ficha.cena={lesao:0,trauma:0};salvar();render()}});
-$('abas').addEventListener('click',e=>{const a=e.target.closest('[data-aba]');if(!a)return;abaAtual=a.dataset.aba;mostrarAba()});
-let abaAtual='sessao';
-function mostrarAba(){document.querySelectorAll('#abas [data-aba]').forEach(x=>x.classList.toggle('on',x.dataset.aba===abaAtual));$('aba-lt').classList.toggle('hidden',abaAtual!=='lt');$('aba-sessao').classList.toggle('hidden',abaAtual!=='sessao')}
+function abrirTeste(tp){const f=ficha,T=TESTE[tp];
+  const desenhar=(msg='')=>{const ant=Number(f.cena[tp])||0,dt=dtTeste(f,tp),prox=dtTeste(f,tp,ant+1),trans=tp==='trauma'&&f.classe==='Transformado',feito=!!msg;
+    caixa(`Teste de ${T.cap} — DT ${dt}`,`<p style="margin-top:0">Role <b>${T.per}</b> (${T.atr}).${trans?' <span class="small">Transformado: a DT de trauma só sobe a cada 2 testes.</span>':''}</p>
+     <div style="background:var(--in);border:1px dashed #4a4560;border-radius:8px;padding:9px;color:var(--dim);text-align:center;margin-bottom:12px">Rolar pela ficha (etapa 3, com as perícias)</div>
+     <div class="lbl">Rolei com dado físico, o resultado foi:</div>
+     <div class="row" style="flex-wrap:nowrap"><button data-res="passou" style="flex:1;border-color:#5fd38d" ${feito?'disabled':''}>Passei</button><button data-res="falhou" style="flex:1;border-color:var(--vida)" ${feito?'disabled':''}>Falhei</button><button data-res="nat20" style="flex:1;border-color:var(--acc2)" ${feito?'disabled':''}>20 natural</button></div>
+     ${msg||`<p class="small" style="line-height:1.6">Passei: nenhuma ${T.nome}, próxima DT ${prox}<br>Falhei: role na tabela de ${T.tab}, próxima DT ${prox}<br>20 natural: sai do estado com 1 ${T.rn}</p>`}
+     <div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px">
+      <div class="lbl">Testes de ${T.nome} nesta cena: ${ant}</div>
+      <div class="row" style="flex-wrap:nowrap">${f.ultimoTeste&&f.ultimoTeste.tipo===tp?'<button data-res="refazer" style="flex:1">Refazer teste</button>':''}<button data-res="curar" style="flex:1">Ajustar ${T.rn}</button><button data-res="encerrar" style="flex:1">Encerrar cena</button></div>
+     </div>`);
+    $('mCorpo').onclick=e=>{const b=e.target.closest('[data-res]');if(!b||b.disabled)return;const r=b.dataset.res;
+      if(r==='curar'){fecharModal();abrirAjuste(T.rec);return}
+      if(r==='encerrar'){if(!confirm('Encerrar a cena? Os testes de lesão e trauma voltam a zero.'))return;f.cena={lesao:0,trauma:0};f.ultimoTeste=null;salvar();render();fecharModal();return}
+      if(r==='refazer'){const u=f.ultimoTeste;if(u){f.cena[tp]=u.antes;f[T.rec].atual=u.atual;f.ultimoTeste=null;salvar();render()}desenhar();return}
+      f.ultimoTeste={tipo:tp,antes:Number(f.cena[tp])||0,atual:f[T.rec].atual};
+      f.cena[tp]=(Number(f.cena[tp])||0)+1;
+      if(r==='nat20')f[T.rec].atual=1;
+      salvar();render();
+      desenhar(r==='passou'?`<p class="ok" style="font-weight:600">Passou: nenhuma ${T.nome} desta vez. Próximo teste: DT ${prox}.</p>`
+        :r==='falhou'?`<p class="err" style="font-weight:600">Falhou: role na tabela de ${T.tab}. Próximo teste: DT ${prox}.</p>`
+        :`<p style="color:var(--acc2);font-weight:600">20 natural: sai do estado com 1 ${T.rn}.</p>`);
+    }};
+  desenhar();
+}
 // ---------- conexão player ----------
 const KEY_SALA='fichaOrdem.sala';
 let peerP=null,conn=null,salaAtual=null,salaFichaId=null,tentarDeNovo=null,ping=null,statusSala={t:'',c:''};
@@ -444,6 +440,7 @@ function entrar(code,fichaId,auto=false){
     conn.on('data',m=>{
       if(m&&m.tipo==='expulso'){sairDaSala();stP('O mestre removeu você da sala.','err');return}
       if(m&&m.tipo==='fechada'){sairDaSala();stP('O mestre fechou a sala.');return}
+      if(m&&m.tipo==='encerrarCena'){const f=fichaDaSala();if(f){f.cena={lesao:0,trauma:0};f.ultimoTeste=null;salvar(f);if(ficha&&ficha.id===f.id)render()}return}
       if(m&&m.tipo==='ajuste'&&(m.campo==='vida'||m.campo==='pd')){const f=fichaDaSala();if(f){mexer(m.campo,Number(m.delta)||0,f)}}
     });
     conn.on('close',()=>reconectar());
@@ -490,7 +487,7 @@ function renderMesa(){
   const el=$('mesa'); if(players.size===0){el.innerHTML='<p class="small">Nenhum player na sala ainda.</p>';return}
   el.innerHTML=[...players.entries()].map(([pid,p])=>{const f=p.ficha||{nome:'…',vida:{atual:0,max:0},pd:{atual:0,max:0}};const on=online(p);
     const b=(t,cor,l)=>`<div class="lbl">${l}</div><div class="vit" style="margin-bottom:10px"><button data-p="${esc(pid)}" data-c="${t}" data-d="-1" ${on?'':'disabled'}>−</button><div class="bar"><i style="width:${f[t].max>0?Math.max(0,Math.min(100,f[t].atual/f[t].max*100)):0}%;background:${cor}"></i><span>${Number(f[t].atual)} / ${Number(f[t].max)}</span></div><button data-p="${esc(pid)}" data-c="${t}" data-d="1" ${on?'':'disabled'}>+</button></div>`;
-    return `<div class="card" style="${on?'':'opacity:.5'}"><div style="font-weight:600;font-size:16px;margin-bottom:10px">${esc(f.nome||'Sem nome')}</div>${b('vida','var(--vida)','Vida')}${b('pd','var(--pd)','PD')}<div class="row" style="justify-content:space-between"><span class="small ${on?'ok':''}">${on?'● conectado':'○ fora da sala'}</span><button data-kick="${esc(pid)}" class="small">Remover</button></div></div>`}).join('');
+    return `<div class="card" style="${on?'':'opacity:.5'}"><div style="font-weight:600;font-size:16px;margin-bottom:10px">${esc(f.nome||'Sem nome')}</div>${b('vida','var(--vida)','Vida')}${b('pd','var(--pd)','PD')}<div class="row" style="justify-content:space-between"><span class="small ${on?'ok':''}">${on?'<span class="dot"></span>conectado':'fora da sala'}</span><button data-kick="${esc(pid)}" class="small">Remover</button></div></div>`}).join('');
 }
 $('mesa').addEventListener('click',e=>{
   const k=e.target.closest('button[data-kick]');
@@ -549,9 +546,9 @@ $('btnInicio').onclick=()=>irPara('home');
 
 function renderHome(){
   const el=$('homeFichas');if(!el)return;
-  el.innerHTML=fichas.map(f=>{const img=f.imagem&&f.imagem.startsWith('data:image/')?`<img src="${f.imagem}" alt="">`:'<span>👤</span>';
-    const sala=salaAtual&&salaFichaId===f.id?`<span class="tag">● na sala</span>`:'';
-    return `<div class="fcard" data-abrir="${esc(f.id)}"><div class="fimg">${img}${sala}<button class="fmenu" data-menu="${esc(f.id)}">⋯</button></div><div class="finfo"><b>${esc(f.nome||'Sem nome')}</b><span>${esc(f.classe?f.classe.toUpperCase()+' · '+(ehSobrev(f)?'ESTÁGIO ':'NÍVEL ')+f.nivel:'SEM CLASSE')}</span></div></div>`}).join('')
+  el.innerHTML=fichas.map(f=>{const img=f.imagem&&f.imagem.startsWith('data:image/')?`<img src="${f.imagem}" alt="">`:'<svg class="sil" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="24" r="12"/><path d="M10 58c2-13 11-20 22-20s20 7 22 20z"/></svg>';
+    const sala=salaAtual&&salaFichaId===f.id?`<span class="tag"><span class="dot"></span>na sala</span>`:'';
+    return `<div class="fcard" data-abrir="${esc(f.id)}"><div class="fimg">${img}${sala}<button class="fmenu" data-menu="${esc(f.id)}">Opções</button></div><div class="finfo"><b>${esc(f.nome||'Sem nome')}</b><span>${esc(f.classe?f.classe.toUpperCase()+' · '+(ehSobrev(f)?'ESTÁGIO ':'NÍVEL ')+f.nivel:'SEM CLASSE')}</span></div></div>`}).join('')
     +`<div class="fcard nova" id="btnNova"><span>+</span>Nova ficha</div>`;
   const sel=$('homeSel'),antes=sel.value;
   sel.innerHTML=fichas.length?fichas.map(f=>`<option value="${esc(f.id)}">${esc(f.nome||'Sem nome')}</option>`).join(''):'<option value="">Crie uma ficha primeiro</option>';
