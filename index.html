@@ -355,13 +355,13 @@ function abrirAjuste(t){const v=ficha[t],nome=t==='vida'?'Vida':'PD';
   caixa(nome,`<div class="lbl">Valor</div><input id="ajVal" type="number" inputmode="numeric" placeholder="ex.: 7">
    <div class="row" style="margin-top:10px"><button id="ajDano" style="flex:1;border-color:var(--vida)">Dano / gasto</button><button id="ajCura" style="flex:1">Cura</button></div>
    <div class="lbl" style="margin-top:16px">Temporários (agora: ${Number(v.temp||0)})</div>
-   <div class="row"><button id="ajTemp" style="flex:1">Definir temporários com o valor</button><button id="ajTempZ">Zerar</button></div>
-   <p class="dica">Dano tira primeiro dos temporários. Cura não passa do máximo.</p>`);
+   <div class="row"><button id="ajTemp" style="flex:1">+ Somar aos temporários</button><button id="ajTempZ">Zerar</button></div>
+   <p class="dica">Dano tira primeiro dos temporários. Cura não passa do máximo. Temporários somam com os que você já tem.</p>`);
   const val=()=>Math.abs(parseInt($('ajVal').value)||0);
   setTimeout(()=>$('ajVal').focus(),50);
   $('ajDano').onclick=()=>{mexer(t,-val());fecharModal()};
   $('ajCura').onclick=()=>{mexer(t,val());fecharModal()};
-  $('ajTemp').onclick=()=>{v.temp=val();salvar();render();fecharModal()};
+  $('ajTemp').onclick=()=>{v.temp=Number(v.temp||0)+val();salvar();render();fecharModal()};
   $('ajTempZ').onclick=()=>{v.temp=0;salvar();render();fecharModal()};
   $('ajVal').onkeydown=e=>{if(e.key==='Enter'){mexer(t,-val());fecharModal()}};
 }
