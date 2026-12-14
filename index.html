@@ -178,7 +178,7 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-14.6';
+const VERSAO='2026-12-14.7';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -398,11 +398,11 @@ function abrirLimite(){
 
 // ---------- testes de lesão e trauma ----------
 function abrirTeste(tp){const f=ficha,T=TESTE[tp];
-  const desenhar=(msg='')=>{const ant=Number(f.cena[tp])||0,dt=dtTeste(f,tp),prox=dtTeste(f,tp,ant+1),trans=tp==='trauma'&&f.classe==='Transformado',feito=!!msg;
+  const desenhar=(msg='')=>{const ant=Number(f.cena[tp])||0,dt=dtTeste(f,tp),prox=dtTeste(f,tp,ant+1),trans=tp==='trauma'&&f.classe==='Transformado';
     caixa(`Teste de ${T.cap} — DT ${dt}`,`<p style="margin-top:0">Role <b>${T.per}</b> (${T.atr}).${trans?' <span class="small">Transformado: a DT de trauma só sobe a cada 2 testes.</span>':''}</p>
      <div style="background:var(--in);border:1px dashed #4a4560;border-radius:8px;padding:9px;color:var(--dim);text-align:center;margin-bottom:12px">Rolar pela ficha (etapa 3, com as perícias)</div>
-     <div class="lbl">Rolei com dado físico, o resultado foi:</div>
-     <div class="row" style="flex-wrap:nowrap"><button data-res="passou" style="flex:1;border-color:#5fd38d" ${feito?'disabled':''}>Passei</button><button data-res="falhou" style="flex:1;border-color:var(--vida)" ${feito?'disabled':''}>Falhei</button><button data-res="nat20" style="flex:1;border-color:var(--acc2)" ${feito?'disabled':''}>20 natural</button></div>
+     <div class="lbl">${msg?'Próximo teste (DT '+dt+'), rolei e o resultado foi:':'Rolei com dado físico, o resultado foi:'}</div>
+     <div class="row" style="flex-wrap:nowrap"><button data-res="passou" style="flex:1;border-color:#5fd38d">Passei</button><button data-res="falhou" style="flex:1;border-color:var(--vida)">Falhei</button><button data-res="nat20" style="flex:1;border-color:var(--acc2)">20 natural</button></div>
      ${msg||`<p class="small" style="line-height:1.6">Passei: nenhuma ${T.nome}, próxima DT ${prox}<br>Falhei: role na tabela de ${T.tab}, próxima DT ${prox}<br>20 natural: sai do estado com 1 ${T.rn}</p>`}
      <div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px">
       <div class="lbl">Testes de ${T.nome} nesta cena: ${ant}</div>
