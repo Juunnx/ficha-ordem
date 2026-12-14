@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Ficha Ordem — Mesa</title>
+<script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
+<style>
+:root{--bg:#0e0d14;--card:#17151f;--line:#2b2838;--txt:#ece9f5;--mut:#9a94ad;--acc:#8b5cf6;--vida:#c0262d;--pd:#0e7fa0;}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",sans-serif}
+header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
+header h1{font-size:18px;margin:0;font-weight:600;letter-spacing:.5px}
+header .sp{flex:1}
+button{background:transparent;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+button:hover{border-color:var(--acc)}
+button.pri{background:var(--acc);border-color:var(--acc)}
+input{background:#0b0a10;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;width:100%}
+main{max-width:980px;margin:0 auto;padding:16px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
+.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.lbl{font-size:12px;color:var(--mut);margin-bottom:4px;text-transform:uppercase;letter-spacing:.6px}
+.bar{position:relative;height:34px;border-radius:8px;background:#0b0a10;overflow:hidden;border:1px solid var(--line)}
+.bar>i{position:absolute;inset:0 auto 0 0;transition:width .25s}
+.bar>span{position:relative;display:flex;height:100%;align-items:center;justify-content:center;font-weight:600}
+.vit{display:grid;grid-template-columns:40px 1fr 40px;gap:6px;align-items:center}
+.mx{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13px;color:var(--mut)}
+.mx input{width:70px;padding:4px 6px}
+.status{font-size:13px;color:var(--mut)}
+.ok{color:#5fd38d}.err{color:#ff6b6b}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
+.code{font-size:28px;font-weight:700;letter-spacing:3px;color:var(--acc)}
+.small{font-size:12px;color:var(--mut)}
+.hidden{display:none}
+</style>
+</head>
+<body>
+<header>
+  <h1>FICHA ORDEM · MESA</h1><span class="sp"></span>
+  <button id="btnPlayer">Minha ficha</button>
+  <button id="btnMestre">Modo mestre</button>
+</header>
+<main>
+  <!-- PLAYER -->
+  <section id="viewPlayer">
+    <div class="card">
+      <div class="lbl">Personagem</div>
+      <input id="nome" placeholder="Nome do personagem">
+    </div>
+    <div class="card" id="vitais"></div>
+    <div class="card">
+      <div class="lbl">Sala da sessão</div>
+      <div class="row">
+        <input id="codigo" placeholder="Código da sala (ex.: K7P-2QM)" style="max-width:220px;text-transform:uppercase" autocapitalize="characters">
+        <button class="pri" id="btnEntrar">Entrar na sala</button>
+        <button id="btnSair" class="hidden">Sair</button>
+      </div>
+      <p class="status" id="stPlayer">Fora de sala. A ficha fica salva neste aparelho.</p>
+    </div>
+    <div class="card">
+      <div class="lbl">Backup</div>
+      <div class="row">
+        <button id="btnExport">Exportar ficha</button>
+        <label><button id="btnImportFake">Importar ficha</button><input type="file" id="fileImport" accept=".json" class="hidden"></label>
+      </div>
+      <p class="small">Exporte de vez em quando: se você trocar de aparelho ou limpar o navegador, é o arquivo que guarda sua ficha.</p>
+    </div>
+  </section>
+
+  <!-- MESTRE -->
+  <section id="viewMestre" class="hidden">
+    <div class="card">
+      <div class="row">
+        <button class="pri" id="btnCriar">Criar sala</button>
+        <div id="salaInfo" class="hidden">Código da sala: <span class="code" id="codeOut"></span></div>
+      </div>
+      <p class="status" id="stMestre">Crie uma sala e passe o código para os players. Se aparecer alguém que você não chamou, clique em Remover.</p>
+    </div>
+    <div class="grid" id="mesa"></div>
+  </section>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const PREFIX='ordem-mesa-juunnx-';
+const KEY='fichaOrdem.v1';
+
+// ---------- dados da ficha ----------
+const novaFicha=()=>({id:crypto.randomUUID(),nome:'',vida:{atual:10,max:10},pd:{atual:5,max:5},atualizado:Date.now()});
+let ficha;
+try{ficha=JSON.parse(localStorage.getItem(KEY))||novaFicha()}catch{ficha=novaFicha()}
+function salvar(){ficha.atualizado=Date.now();try{localStorage.setItem(KEY,JSON.stringify(ficha))}catch{} enviar();}
+
+// ---------- render player ----------
+function barra(tipo,cor){
+  const v=ficha[tipo];
+  return `<div style="margin-bottom:12px"><div class="lbl">${tipo==='vida'?'Vida':'PD'}</div>
+  <div class="vit"><button data-t="${tipo}" data-d="-1">−</button>
+  <div class="bar"><i style="width:${v.max>0?Math.max(0,Math.min(100,v.atual/v.max*100)):0}%;background:${cor}"></i><span>${v.atual} / ${v.max}</span></div>
+  <button data-t="${tipo}" data-d="1">+</button></div>
+  <div class="mx">Máximo <input type="number" data-max="${tipo}" value="${v.max}"></div></div>`;
+}
+function renderPlayer(){
+  $('nome').value=ficha.nome;
+  $('vitais').innerHTML=barra('vida','var(--vida)')+barra('pd','var(--pd)');
+}
+$('nome').addEventListener('input',e=>{ficha.nome=e.target.value;salvar()});
+$('vitais').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;const v=ficha[b.dataset.t];v.atual=Math.min(v.max,Math.max(-99,v.atual+Number(b.dataset.d)));salvar();renderPlayer()});
+$('vitais').addEventListener('change',e=>{const t=e.target.dataset.max;if(!t)return;const n=Math.max(0,parseInt(e.target.value)||0);ficha[t].max=n;ficha[t].atual=Math.min(ficha[t].atual,n);salvar();renderPlayer()});
+
+// backup
+$('btnExport').onclick=()=>{const b=new Blob([JSON.stringify(ficha,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(ficha.nome||'ficha')+'.json';a.click();URL.revokeObjectURL(a.href)};
+$('btnImportFake').onclick=e=>{e.preventDefault();$('fileImport').click()};
+$('fileImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.vida||!d.pd)throw 0;ficha={...novaFicha(),...d};salvar();renderPlayer();alert('Ficha importada.')}catch{alert('Esse arquivo não é uma ficha válida.')}};
+
+// ---------- conexão player ----------
+let peerP=null,conn=null;
+function stP(t,c=''){$('stPlayer').className='status '+c;$('stPlayer').textContent=t}
+function enviar(){if(conn&&conn.open)conn.send({tipo:'ficha',ficha})}
+$('btnEntrar').onclick=()=>{
+  const code=$('codigo').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''); if(code.length!==6){stP('Digite o código de 6 letras/números que o mestre passou.','err');return}
+  sair(); stP('Conectando…');
+  peerP=new Peer();
+  peerP.on('open',()=>{
+    conn=peerP.connect(PREFIX+code,{reliable:true});
+    conn.on('open',()=>{stP('Na sala '+code.slice(0,3)+'-'+code.slice(3)+'. O mestre está vendo sua ficha.','ok');$('btnSair').classList.remove('hidden');enviar()});
+    conn.on('data',m=>{ if(m&&m.tipo==='expulso'){stP('O mestre removeu você da sala.','err');sair();$('btnSair').classList.add('hidden');return} if(m&&m.tipo==='ajuste'&&(m.campo==='vida'||m.campo==='pd')){const v=ficha[m.campo];v.atual=Math.min(v.max,Math.max(-99,v.atual+(Number(m.delta)||0)));salvar();renderPlayer()} });
+    conn.on('close',()=>{stP('Desconectado da sala. A ficha continua salva aqui.');$('btnSair').classList.add('hidden')});
+  });
+  peerP.on('error',err=>stP(err.type==='peer-unavailable'?'Sala não encontrada. Confere o código e se o mestre criou a sala.':'Erro de conexão: '+err.type,'err'));
+};
+function sair(){try{conn&&conn.close()}catch{} try{peerP&&peerP.destroy()}catch{} conn=null;peerP=null}
+$('btnSair').onclick=()=>{sair();stP('Fora de sala. A ficha fica salva neste aparelho.');$('btnSair').classList.add('hidden')};
+
+// ---------- mestre ----------
+let peerM=null; const players=new Map(); // peerId -> {conn,ficha}
+function stM(t,c=''){$('stMestre').className='status '+c;$('stMestre').textContent=t}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function renderMesa(){
+  const el=$('mesa'); if(players.size===0){el.innerHTML='<p class="small">Nenhum player na sala ainda.</p>';return}
+  el.innerHTML=[...players.entries()].map(([pid,p])=>{const f=p.ficha||{nome:'…',vida:{atual:0,max:0},pd:{atual:0,max:0}};
+    const b=(t,cor,l)=>`<div class="lbl">${l}</div><div class="vit" style="margin-bottom:10px"><button data-p="${pid}" data-c="${t}" data-d="-1">−</button><div class="bar"><i style="width:${f[t].max>0?Math.max(0,Math.min(100,f[t].atual/f[t].max*100)):0}%;background:${cor}"></i><span>${Number(f[t].atual)} / ${Number(f[t].max)}</span></div><button data-p="${pid}" data-c="${t}" data-d="1">+</button></div>`;
+    return `<div class="card"><div style="font-weight:600;font-size:16px;margin-bottom:10px">${esc(f.nome||'Sem nome')}</div>${b('vida','var(--vida)','Vida')}${b('pd','var(--pd)','PD')}<div class="row" style="justify-content:space-between"><span class="small">${p.conn.open?'conectado':'desconectado'}</span><button data-kick="${pid}" class="small">Remover</button></div></div>`}).join('');
+}
+$('mesa').addEventListener('click',e=>{const k=e.target.closest('button[data-kick]');if(k){const p=players.get(k.dataset.kick);if(p){try{p.conn.open&&p.conn.send({tipo:'expulso'})}catch{} setTimeout(()=>{try{p.conn.close()}catch{}},300);players.delete(k.dataset.kick);renderMesa()}return} const b=e.target.closest('button[data-p]');if(!b)return;const p=players.get(b.dataset.p);if(p&&p.conn.open)p.conn.send({tipo:'ajuste',campo:b.dataset.c,delta:Number(b.dataset.d)})});
+$('btnCriar').onclick=()=>{
+  try{peerM&&peerM.destroy()}catch{} players.clear(); renderMesa();
+  const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const r=crypto.getRandomValues(new Uint32Array(6));const code=[...r].map(x=>A[x%A.length]).join('');
+  stM('Criando sala…');
+  peerM=new Peer(PREFIX+code);
+  peerM.on('open',()=>{$('codeOut').textContent=code.slice(0,3)+'-'+code.slice(3);$('salaInfo').classList.remove('hidden');stM('Sala aberta. Deixe esta aba aberta durante a sessão.','ok')});
+  peerM.on('connection',c=>{
+    players.set(c.peer,{conn:c,ficha:null});
+    c.on('data',m=>{if(m&&m.tipo==='ficha'){const p=players.get(c.peer);if(p){p.ficha=m.ficha;renderMesa()}}});
+    c.on('close',()=>{renderMesa()});
+    renderMesa();
+  });
+  peerM.on('error',err=>{ if(err.type==='unavailable-id'){$('btnCriar').click()} else stM('Erro: '+err.type,'err')});
+};
+
+// ---------- navegação ----------
+function modo(m){$('viewPlayer').classList.toggle('hidden',m!=='player');$('viewMestre').classList.toggle('hidden',m!=='mestre');if(m==='mestre')renderMesa()}
+$('btnPlayer').onclick=()=>modo('player');$('btnMestre').onclick=()=>modo('mestre');
+renderPlayer(); modo(location.hash==='#mestre'?'mestre':'player');
+</script>
+</body>
+</html>
