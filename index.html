@@ -68,6 +68,15 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 .vit{display:grid;grid-template-columns:38px 1fr 38px;gap:6px;align-items:center}
 .mx{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13px;color:var(--mut)}
 .mx input{width:70px;padding:4px 6px}
+/* números */
+.mini{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
+.mini>div{background:var(--in);border:1px solid var(--line);border-radius:8px;padding:6px 2px}
+.mini b{font-size:20px;display:block}
+.cmp{display:flex;gap:4px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut)}
+.cmp span{background:var(--in);border:1px solid var(--line);border-radius:6px;padding:3px 6px;color:var(--txt)}
+.cmp b{color:var(--txt);font-size:15px}
+.bon{display:flex;align-items:center;gap:4px;border:1px dashed #4a4560;border-radius:6px;padding:1px 4px 1px 6px}
+.bon input{width:52px;padding:2px 4px;font-size:12px}
 /* abas */
 .abas{display:flex;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
 .abas span{border:1px solid var(--line);border-radius:7px;padding:4px 10px;font-size:13px;color:var(--dim)}
@@ -153,24 +162,42 @@ const ELEMENTOS=['Sangue','Morte','Conhecimento','Energia'];
 const ATRS=[['agi','AGI','Agilidade'],['for','FOR','Força'],['int','INT','Intelecto'],['pre','PRE','Presença'],['vig','VIG','Vigor']];
 const NIVEIS_AUMENTO=[4,10,16,19]; // aumento de atributo (1.3 convertido para nível)
 const NIVEL_TRILHA=2;
-const pontosPermitidos=n=>4+NIVEIS_AUMENTO.filter(x=>n>=x).length;
+const SOBREV='Sobrevivente';
+const ehSobrev=f=>f.classe===SOBREV;
+const pontosPermitidos=f=>ehSobrev(f)?3+(f.nivel>=3?1:0):4+NIVEIS_AUMENTO.filter(x=>f.nivel>=x).length;
+const nivelMax=f=>ehSobrev(f)?5:20;
+// [inicial, por nível]; sobrevivente não soma atributo por estágio
+const TAB={Combatente:{pv:[20,4],pd:[6,3]},Especialista:{pv:[16,3],pd:[8,4]},Ocultista:{pv:[12,2],pd:[10,5]},Transformado:{pv:[16,3],pd:[10,5]},Sobrevivente:{pv:[8,2],pd:[4,2]}};
+const TRILHAS_SOBREV=[
+ {nome:'Durão',classe:[SOBREV],descricao:'Resistente, defende a si e aos outros. Estágio 2: mais PV. Estágio 4: Pancada Forte.',fonte:'Sobrevivendo ao Horror'},
+ {nome:'Esperto',classe:[SOBREV],descricao:'Conhecimento, inteligência e persuasão. Estágio 2: perícia extra. Estágio 4: Entendido.',fonte:'Sobrevivendo ao Horror'},
+ {nome:'Esotérico',classe:[SOBREV],descricao:'Ligado ao espiritual e ao Outro Lado. Estágio 2: Esotérico. Estágio 4: segundo poder da trilha.',fonte:'Sobrevivendo ao Horror'}];
+function calc(f){
+  const t=TAB[f.classe]||{pv:[0,0],pd:[0,0]},a=f.atrib,n=Math.max(1,f.nivel),b=f.bonus,s=ehSobrev(f);
+  const parte=(ini,per,attr)=>({classe:ini,attr,niveis:(n-1)*(per+(s?0:attr)),per:per+(s?0:attr)});
+  const pv=parte(t.pv[0],t.pv[1],Number(a.vig)),pd=parte(t.pd[0],t.pd[1],Number(a.pre));
+  pv.total=Math.max(0,pv.classe+pv.attr+pv.niveis+Number(b.vida||0));pd.total=Math.max(0,pd.classe+pd.attr+pd.niveis+Number(b.pd||0));
+  const limBase=s?1:n;
+  return{pv,pd,defesa:10+Number(a.agi)+Number(b.defesa||0),limBase,limite:Math.max(0,limBase+Number(b.limite||0)+Number(f.limiteTemp||0)),desloc:9+Number(b.desloc||0)};
+}
+function aplicarCalc(){const c=calc(ficha);ficha.vida.max=c.pv.total;ficha.pd.max=c.pd.total;ficha.vida.atual=Math.min(ficha.vida.atual,ficha.vida.max);ficha.pd.atual=Math.min(ficha.pd.atual,ficha.pd.max);ficha.defesa=c.defesa;ficha.limite=c.limite;ficha.desloc=c.desloc;return c}
 
 // ---------- dados da biblioteca ----------
-let ORIGENS=[],TRILHAS=[];
+let ORIGENS=[],TRILHAS=[...TRILHAS_SOBREV];
 Promise.all([fetch('dados/origens.json').then(r=>r.json()),fetch('dados/trilhas.json').then(r=>r.json())])
-  .then(([o,t])=>{ORIGENS=o;TRILHAS=t;render()}).catch(()=>{});
+  .then(([o,t])=>{ORIGENS=o;TRILHAS=[...t,...TRILHAS_SOBREV];render()}).catch(()=>{});
 const acharOrigem=n=>ORIGENS.find(o=>o.nome===n);
 const acharTrilha=n=>TRILHAS.find(t=>t.nome===n);
 
 // ---------- ficha ----------
 const novaFicha=()=>({id:crypto.randomUUID(),nome:'',jogador:'',imagem:'',classe:'',origens:['',''],trilha:'',patente:'Recruta',afinidade:'',nivel:1,nex:0,
-  atrib:{agi:1,for:1,int:1,pre:1,vig:1},vida:{atual:10,max:10},pd:{atual:5,max:5},atualizado:Date.now()});
+  atrib:{agi:1,for:1,int:1,pre:1,vig:1},vida:{atual:0,max:0,temp:0},pd:{atual:0,max:0,temp:0},bonus:{vida:0,pd:0,defesa:0,limite:0,desloc:0},limiteTemp:0,atualizado:Date.now()});
 function normalizar(f){const n=novaFicha();f={...n,...f};f.atrib={...n.atrib,...(f.atrib||{})};
   if(!Array.isArray(f.origens))f.origens=['',''];while(f.origens.length<2)f.origens.push('');
-  f.vida={...n.vida,...(f.vida||{})};f.pd={...n.pd,...(f.pd||{})};return f}
+  f.vida={...n.vida,...(f.vida||{})};f.pd={...n.pd,...(f.pd||{})};f.bonus={...n.bonus,...(f.bonus||{})};return f}
 let ficha;
 try{ficha=normalizar(JSON.parse(localStorage.getItem(KEY))||{})}catch{ficha=novaFicha()}
-function salvar(){ficha.atualizado=Date.now();try{localStorage.setItem(KEY,JSON.stringify(ficha))}catch(e){alert('Não deu pra salvar: o navegador está sem espaço. Tente uma imagem menor.')} enviar();}
+function salvar(){aplicarCalc();ficha.atualizado=Date.now();try{localStorage.setItem(KEY,JSON.stringify(ficha))}catch(e){alert('Não deu pra salvar: o navegador está sem espaço. Tente uma imagem menor.')} enviar();}
 let modoFicha=localStorage.getItem(KEY_MODO)||(ficha.nome?'jogar':'editar');
 const editando=()=>modoFicha==='editar';
 
@@ -185,7 +212,7 @@ function render(){
     <div class="over">${E?`<input id="inNome" placeholder="Nome do personagem" value="${esc(f.nome)}"><input id="inJog" placeholder="Nome do jogador" value="${esc(f.jogador)}">`
       :`<div class="nome">${esc(f.nome||'Sem nome')}</div>${f.jogador?`<div class="jog">${esc(f.jogador)}</div>`:''}`}</div></div>`);
   // atributos
-  const soma=ATRS.reduce((s,[k])=>s+Number(f.atrib[k]||0),0),usados=soma-5,perm=pontosPermitidos(f.nivel);
+  const soma=ATRS.reduce((s,[k])=>s+Number(f.atrib[k]||0),0),usados=soma-5,perm=pontosPermitidos(f);
   P.push(`<div class="card"><div class="lbl">Atributos</div><div class="atrs">${ATRS.map(([k,s,nome])=>`<div title="${nome}"><div class="at">${Number(f.atrib[k])}</div><div class="atn">${s}</div>${E?`<div class="pm"><button data-at="${k}" data-d="-1">−</button><button data-at="${k}" data-d="1">+</button></div>`:''}</div>`).join('')}</div>
     ${E?`<div class="pts ${usados>perm?'over':''}">Pontos usados: ${usados} de ${perm}${usados>perm?' — passou do limite':''}</div>`:''}</div>`);
   // classe / origens / trilha
@@ -193,10 +220,10 @@ function render(){
     if(E){const off=opts.off;return `<div class="campo"><div class="lbl">${lbl}</div><div class="pick ${valor?'':'vazio'} ${off?'off':''}" ${off?'':`data-pick="${id}"`}>${esc(valor||opts.ph||'Escolher')}<span>▾</span></div>${opts.dica?`<div class="dica">${esc(opts.dica)}</div>`:''}</div>`}
     if(!valor)return '';
     return `<div class="campo"><div class="lbl">${lbl}</div><div class="val ${opts.info?'link':''}" ${opts.info?`data-info="${id}"`:''}>${esc(valor)}</div></div>`};
-  const semTrilha=f.classe==='Sobrevivente', trilhaTrav=!f.classe||semTrilha||f.nivel<NIVEL_TRILHA;
+  const trilhaTrav=!f.classe||f.nivel<NIVEL_TRILHA;
   const campos=[
     E?`<div class="campo"><div class="lbl">Classe</div><select id="selClasse"><option value="">Escolher</option>${CLASSES.map(c=>`<option ${c===f.classe?'selected':''}>${c}</option>`).join('')}</select></div>`:campo('Classe',f.classe,'classe'),
-    campo('Trilha',f.trilha,'trilha',{info:1,off:trilhaTrav&&!f.trilha,dica:E&&trilhaTrav&&!f.trilha?(semTrilha?'Sobrevivente não tem trilha':!f.classe?'Escolha a classe primeiro':'Libera no nível '+NIVEL_TRILHA):''}),
+    campo('Trilha',f.trilha,'trilha',{info:1,off:trilhaTrav&&!f.trilha,dica:E&&trilhaTrav&&!f.trilha?(!f.classe?'Escolha a classe primeiro':'Libera no '+(ehSobrev(f)?'estágio ':'nível ')+NIVEL_TRILHA):''}),
     campo('Origem',f.origens[0],'origem0',{info:1}),
     campo('2ª origem',f.origens[1],'origem1',{info:1,ph:'Nenhuma'}),
     E?`<div class="campo"><div class="lbl">Patente</div><select id="selPatente">${PATENTES.map(c=>`<option ${c===f.patente?'selected':''}>${c}</option>`).join('')}</select></div>`:campo('Patente',f.patente,'patente'),
@@ -205,11 +232,23 @@ function render(){
   ].filter(Boolean);
   P.push(`<div class="card"><div class="campos">${campos.join('')}</div></div>`);
   // nível / nex
-  P.push(`<div class="card prog"><div><div class="lbl">Nível</div>${E?`<div class="step"><button data-pg="nivel" data-d="-1">−</button><b>${f.nivel}</b><button data-pg="nivel" data-d="1">+</button></div>`:`<b style="font-size:26px">${f.nivel}</b>`}</div>
+  P.push(`<div class="card prog"><div><div class="lbl">${ehSobrev(f)?'Estágio':'Nível'}</div>${E?`<div class="step"><button data-pg="nivel" data-d="-1">−</button><b>${f.nivel}</b><button data-pg="nivel" data-d="1">+</button></div>`:`<b style="font-size:26px">${f.nivel}</b>`}</div>
     <div><div class="lbl">NEX</div>${E?`<div class="step"><button data-pg="nex" data-d="-1">−</button><b class="nexv">${f.nex}%</b><button data-pg="nex" data-d="1">+</button></div>`:`<b style="font-size:26px" class="nexv">${f.nex}%</b>`}</div></div>`);
-  // vida/pd provisório
-  const barra=(t,cor,l)=>{const v=f[t];return `<div style="margin-bottom:10px"><div class="lbl">${l}</div><div class="vit"><button data-t="${t}" data-d="-1">−</button><div class="bar"><i style="width:${v.max>0?Math.max(0,Math.min(100,v.atual/v.max*100)):0}%;background:${cor}"></i><span>${v.atual} / ${v.max}</span></div><button data-t="${t}" data-d="1">+</button></div>${E?`<div class="mx">Máximo <input type="number" data-max="${t}" value="${v.max}"></div>`:''}</div>`};
-  P.push(`<div class="card">${barra('vida','var(--vida)','Vida')}${barra('pd','var(--pd)','PD')}<div class="dica">Na etapa 2 o máximo passa a ser calculado pela classe e nível.</div></div>`);
+  // vida / pd / defesa / limite
+  const c=aplicarCalc();
+  const barra=(t,cor,l)=>{const v=f[t],tmp=Number(v.temp||0),pct=v.max>0?Math.max(0,Math.min(100,v.atual/v.max*100)):0;
+    return `<div class="lbl" style="display:flex;justify-content:space-between"><span>${l}</span>${tmp?`<span style="color:var(--acc2)">+${tmp} temp.</span>`:''}</div>
+    <div class="vit" style="margin-bottom:10px"><button data-t="${t}" data-d="-1">−</button><div class="bar" data-ajuste="${t}" style="cursor:pointer"><i style="width:${pct}%;background:${cor}"></i><span>${v.atual} / ${v.max}${tmp?` <small style="color:var(--acc2);font-weight:400">&nbsp;+${tmp}</small>`:''}</span></div><button data-t="${t}" data-d="1">+</button></div>`};
+  const comp=(lbl,partes,bk,total)=>`<div style="margin-bottom:9px"><div class="lbl">${lbl}</div><div class="cmp">${partes.map(p=>`<span>${p}</span>`).join('+')}+<label class="bon">Bônus <input type="number" data-bonus="${bk}" value="${Number(f.bonus[bk]||0)}"></label>=<b>${total}</b></div></div>`;
+  const nv=ehSobrev(f)?'Estágios':'Níveis', semClasse=!TAB[f.classe];
+  P.push(`<div class="card">${barra('vida','var(--vida)','Vida')}${barra('pd','var(--pd)','PD')}
+    <div class="mini"><div data-mini="defesa"><span class="lbl">Defesa</span><b>${c.defesa}</b></div><div data-mini="limite" ${E?'':'style="cursor:pointer"'}><span class="lbl">Limite PD</span><b>${c.limite}${Number(f.limiteTemp)?`<small style="color:var(--acc2)"> (${f.limiteTemp>0?'+':''}${f.limiteTemp})</small>`:''}</b></div><div><span class="lbl">Desloc.</span><b>${c.desloc} m</b></div></div>
+    ${E?`<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px">${semClasse?'<p class="dica" style="margin:0 0 8px">Escolha a classe para calcular Vida e PD.</p>':''}
+      ${comp('Vida máxima',[`Classe ${c.pv.classe}`,`VIG ${c.pv.attr}`,`${nv} ${Math.max(0,f.nivel-1)}×${c.pv.per}`],'vida',c.pv.total)}
+      ${comp('PD máximo',[`Classe ${c.pd.classe}`,`PRE ${c.pd.attr}`,`${nv} ${Math.max(0,f.nivel-1)}×${c.pd.per}`],'pd',c.pd.total)}
+      ${comp('Defesa',['10',`AGI ${f.atrib.agi}`],'defesa',c.defesa)}
+      ${comp('Limite de PD',[ehSobrev(f)?'Sobrevivente 1':`Nível ${f.nivel}`],'limite',c.limBase+Number(f.bonus.limite||0))}
+      ${comp('Deslocamento',['9 m'],'desloc',c.desloc+' m')}</div>`:''}</div>`);
   $('painel').innerHTML=P.join('');
 }
 
@@ -219,8 +258,10 @@ $('painel').addEventListener('click',e=>{
   if(t.closest('#btnTirarImg')){e.stopPropagation();ficha.imagem='';salvar();render();return}
   if(editando()&&t.closest('#retrato')&&!t.closest('input')){escolherImagem();return}
   const at=t.closest('button[data-at]');if(at){const k=at.dataset.at;ficha.atrib[k]=Math.max(0,Math.min(5,Number(ficha.atrib[k])+Number(at.dataset.d)));salvar();render();return}
-  const pg=t.closest('button[data-pg]');if(pg){const k=pg.dataset.pg,max=k==='nivel'?20:99,min=k==='nivel'?1:0;ficha[k]=Math.max(min,Math.min(max,Number(ficha[k])+Number(pg.dataset.d)));if(k==='nex'&&ficha.nex<50)ficha.afinidade='';salvar();render();return}
-  const vb=t.closest('button[data-t]');if(vb){const v=ficha[vb.dataset.t];v.atual=Math.min(v.max,Math.max(-99,v.atual+Number(vb.dataset.d)));salvar();render();return}
+  const pg=t.closest('button[data-pg]');if(pg){const k=pg.dataset.pg,max=k==='nivel'?nivelMax(ficha):99,min=k==='nivel'?1:0;ficha[k]=Math.max(min,Math.min(max,Number(ficha[k])+Number(pg.dataset.d)));if(k==='nex'&&ficha.nex<50)ficha.afinidade='';salvar();render();return}
+  const vb=t.closest('button[data-t]');if(vb){mexer(vb.dataset.t,Number(vb.dataset.d));return}
+  const aj=t.closest('[data-ajuste]');if(aj){abrirAjuste(aj.dataset.ajuste);return}
+  const lm=t.closest('[data-mini="limite"]');if(lm&&!editando()){abrirLimite();return}
   const pk=t.closest('[data-pick]');if(pk){abrirLista(pk.dataset.pick);return}
   const inf=t.closest('[data-info]');if(inf){mostrarInfo(inf.dataset.info);return}
 });
@@ -230,10 +271,10 @@ $('painel').addEventListener('input',e=>{
 });
 $('painel').addEventListener('change',e=>{
   const t=e.target;
-  if(t.id==='selClasse'){ficha.classe=t.value;const tr=acharTrilha(ficha.trilha);if(tr&&!tr.classe.includes(ficha.classe)&&!tr.classe.includes('Geral'))ficha.trilha='';if(ficha.classe==='Sobrevivente')ficha.trilha='';salvar();render()}
+  if(t.id==='selClasse'){ficha.classe=t.value;const tr=acharTrilha(ficha.trilha);if(tr&&!tr.classe.includes(ficha.classe)&&!tr.classe.includes('Geral'))ficha.trilha='';if(ficha.nivel>nivelMax(ficha))ficha.nivel=nivelMax(ficha);aplicarCalc();if(ficha.vida.atual===0)ficha.vida.atual=ficha.vida.max;if(ficha.pd.atual===0)ficha.pd.atual=ficha.pd.max;salvar();render()}
   if(t.id==='selPatente'){ficha.patente=t.value;salvar()}
   if(t.id==='selAfin'){ficha.afinidade=t.value;salvar()}
-  if(t.dataset.max){const k=t.dataset.max,n=Math.max(0,parseInt(t.value)||0);ficha[k].max=n;ficha[k].atual=Math.min(ficha[k].atual,n);salvar();render()}
+  if(t.dataset.bonus){ficha.bonus[t.dataset.bonus]=parseInt(t.value)||0;salvar();render()}
 });
 
 // imagem: corta quadrado e reduz para 480px
@@ -244,11 +285,11 @@ function escolherImagem(){const i=document.createElement('input');i.type='file';
 
 // ---------- modal: listas com busca e info ----------
 let listaAtual=null;
-function fecharModal(){$('modal').classList.add('hidden');listaAtual=null}
+function fecharModal(){$('modal').classList.add('hidden');listaAtual=null;$('mCorpo').onclick=null}
 $('mFechar').onclick=fecharModal;$('modal').addEventListener('click',e=>{if(e.target.id==='modal')fecharModal()});
 function abrirLista(qual){
   let itens,tit;
-  if(qual==='trilha'){tit='Trilha';itens=TRILHAS.filter(t=>t.classe.includes(ficha.classe)||t.classe.includes('Geral')).map(t=>({nome:t.nome,f:(t.classe.includes('Geral')?'Geral · ':'')+t.fonte,d:t.descricao}))}
+  if(qual==='trilha'){tit='Trilha';itens=TRILHAS.filter(t=>t.classe.includes(ficha.classe)||(!ehSobrev(ficha)&&t.classe.includes('Geral'))).map(t=>({nome:t.nome,f:(t.classe.includes('Geral')?'Geral · ':'')+t.fonte,d:t.descricao}))}
   else{tit=qual==='origem0'?'Origem':'2ª origem';itens=ORIGENS.map(o=>({nome:o.nome,f:o.fonte,d:o.descricao}))}
   if(qual!=='origem0')itens=[{nome:'',f:'',d:qual==='trilha'?'Remover a trilha':'Sem segunda origem',vazio:true},...itens];
   listaAtual={qual,itens};$('mTit').textContent=tit;$('mBusca').classList.remove('hidden');$('mInput').value='';desenharLista();
@@ -282,6 +323,35 @@ $('btnExport').onclick=()=>{const b=new Blob([JSON.stringify(ficha,null,2)],{typ
 $('btnImport').onclick=()=>$('fileImport').click();
 $('fileImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.vida||!d.pd)throw 0;ficha=normalizar(d);salvar();render();alert('Ficha importada.')}catch{alert('Esse arquivo não é uma ficha válida.')}finally{e.target.value=''}};
 
+
+// ---------- dano, cura e temporários ----------
+function mexer(t,d){const v=ficha[t];
+  if(d<0){let dano=-d;const usaTemp=Math.min(Number(v.temp||0),dano);v.temp=Number(v.temp||0)-usaTemp;dano-=usaTemp;v.atual=Math.max(0,v.atual-dano)}
+  else v.atual=Math.min(v.max,v.atual+d);
+  salvar();render()}
+function caixa(tit,html){$('mTit').textContent=tit;$('mBusca').classList.add('hidden');$('mCorpo').className='corpo';$('mCorpo').innerHTML=html;$('modal').classList.remove('hidden')}
+function abrirAjuste(t){const v=ficha[t],nome=t==='vida'?'Vida':'PD';
+  caixa(nome,`<div class="lbl">Valor</div><input id="ajVal" type="number" inputmode="numeric" placeholder="ex.: 7">
+   <div class="row" style="margin-top:10px"><button id="ajDano" style="flex:1;border-color:var(--vida)">Dano / gasto</button><button id="ajCura" style="flex:1">Cura</button></div>
+   <div class="lbl" style="margin-top:16px">Temporários (agora: ${Number(v.temp||0)})</div>
+   <div class="row"><button id="ajTemp" style="flex:1">Definir temporários com o valor</button><button id="ajTempZ">Zerar</button></div>
+   <p class="dica">Dano tira primeiro dos temporários. Cura não passa do máximo.</p>`);
+  const val=()=>Math.abs(parseInt($('ajVal').value)||0);
+  setTimeout(()=>$('ajVal').focus(),50);
+  $('ajDano').onclick=()=>{mexer(t,-val());fecharModal()};
+  $('ajCura').onclick=()=>{mexer(t,val());fecharModal()};
+  $('ajTemp').onclick=()=>{v.temp=val();salvar();render();fecharModal()};
+  $('ajTempZ').onclick=()=>{v.temp=0;salvar();render();fecharModal()};
+  $('ajVal').onkeydown=e=>{if(e.key==='Enter'){mexer(t,-val());fecharModal()}};
+}
+function abrirLimite(){
+  caixa('Limite de PD',`<p class="small" style="margin-top:0">Ajuste temporário, para efeitos de um turno ou de uma cena (ex.: Mente Instável, ritual retido).</p>
+   <div class="row"><button data-lt="-2">−2</button><button data-lt="-1">−1</button><b style="flex:1;text-align:center;font-size:22px" id="ltVal">${ficha.limiteTemp>0?'+':''}${ficha.limiteTemp||0}</b><button data-lt="1">+1</button><button data-lt="2">+2</button></div>
+   <div class="row" style="margin-top:10px"><button id="ltDobro" style="flex:1">Dobrar o limite</button><button id="ltZero" style="flex:1">Voltar ao normal</button></div>`);
+  $('mCorpo').onclick=e=>{const b=e.target.closest('[data-lt]');if(b){ficha.limiteTemp=Number(ficha.limiteTemp||0)+Number(b.dataset.lt);salvar();render();$('ltVal').textContent=(ficha.limiteTemp>0?'+':'')+ficha.limiteTemp}};
+  $('ltDobro').onclick=()=>{const c=calc({...ficha,limiteTemp:0});ficha.limiteTemp=c.limite;salvar();render();fecharModal()};
+  $('ltZero').onclick=()=>{ficha.limiteTemp=0;salvar();render();fecharModal()};
+}
 // ---------- conexão player ----------
 const KEY_SALA='fichaOrdem.sala';
 let peerP=null,conn=null,salaAtual=null,tentarDeNovo=null,ping=null;
