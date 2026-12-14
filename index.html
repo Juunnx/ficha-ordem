@@ -6,33 +6,86 @@
 <title>Ficha Ordem — Mesa</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
-:root{--bg:#0e0d14;--card:#17151f;--line:#2b2838;--txt:#ece9f5;--mut:#9a94ad;--acc:#8b5cf6;--vida:#c0262d;--pd:#0e7fa0;}
+:root{--bg:#0e0d14;--card:#17151f;--line:#2b2838;--txt:#ece9f5;--mut:#9a94ad;--dim:#6f6a82;--acc:#8b5cf6;--acc2:#c4b5fd;--vida:#c0262d;--pd:#0e7fa0;--in:#0b0a10}
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--txt);font-family:system-ui,"Segoe UI",sans-serif}
-header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line)}
-header h1{font-size:18px;margin:0;font-weight:600;letter-spacing:.5px}
-header .sp{flex:1}
-button{background:transparent;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
+header{display:flex;align-items:center;gap:10px;padding:10px 16px;border-bottom:1px solid var(--line);flex-wrap:wrap}
+header h1{font-size:16px;margin:0;font-weight:600;letter-spacing:1px}
+.sp{flex:1}
+button{background:transparent;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 11px;font:inherit;font-size:14px;cursor:pointer}
 button:hover{border-color:var(--acc)}
 button:disabled{opacity:.4;cursor:default}
-button.pri{background:var(--acc);border-color:var(--acc)}
-input{background:#0b0a10;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;width:100%}
-main{max-width:980px;margin:0 auto;padding:16px}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:14px}
-.row{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
-.lbl{font-size:12px;color:var(--mut);margin-bottom:4px;text-transform:uppercase;letter-spacing:.6px}
-.bar{position:relative;height:34px;border-radius:8px;background:#0b0a10;overflow:hidden;border:1px solid var(--line)}
-.bar>i{position:absolute;inset:0 auto 0 0;transition:width .25s}
-.bar>span{position:relative;display:flex;height:100%;align-items:center;justify-content:center;font-weight:600}
-.vit{display:grid;grid-template-columns:40px 1fr 40px;gap:6px;align-items:center}
-.mx{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13px;color:var(--mut)}
-.mx input{width:70px;padding:4px 6px}
+button.pri,button.on{background:var(--acc);border-color:var(--acc)}
+input,select{background:var(--in);color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:7px 9px;font:inherit;font-size:14px;width:100%}
+main{max-width:1100px;margin:0 auto;padding:14px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px;margin-bottom:12px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.lbl{font-size:11px;color:var(--mut);margin-bottom:3px;text-transform:uppercase;letter-spacing:.6px}
 .status{font-size:13px;color:var(--mut)}
 .ok{color:#5fd38d}.err{color:#ff6b6b}
+.small{font-size:12px;color:var(--mut)}
+.hidden{display:none!important}
+/* layout ficha */
+.sheet{display:grid;grid-template-columns:330px minmax(0,1fr);gap:14px;align-items:start}
+@media (max-width:760px){.sheet{grid-template-columns:1fr}}
+.toolbar{display:flex;gap:6px;justify-content:flex-end;margin-bottom:10px}
+/* imagem */
+.retrato{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:#2a2238;margin-bottom:12px}
+.retrato img{width:100%;height:100%;object-fit:cover;display:block}
+.retrato .vazio{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;color:var(--dim);font-size:13px;flex-direction:column;gap:6px;text-align:center}
+.retrato .over{position:absolute;left:0;right:0;bottom:0;padding:30px 12px 10px;background:linear-gradient(transparent,rgba(10,9,14,.94))}
+.retrato .nome{font-size:20px;font-weight:600}
+.retrato .jog{color:var(--mut);font-size:13px}
+.retrato.edit{border:1px dashed #4a4560;cursor:pointer}
+.retrato.edit .over input{margin-top:5px;background:rgba(11,10,16,.9)}
+.retrato .rm{position:absolute;top:8px;right:8px;padding:4px 8px;font-size:12px;background:rgba(11,10,16,.85)}
+/* atributos */
+.atrs{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;text-align:center}
+.at{width:46px;height:46px;border-radius:50%;border:2px solid var(--acc);background:var(--in);display:flex;align-items:center;justify-content:center;font-size:20px;font-weight:600;margin:0 auto}
+.atn{font-size:11px;color:var(--mut);margin-top:3px;letter-spacing:.5px}
+.pm{display:flex;justify-content:center;gap:3px;margin-top:4px}
+.pm button{padding:1px 7px;font-size:13px}
+.pts{text-align:center;font-size:12px;margin-top:8px;color:var(--mut)}
+.pts.over{color:#ff6b6b}
+/* campos */
+.campos{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+.campo .val{font-size:15px;margin-top:1px}
+.campo .val.link{cursor:pointer;text-decoration:underline dotted var(--dim);text-underline-offset:3px}
+.pick{background:var(--in);border:1px solid var(--line);border-radius:8px;padding:7px 9px;cursor:pointer;min-height:34px;display:flex;align-items:center;justify-content:space-between;gap:6px;font-size:14px}
+.pick.vazio{color:var(--dim)}
+.pick.off{opacity:.45;cursor:default}
+.dica{font-size:11px;color:var(--dim);margin-top:3px}
+/* nível/nex */
+.prog{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}
+.step{display:flex;align-items:center;gap:6px;margin-top:3px}
+.step b{flex:1;font-size:24px;font-weight:600}
+.step button{padding:2px 10px}
+.nexv{color:var(--acc2)}
+/* barras */
+.bar{position:relative;height:32px;border-radius:8px;background:var(--in);overflow:hidden;border:1px solid var(--line)}
+.bar>i{position:absolute;inset:0 auto 0 0;transition:width .25s}
+.bar>span{position:relative;display:flex;height:100%;align-items:center;justify-content:center;font-weight:600}
+.vit{display:grid;grid-template-columns:38px 1fr 38px;gap:6px;align-items:center}
+.mx{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13px;color:var(--mut)}
+.mx input{width:70px;padding:4px 6px}
+/* abas */
+.abas{display:flex;gap:5px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:8px;margin-bottom:12px}
+.abas span{border:1px solid var(--line);border-radius:7px;padding:4px 10px;font-size:13px;color:var(--dim)}
+.abas span.on{background:var(--acc);border-color:var(--acc);color:var(--txt)}
+/* modal */
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:50;padding:14px}
+.modal .box{background:var(--card);border:1px solid var(--line);border-radius:12px;width:min(520px,100%);max-height:85vh;display:flex;flex-direction:column}
+.modal .hd{display:flex;align-items:center;gap:8px;padding:12px;border-bottom:1px solid var(--line)}
+.modal .hd b{flex:1}
+.modal .lista{overflow:auto;padding:6px}
+.modal .it{padding:9px 10px;border-radius:8px;cursor:pointer}
+.modal .it:hover{background:#221f2d}
+.modal .it .f{font-size:11px;color:var(--dim)}
+.modal .it .d{font-size:12px;color:var(--mut);margin-top:2px}
+.modal .corpo{padding:14px;overflow:auto;line-height:1.5;font-size:14px}
+/* mestre */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .code{font-size:28px;font-weight:700;letter-spacing:3px;color:var(--acc)}
-.small{font-size:12px;color:var(--mut)}
-.hidden{display:none}
 </style>
 </head>
 <body>
@@ -44,27 +97,31 @@ main{max-width:980px;margin:0 auto;padding:16px}
 <main>
   <!-- PLAYER -->
   <section id="viewPlayer">
-    <div class="card">
-      <div class="lbl">Personagem</div>
-      <input id="nome" placeholder="Nome do personagem">
+    <div class="toolbar">
+      <button id="btnModoEditar">✎ Editar</button>
+      <button id="btnModoJogar">Jogar</button>
     </div>
-    <div class="card" id="vitais"></div>
-    <div class="card">
-      <div class="lbl">Sala da sessão</div>
-      <div class="row">
-        <input id="codigo" placeholder="Código da sala (ex.: K7P-2QM)" style="max-width:220px;text-transform:uppercase" autocapitalize="characters">
-        <button class="pri" id="btnEntrar">Entrar na sala</button>
-        <button id="btnSair" class="hidden">Sair</button>
-      </div>
-      <p class="status" id="stPlayer">Fora de sala. A ficha fica salva neste aparelho.</p>
-    </div>
-    <div class="card">
-      <div class="lbl">Backup</div>
-      <div class="row">
-        <button id="btnExport">Exportar ficha</button>
-        <label><button id="btnImportFake">Importar ficha</button><input type="file" id="fileImport" accept=".json" class="hidden"></label>
-      </div>
-      <p class="small">Exporte de vez em quando: se você trocar de aparelho ou limpar o navegador, é o arquivo que guarda sua ficha.</p>
+    <div class="sheet">
+      <aside id="painel"></aside>
+      <section>
+        <div class="card">
+          <div class="abas"><span>Perícias</span><span>Habilidades</span><span>Rituais</span><span>Inventário</span><span>Lesão e trauma</span><span class="on">Sessão</span></div>
+          <div class="lbl">Sala da sessão</div>
+          <div class="row">
+            <input id="codigo" placeholder="Código da sala (ex.: K7P-2QM)" style="max-width:220px;text-transform:uppercase" autocapitalize="characters">
+            <button class="pri" id="btnEntrar">Entrar na sala</button>
+            <button id="btnSair" class="hidden">Sair</button>
+          </div>
+          <p class="status" id="stPlayer">Fora de sala. A ficha fica salva neste aparelho.</p>
+          <div class="lbl" style="margin-top:14px">Backup</div>
+          <div class="row">
+            <button id="btnExport">Exportar ficha</button>
+            <button id="btnImport">Importar ficha</button><input type="file" id="fileImport" accept=".json" class="hidden">
+          </div>
+          <p class="small">Exporte de vez em quando: se você trocar de aparelho ou limpar o navegador, é o arquivo que guarda sua ficha.</p>
+          <p class="small" style="margin-top:14px;color:var(--dim)">As outras abas chegam nas próximas etapas.</p>
+        </div>
+      </section>
     </div>
   </section>
 
@@ -81,44 +138,155 @@ main{max-width:980px;margin:0 auto;padding:16px}
     <div class="grid" id="mesa"></div>
   </section>
 </main>
+<div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
 const PREFIX='ordem-mesa-juunnx-';
 const KEY='fichaOrdem.v1';
+const KEY_MODO='fichaOrdem.modo';
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 
-// ---------- dados da ficha ----------
-const novaFicha=()=>({id:crypto.randomUUID(),nome:'',vida:{atual:10,max:10},pd:{atual:5,max:5},atualizado:Date.now()});
+// ---------- regras ----------
+const CLASSES=['Combatente','Especialista','Ocultista','Transformado','Sobrevivente'];
+const PATENTES=['Recruta','Operador','Agente Especial','Oficial de Operações','Agente de Elite'];
+const ELEMENTOS=['Sangue','Morte','Conhecimento','Energia'];
+const ATRS=[['agi','AGI','Agilidade'],['for','FOR','Força'],['int','INT','Intelecto'],['pre','PRE','Presença'],['vig','VIG','Vigor']];
+const NIVEIS_AUMENTO=[4,10,16,19]; // aumento de atributo (1.3 convertido para nível)
+const NIVEL_TRILHA=2;
+const pontosPermitidos=n=>4+NIVEIS_AUMENTO.filter(x=>n>=x).length;
+
+// ---------- dados da biblioteca ----------
+let ORIGENS=[],TRILHAS=[];
+Promise.all([fetch('dados/origens.json').then(r=>r.json()),fetch('dados/trilhas.json').then(r=>r.json())])
+  .then(([o,t])=>{ORIGENS=o;TRILHAS=t;render()}).catch(()=>{});
+const acharOrigem=n=>ORIGENS.find(o=>o.nome===n);
+const acharTrilha=n=>TRILHAS.find(t=>t.nome===n);
+
+// ---------- ficha ----------
+const novaFicha=()=>({id:crypto.randomUUID(),nome:'',jogador:'',imagem:'',classe:'',origens:['',''],trilha:'',patente:'Recruta',afinidade:'',nivel:1,nex:0,
+  atrib:{agi:1,for:1,int:1,pre:1,vig:1},vida:{atual:10,max:10},pd:{atual:5,max:5},atualizado:Date.now()});
+function normalizar(f){const n=novaFicha();f={...n,...f};f.atrib={...n.atrib,...(f.atrib||{})};
+  if(!Array.isArray(f.origens))f.origens=['',''];while(f.origens.length<2)f.origens.push('');
+  f.vida={...n.vida,...(f.vida||{})};f.pd={...n.pd,...(f.pd||{})};return f}
 let ficha;
-try{ficha=JSON.parse(localStorage.getItem(KEY))||novaFicha()}catch{ficha=novaFicha()}
-function salvar(){ficha.atualizado=Date.now();try{localStorage.setItem(KEY,JSON.stringify(ficha))}catch{} enviar();}
+try{ficha=normalizar(JSON.parse(localStorage.getItem(KEY))||{})}catch{ficha=novaFicha()}
+function salvar(){ficha.atualizado=Date.now();try{localStorage.setItem(KEY,JSON.stringify(ficha))}catch(e){alert('Não deu pra salvar: o navegador está sem espaço. Tente uma imagem menor.')} enviar();}
+let modoFicha=localStorage.getItem(KEY_MODO)||(ficha.nome?'jogar':'editar');
+const editando=()=>modoFicha==='editar';
 
-// ---------- render player ----------
-function barra(tipo,cor){
-  const v=ficha[tipo];
-  return `<div style="margin-bottom:12px"><div class="lbl">${tipo==='vida'?'Vida':'PD'}</div>
-  <div class="vit"><button data-t="${tipo}" data-d="-1">−</button>
-  <div class="bar"><i style="width:${v.max>0?Math.max(0,Math.min(100,v.atual/v.max*100)):0}%;background:${cor}"></i><span>${v.atual} / ${v.max}</span></div>
-  <button data-t="${tipo}" data-d="1">+</button></div>
-  <div class="mx">Máximo <input type="number" data-max="${tipo}" value="${v.max}"></div></div>`;
+// ---------- render do painel ----------
+function render(){
+  $('btnModoEditar').classList.toggle('on',editando());$('btnModoJogar').classList.toggle('on',!editando());
+  const f=ficha,E=editando(),P=[];
+  // imagem
+  const img=f.imagem&&f.imagem.startsWith('data:image/')?`<img src="${f.imagem}" alt="">`:`<div class="vazio">${E?'<span style="font-size:26px">🖼</span>Toque para escolher a imagem':'<span style="font-size:60px;opacity:.5">👤</span>'}</div>`;
+  P.push(`<div class="retrato ${E?'edit':''}" id="retrato">${img}
+    ${E&&f.imagem?'<button class="rm" id="btnTirarImg">Remover</button>':''}
+    <div class="over">${E?`<input id="inNome" placeholder="Nome do personagem" value="${esc(f.nome)}"><input id="inJog" placeholder="Nome do jogador" value="${esc(f.jogador)}">`
+      :`<div class="nome">${esc(f.nome||'Sem nome')}</div>${f.jogador?`<div class="jog">${esc(f.jogador)}</div>`:''}`}</div></div>`);
+  // atributos
+  const soma=ATRS.reduce((s,[k])=>s+Number(f.atrib[k]||0),0),usados=soma-5,perm=pontosPermitidos(f.nivel);
+  P.push(`<div class="card"><div class="lbl">Atributos</div><div class="atrs">${ATRS.map(([k,s,nome])=>`<div title="${nome}"><div class="at">${Number(f.atrib[k])}</div><div class="atn">${s}</div>${E?`<div class="pm"><button data-at="${k}" data-d="-1">−</button><button data-at="${k}" data-d="1">+</button></div>`:''}</div>`).join('')}</div>
+    ${E?`<div class="pts ${usados>perm?'over':''}">Pontos usados: ${usados} de ${perm}${usados>perm?' — passou do limite':''}</div>`:''}</div>`);
+  // classe / origens / trilha
+  const campo=(lbl,valor,id,opts={})=>{
+    if(E){const off=opts.off;return `<div class="campo"><div class="lbl">${lbl}</div><div class="pick ${valor?'':'vazio'} ${off?'off':''}" ${off?'':`data-pick="${id}"`}>${esc(valor||opts.ph||'Escolher')}<span>▾</span></div>${opts.dica?`<div class="dica">${esc(opts.dica)}</div>`:''}</div>`}
+    if(!valor)return '';
+    return `<div class="campo"><div class="lbl">${lbl}</div><div class="val ${opts.info?'link':''}" ${opts.info?`data-info="${id}"`:''}>${esc(valor)}</div></div>`};
+  const semTrilha=f.classe==='Sobrevivente', trilhaTrav=!f.classe||semTrilha||f.nivel<NIVEL_TRILHA;
+  const campos=[
+    E?`<div class="campo"><div class="lbl">Classe</div><select id="selClasse"><option value="">Escolher</option>${CLASSES.map(c=>`<option ${c===f.classe?'selected':''}>${c}</option>`).join('')}</select></div>`:campo('Classe',f.classe,'classe'),
+    campo('Trilha',f.trilha,'trilha',{info:1,off:trilhaTrav&&!f.trilha,dica:E&&trilhaTrav&&!f.trilha?(semTrilha?'Sobrevivente não tem trilha':!f.classe?'Escolha a classe primeiro':'Libera no nível '+NIVEL_TRILHA):''}),
+    campo('Origem',f.origens[0],'origem0',{info:1}),
+    campo('2ª origem',f.origens[1],'origem1',{info:1,ph:'Nenhuma'}),
+    E?`<div class="campo"><div class="lbl">Patente</div><select id="selPatente">${PATENTES.map(c=>`<option ${c===f.patente?'selected':''}>${c}</option>`).join('')}</select></div>`:campo('Patente',f.patente,'patente'),
+    (E&&f.nex>=50)?`<div class="campo"><div class="lbl">Afinidade</div><select id="selAfin"><option value="">Nenhuma</option>${ELEMENTOS.map(c=>`<option ${c===f.afinidade?'selected':''}>${c}</option>`).join('')}</select></div>`
+      :E?`<div class="campo"><div class="lbl">Afinidade</div><div class="pick off vazio">NEX 50%+<span>▾</span></div></div>`:campo('Afinidade',f.afinidade,'afin'),
+  ].filter(Boolean);
+  P.push(`<div class="card"><div class="campos">${campos.join('')}</div></div>`);
+  // nível / nex
+  P.push(`<div class="card prog"><div><div class="lbl">Nível</div>${E?`<div class="step"><button data-pg="nivel" data-d="-1">−</button><b>${f.nivel}</b><button data-pg="nivel" data-d="1">+</button></div>`:`<b style="font-size:26px">${f.nivel}</b>`}</div>
+    <div><div class="lbl">NEX</div>${E?`<div class="step"><button data-pg="nex" data-d="-1">−</button><b class="nexv">${f.nex}%</b><button data-pg="nex" data-d="1">+</button></div>`:`<b style="font-size:26px" class="nexv">${f.nex}%</b>`}</div></div>`);
+  // vida/pd provisório
+  const barra=(t,cor,l)=>{const v=f[t];return `<div style="margin-bottom:10px"><div class="lbl">${l}</div><div class="vit"><button data-t="${t}" data-d="-1">−</button><div class="bar"><i style="width:${v.max>0?Math.max(0,Math.min(100,v.atual/v.max*100)):0}%;background:${cor}"></i><span>${v.atual} / ${v.max}</span></div><button data-t="${t}" data-d="1">+</button></div>${E?`<div class="mx">Máximo <input type="number" data-max="${t}" value="${v.max}"></div>`:''}</div>`};
+  P.push(`<div class="card">${barra('vida','var(--vida)','Vida')}${barra('pd','var(--pd)','PD')}<div class="dica">Na etapa 2 o máximo passa a ser calculado pela classe e nível.</div></div>`);
+  $('painel').innerHTML=P.join('');
 }
-function renderPlayer(){
-  $('nome').value=ficha.nome;
-  $('vitais').innerHTML=barra('vida','var(--vida)')+barra('pd','var(--pd)');
-}
-$('nome').addEventListener('input',e=>{ficha.nome=e.target.value;salvar()});
-$('vitais').addEventListener('click',e=>{const b=e.target.closest('button[data-t]');if(!b)return;const v=ficha[b.dataset.t];v.atual=Math.min(v.max,Math.max(-99,v.atual+Number(b.dataset.d)));salvar();renderPlayer()});
-$('vitais').addEventListener('change',e=>{const t=e.target.dataset.max;if(!t)return;const n=Math.max(0,parseInt(e.target.value)||0);ficha[t].max=n;ficha[t].atual=Math.min(ficha[t].atual,n);salvar();renderPlayer()});
 
-// backup
+// ---------- interações do painel ----------
+$('painel').addEventListener('click',e=>{
+  const t=e.target;
+  if(t.closest('#btnTirarImg')){e.stopPropagation();ficha.imagem='';salvar();render();return}
+  if(editando()&&t.closest('#retrato')&&!t.closest('input')){escolherImagem();return}
+  const at=t.closest('button[data-at]');if(at){const k=at.dataset.at;ficha.atrib[k]=Math.max(0,Math.min(5,Number(ficha.atrib[k])+Number(at.dataset.d)));salvar();render();return}
+  const pg=t.closest('button[data-pg]');if(pg){const k=pg.dataset.pg,max=k==='nivel'?20:99,min=k==='nivel'?1:0;ficha[k]=Math.max(min,Math.min(max,Number(ficha[k])+Number(pg.dataset.d)));if(k==='nex'&&ficha.nex<50)ficha.afinidade='';salvar();render();return}
+  const vb=t.closest('button[data-t]');if(vb){const v=ficha[vb.dataset.t];v.atual=Math.min(v.max,Math.max(-99,v.atual+Number(vb.dataset.d)));salvar();render();return}
+  const pk=t.closest('[data-pick]');if(pk){abrirLista(pk.dataset.pick);return}
+  const inf=t.closest('[data-info]');if(inf){mostrarInfo(inf.dataset.info);return}
+});
+$('painel').addEventListener('input',e=>{
+  if(e.target.id==='inNome'){ficha.nome=e.target.value;salvar()}
+  if(e.target.id==='inJog'){ficha.jogador=e.target.value;salvar()}
+});
+$('painel').addEventListener('change',e=>{
+  const t=e.target;
+  if(t.id==='selClasse'){ficha.classe=t.value;const tr=acharTrilha(ficha.trilha);if(tr&&!tr.classe.includes(ficha.classe)&&!tr.classe.includes('Geral'))ficha.trilha='';if(ficha.classe==='Sobrevivente')ficha.trilha='';salvar();render()}
+  if(t.id==='selPatente'){ficha.patente=t.value;salvar()}
+  if(t.id==='selAfin'){ficha.afinidade=t.value;salvar()}
+  if(t.dataset.max){const k=t.dataset.max,n=Math.max(0,parseInt(t.value)||0);ficha[k].max=n;ficha[k].atual=Math.min(ficha[k].atual,n);salvar();render()}
+});
+
+// imagem: corta quadrado e reduz para 480px
+function escolherImagem(){const i=document.createElement('input');i.type='file';i.accept='image/*';i.onchange=()=>{const f=i.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{
+  const s=Math.min(im.width,im.height),c=document.createElement('canvas');c.width=c.height=480;
+  c.getContext('2d').drawImage(im,(im.width-s)/2,(im.height-s)/2,s,s,0,0,480,480);
+  ficha.imagem=c.toDataURL('image/jpeg',0.82);salvar();render()};im.src=r.result};r.readAsDataURL(f)};i.click()}
+
+// ---------- modal: listas com busca e info ----------
+let listaAtual=null;
+function fecharModal(){$('modal').classList.add('hidden');listaAtual=null}
+$('mFechar').onclick=fecharModal;$('modal').addEventListener('click',e=>{if(e.target.id==='modal')fecharModal()});
+function abrirLista(qual){
+  let itens,tit;
+  if(qual==='trilha'){tit='Trilha';itens=TRILHAS.filter(t=>t.classe.includes(ficha.classe)||t.classe.includes('Geral')).map(t=>({nome:t.nome,f:(t.classe.includes('Geral')?'Geral · ':'')+t.fonte,d:t.descricao}))}
+  else{tit=qual==='origem0'?'Origem':'2ª origem';itens=ORIGENS.map(o=>({nome:o.nome,f:o.fonte,d:o.descricao}))}
+  if(qual!=='origem0')itens=[{nome:'',f:'',d:qual==='trilha'?'Remover a trilha':'Sem segunda origem',vazio:true},...itens];
+  listaAtual={qual,itens};$('mTit').textContent=tit;$('mBusca').classList.remove('hidden');$('mInput').value='';desenharLista();
+  $('modal').classList.remove('hidden');setTimeout(()=>$('mInput').focus(),50);
+}
+function semAcento(s){return String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()}
+function desenharLista(){
+  const q=semAcento($('mInput').value.trim());
+  const its=listaAtual.itens.filter(i=>i.vazio||!q||semAcento(i.nome).includes(q)||semAcento(i.f).includes(q));
+  $('mCorpo').className='lista';
+  $('mCorpo').innerHTML=its.slice(0,300).map((i,n)=>`<div class="it" data-n="${listaAtual.itens.indexOf(i)}"><div>${i.vazio?'<i>Nenhuma</i>':esc(i.nome)} ${i.f?`<span class="f">· ${esc(i.f)}</span>`:''}</div>${i.d?`<div class="d">${esc(i.d)}</div>`:''}</div>`).join('')||'<p class="small" style="padding:10px">Nada encontrado.</p>';
+}
+$('mInput').addEventListener('input',()=>listaAtual&&desenharLista());
+$('mCorpo').addEventListener('click',e=>{const it=e.target.closest('.it');if(!it||!listaAtual)return;const v=listaAtual.itens[Number(it.dataset.n)].nome;
+  const q=listaAtual.qual;if(q==='trilha')ficha.trilha=v;else ficha.origens[q==='origem0'?0:1]=v;salvar();fecharModal();render()});
+function mostrarInfo(qual){
+  let html='',tit='';
+  if(qual==='trilha'){const t=acharTrilha(ficha.trilha);tit=ficha.trilha;html=t?`<p>${esc(t.descricao)}</p><p class="small">${esc(t.classe.join(', '))} · ${esc(t.fonte)}</p>`:''}
+  else{const o=acharOrigem(ficha.origens[qual==='origem0'?0:1]);if(!o)return;tit=o.nome;const pod=[].concat(o.poder||[]),alt=[].concat(o.poder_alt||[]);
+    html=`<p>${esc(o.descricao)}</p><p><b>Perícias:</b> ${esc([].concat(o.pericias||[]).join(', '))}</p><p><b>Poder:</b> ${esc(pod.join(' / '))}${alt.length?`<br><b>Poder alternativo:</b> ${esc(alt.join(' / '))}`:''}</p><p class="small">${esc(o.fonte)}</p>`}
+  if(!html)return;
+  $('mTit').textContent=tit;$('mBusca').classList.add('hidden');$('mCorpo').className='corpo';$('mCorpo').innerHTML=html;$('modal').classList.remove('hidden');
+}
+
+// ---------- modo editar/jogar ----------
+$('btnModoEditar').onclick=()=>{modoFicha='editar';localStorage.setItem(KEY_MODO,modoFicha);render()};
+$('btnModoJogar').onclick=()=>{modoFicha='jogar';localStorage.setItem(KEY_MODO,modoFicha);render()};
+
+// ---------- backup ----------
 $('btnExport').onclick=()=>{const b=new Blob([JSON.stringify(ficha,null,2)],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(b);a.download=(ficha.nome||'ficha')+'.json';a.click();URL.revokeObjectURL(a.href)};
-$('btnImportFake').onclick=e=>{e.preventDefault();$('fileImport').click()};
-$('fileImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.vida||!d.pd)throw 0;ficha={...novaFicha(),...d};salvar();renderPlayer();alert('Ficha importada.')}catch{alert('Esse arquivo não é uma ficha válida.')}};
+$('btnImport').onclick=()=>$('fileImport').click();
+$('fileImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.vida||!d.pd)throw 0;ficha=normalizar(d);salvar();render();alert('Ficha importada.')}catch{alert('Esse arquivo não é uma ficha válida.')}finally{e.target.value=''}};
 
 // ---------- conexão player ----------
 const KEY_SALA='fichaOrdem.sala';
 let peerP=null,conn=null,salaAtual=null,tentarDeNovo=null,ping=null;
 function stP(t,c=''){$('stPlayer').className='status '+c;$('stPlayer').textContent=t}
-function enviar(){if(conn&&conn.open)conn.send({tipo:'ficha',ficha})}
+function enviar(){if(conn&&conn.open){const {imagem,...semImg}=ficha;conn.send({tipo:'ficha',ficha:semImg})}}
 function fmt(c){return c.slice(0,3)+'-'+c.slice(3)}
 function entrar(code,auto=false){
   limparP(); salaAtual=code; try{localStorage.setItem(KEY_SALA,code)}catch{}
@@ -132,7 +300,7 @@ function entrar(code,auto=false){
     conn.on('data',m=>{
       if(m&&m.tipo==='expulso'){sairDaSala();stP('O mestre removeu você da sala.','err');return}
       if(m&&m.tipo==='fechada'){sairDaSala();stP('O mestre fechou a sala.');return}
-      if(m&&m.tipo==='ajuste'&&(m.campo==='vida'||m.campo==='pd')){const v=ficha[m.campo];v.atual=Math.min(v.max,Math.max(-99,v.atual+(Number(m.delta)||0)));salvar();renderPlayer()}
+      if(m&&m.tipo==='ajuste'&&(m.campo==='vida'||m.campo==='pd')){const v=ficha[m.campo];v.atual=Math.min(v.max,Math.max(-99,v.atual+(Number(m.delta)||0)));salvar();render()}
     });
     conn.on('close',()=>reconectar());
   });
@@ -158,7 +326,6 @@ const KEY_MESA='fichaOrdem.mesa';
 let peerM=null,codeM=null,checagem=null;
 const players=new Map(); // fichaId -> {conn,ficha,visto}
 function stM(t,c=''){$('stMestre').className='status '+c;$('stMestre').textContent=t}
-function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
 function guardarMesa(){try{localStorage.setItem(KEY_MESA,JSON.stringify({code:codeM,fichas:[...players.entries()].map(([id,p])=>[id,p.ficha])}))}catch{}}
 function online(p){return p.conn&&p.conn.open&&Date.now()-p.visto<15000}
 function renderMesa(){
@@ -212,13 +379,6 @@ $('btnFechar').onclick=()=>{
 };
 checagem=setInterval(()=>{if(players.size)renderMesa()},5000);
 
-// ---------- navegação ----------
-function modo(m){$('viewPlayer').classList.toggle('hidden',m!=='player');$('viewMestre').classList.toggle('hidden',m!=='mestre');if(m==='mestre')renderMesa()}
-$('btnPlayer').onclick=()=>{location.hash='';modo('player')};$('btnMestre').onclick=()=>{location.hash='#mestre';modo('mestre')};
-renderPlayer();
-try{const m=JSON.parse(localStorage.getItem(KEY_MESA)||'null');if(m&&m.code){for(const [id,f] of m.fichas||[])players.set(id,{conn:null,ficha:f,visto:0});abrirSala(m.code);if(location.hash!=='#mestre')location.hash='#mestre'}}catch{}
-try{const c=localStorage.getItem(KEY_SALA);if(c&&!codeM){$('codigo').value=fmt(c);entrar(c,true)}}catch{}
-modo(location.hash==='#mestre'?'mestre':'player');
 </script>
 </body>
 </html>
