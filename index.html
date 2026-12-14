@@ -14,6 +14,7 @@ header h1{font-size:18px;margin:0;font-weight:600;letter-spacing:.5px}
 header .sp{flex:1}
 button{background:transparent;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 12px;font:inherit;cursor:pointer}
 button:hover{border-color:var(--acc)}
+button:disabled{opacity:.4;cursor:default}
 button.pri{background:var(--acc);border-color:var(--acc)}
 input{background:#0b0a10;color:var(--txt);border:1px solid var(--line);border-radius:8px;padding:8px 10px;font:inherit;width:100%}
 main{max-width:980px;margin:0 auto;padding:16px}
@@ -72,6 +73,7 @@ main{max-width:980px;margin:0 auto;padding:16px}
     <div class="card">
       <div class="row">
         <button class="pri" id="btnCriar">Criar sala</button>
+        <button id="btnFechar" class="hidden">Fechar sala</button>
         <div id="salaInfo" class="hidden">Código da sala: <span class="code" id="codeOut"></span></div>
       </div>
       <p class="status" id="stMestre">Crie uma sala e passe o código para os players. Se aparecer alguém que você não chamou, clique em Remover.</p>
@@ -113,54 +115,110 @@ $('btnImportFake').onclick=e=>{e.preventDefault();$('fileImport').click()};
 $('fileImport').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const d=JSON.parse(await f.text());if(!d.vida||!d.pd)throw 0;ficha={...novaFicha(),...d};salvar();renderPlayer();alert('Ficha importada.')}catch{alert('Esse arquivo não é uma ficha válida.')}};
 
 // ---------- conexão player ----------
-let peerP=null,conn=null;
+const KEY_SALA='fichaOrdem.sala';
+let peerP=null,conn=null,salaAtual=null,tentarDeNovo=null,ping=null;
 function stP(t,c=''){$('stPlayer').className='status '+c;$('stPlayer').textContent=t}
 function enviar(){if(conn&&conn.open)conn.send({tipo:'ficha',ficha})}
-$('btnEntrar').onclick=()=>{
-  const code=$('codigo').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,''); if(code.length!==6){stP('Digite o código de 6 letras/números que o mestre passou.','err');return}
-  sair(); stP('Conectando…');
+function fmt(c){return c.slice(0,3)+'-'+c.slice(3)}
+function entrar(code,auto=false){
+  limparP(); salaAtual=code; try{localStorage.setItem(KEY_SALA,code)}catch{}
+  $('btnSair').classList.remove('hidden');
+  stP(auto?'Reconectando à sala '+fmt(code)+'…':'Conectando…');
   peerP=new Peer();
   peerP.on('open',()=>{
-    conn=peerP.connect(PREFIX+code,{reliable:true});
-    conn.on('open',()=>{stP('Na sala '+code.slice(0,3)+'-'+code.slice(3)+'. O mestre está vendo sua ficha.','ok');$('btnSair').classList.remove('hidden');enviar()});
-    conn.on('data',m=>{ if(m&&m.tipo==='expulso'){stP('O mestre removeu você da sala.','err');sair();$('btnSair').classList.add('hidden');return} if(m&&m.tipo==='ajuste'&&(m.campo==='vida'||m.campo==='pd')){const v=ficha[m.campo];v.atual=Math.min(v.max,Math.max(-99,v.atual+(Number(m.delta)||0)));salvar();renderPlayer()} });
-    conn.on('close',()=>{stP('Desconectado da sala. A ficha continua salva aqui.');$('btnSair').classList.add('hidden')});
+    conn=peerP.connect(PREFIX+code,{reliable:true,metadata:{fichaId:ficha.id}});
+    conn.on('open',()=>{stP('Na sala '+fmt(code)+'. O mestre está vendo sua ficha.','ok');enviar();
+      ping=setInterval(()=>{if(conn&&conn.open)conn.send({tipo:'ping'})},5000)});
+    conn.on('data',m=>{
+      if(m&&m.tipo==='expulso'){sairDaSala();stP('O mestre removeu você da sala.','err');return}
+      if(m&&m.tipo==='fechada'){sairDaSala();stP('O mestre fechou a sala.');return}
+      if(m&&m.tipo==='ajuste'&&(m.campo==='vida'||m.campo==='pd')){const v=ficha[m.campo];v.atual=Math.min(v.max,Math.max(-99,v.atual+(Number(m.delta)||0)));salvar();renderPlayer()}
+    });
+    conn.on('close',()=>reconectar());
   });
-  peerP.on('error',err=>stP(err.type==='peer-unavailable'?'Sala não encontrada. Confere o código e se o mestre criou a sala.':'Erro de conexão: '+err.type,'err'));
+  peerP.on('error',err=>{
+    if(err.type==='peer-unavailable') stP('Sala '+fmt(code)+' não encontrada. Tentando de novo… (se o mestre fechou a sala, clique em Sair)','err');
+    else stP('Conexão caiu ('+err.type+'). Tentando de novo…','err');
+    reconectar();
+  });
+}
+function reconectar(){ if(!salaAtual||tentarDeNovo) return; clearInterval(ping); tentarDeNovo=setTimeout(()=>{tentarDeNovo=null; if(salaAtual) entrar(salaAtual,true)},4000) }
+function limparP(){clearInterval(ping);clearTimeout(tentarDeNovo);tentarDeNovo=null;try{conn&&conn.open&&conn.send({tipo:'saiu'})}catch{} try{conn&&conn.close()}catch{} try{peerP&&peerP.destroy()}catch{} conn=null;peerP=null}
+function sairDaSala(){salaAtual=null;try{localStorage.removeItem(KEY_SALA)}catch{} limparP();$('btnSair').classList.add('hidden');stP('Fora de sala. A ficha fica salva neste aparelho.')}
+$('btnEntrar').onclick=()=>{
+  const code=$('codigo').value.trim().toUpperCase().replace(/[^A-Z0-9]/g,'');
+  if(code.length!==6){stP('Digite o código de 6 letras/números que o mestre passou.','err');return}
+  entrar(code);
 };
-function sair(){try{conn&&conn.close()}catch{} try{peerP&&peerP.destroy()}catch{} conn=null;peerP=null}
-$('btnSair').onclick=()=>{sair();stP('Fora de sala. A ficha fica salva neste aparelho.');$('btnSair').classList.add('hidden')};
+$('btnSair').onclick=sairDaSala;
+window.addEventListener('pagehide',()=>{try{conn&&conn.open&&conn.send({tipo:'saiu'})}catch{}});
 
 // ---------- mestre ----------
-let peerM=null; const players=new Map(); // peerId -> {conn,ficha}
+const KEY_MESA='fichaOrdem.mesa';
+let peerM=null,codeM=null,checagem=null;
+const players=new Map(); // fichaId -> {conn,ficha,visto}
 function stM(t,c=''){$('stMestre').className='status '+c;$('stMestre').textContent=t}
 function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function guardarMesa(){try{localStorage.setItem(KEY_MESA,JSON.stringify({code:codeM,fichas:[...players.entries()].map(([id,p])=>[id,p.ficha])}))}catch{}}
+function online(p){return p.conn&&p.conn.open&&Date.now()-p.visto<15000}
 function renderMesa(){
   const el=$('mesa'); if(players.size===0){el.innerHTML='<p class="small">Nenhum player na sala ainda.</p>';return}
-  el.innerHTML=[...players.entries()].map(([pid,p])=>{const f=p.ficha||{nome:'…',vida:{atual:0,max:0},pd:{atual:0,max:0}};
-    const b=(t,cor,l)=>`<div class="lbl">${l}</div><div class="vit" style="margin-bottom:10px"><button data-p="${pid}" data-c="${t}" data-d="-1">−</button><div class="bar"><i style="width:${f[t].max>0?Math.max(0,Math.min(100,f[t].atual/f[t].max*100)):0}%;background:${cor}"></i><span>${Number(f[t].atual)} / ${Number(f[t].max)}</span></div><button data-p="${pid}" data-c="${t}" data-d="1">+</button></div>`;
-    return `<div class="card"><div style="font-weight:600;font-size:16px;margin-bottom:10px">${esc(f.nome||'Sem nome')}</div>${b('vida','var(--vida)','Vida')}${b('pd','var(--pd)','PD')}<div class="row" style="justify-content:space-between"><span class="small">${p.conn.open?'conectado':'desconectado'}</span><button data-kick="${pid}" class="small">Remover</button></div></div>`}).join('');
+  el.innerHTML=[...players.entries()].map(([pid,p])=>{const f=p.ficha||{nome:'…',vida:{atual:0,max:0},pd:{atual:0,max:0}};const on=online(p);
+    const b=(t,cor,l)=>`<div class="lbl">${l}</div><div class="vit" style="margin-bottom:10px"><button data-p="${esc(pid)}" data-c="${t}" data-d="-1" ${on?'':'disabled'}>−</button><div class="bar"><i style="width:${f[t].max>0?Math.max(0,Math.min(100,f[t].atual/f[t].max*100)):0}%;background:${cor}"></i><span>${Number(f[t].atual)} / ${Number(f[t].max)}</span></div><button data-p="${esc(pid)}" data-c="${t}" data-d="1" ${on?'':'disabled'}>+</button></div>`;
+    return `<div class="card" style="${on?'':'opacity:.5'}"><div style="font-weight:600;font-size:16px;margin-bottom:10px">${esc(f.nome||'Sem nome')}</div>${b('vida','var(--vida)','Vida')}${b('pd','var(--pd)','PD')}<div class="row" style="justify-content:space-between"><span class="small ${on?'ok':''}">${on?'● conectado':'○ fora da sala'}</span><button data-kick="${esc(pid)}" class="small">Remover</button></div></div>`}).join('');
 }
-$('mesa').addEventListener('click',e=>{const k=e.target.closest('button[data-kick]');if(k){const p=players.get(k.dataset.kick);if(p){try{p.conn.open&&p.conn.send({tipo:'expulso'})}catch{} setTimeout(()=>{try{p.conn.close()}catch{}},300);players.delete(k.dataset.kick);renderMesa()}return} const b=e.target.closest('button[data-p]');if(!b)return;const p=players.get(b.dataset.p);if(p&&p.conn.open)p.conn.send({tipo:'ajuste',campo:b.dataset.c,delta:Number(b.dataset.d)})});
-$('btnCriar').onclick=()=>{
-  try{peerM&&peerM.destroy()}catch{} players.clear(); renderMesa();
-  const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const r=crypto.getRandomValues(new Uint32Array(6));const code=[...r].map(x=>A[x%A.length]).join('');
-  stM('Criando sala…');
+$('mesa').addEventListener('click',e=>{
+  const k=e.target.closest('button[data-kick]');
+  if(k){const p=players.get(k.dataset.kick);if(p){try{p.conn&&p.conn.open&&p.conn.send({tipo:'expulso'})}catch{} setTimeout(()=>{try{p.conn&&p.conn.close()}catch{}},300);players.delete(k.dataset.kick);guardarMesa();renderMesa()}return}
+  const b=e.target.closest('button[data-p]');if(!b)return;const p=players.get(b.dataset.p);if(p&&p.conn&&p.conn.open)p.conn.send({tipo:'ajuste',campo:b.dataset.c,delta:Number(b.dataset.d)});
+});
+function abrirSala(code,tentativa=0){
+  try{peerM&&peerM.destroy()}catch{}
+  codeM=code; guardarMesa();
+  stM(tentativa?'Reabrindo a sala '+fmt(code)+'…':'Abrindo sala…');
   peerM=new Peer(PREFIX+code);
-  peerM.on('open',()=>{$('codeOut').textContent=code.slice(0,3)+'-'+code.slice(3);$('salaInfo').classList.remove('hidden');stM('Sala aberta. Deixe esta aba aberta durante a sessão.','ok')});
+  peerM.on('open',()=>{$('codeOut').textContent=fmt(code);$('salaInfo').classList.remove('hidden');$('btnFechar').classList.remove('hidden');
+    stM('Sala aberta. Se recarregar a página, ela reabre sozinha com o mesmo código.','ok')});
   peerM.on('connection',c=>{
-    players.set(c.peer,{conn:c,ficha:null});
-    c.on('data',m=>{if(m&&m.tipo==='ficha'){const p=players.get(c.peer);if(p){p.ficha=m.ficha;renderMesa()}}});
-    c.on('close',()=>{renderMesa()});
+    const id=(c.metadata&&c.metadata.fichaId)||c.peer;
+    const old=players.get(id); if(old&&old.conn&&old.conn!==c){try{old.conn.close()}catch{}}
+    const p={conn:c,ficha:old?old.ficha:null,visto:Date.now()}; players.set(id,p);
+    c.on('data',m=>{const q=players.get(id);if(!q||q.conn!==c)return;q.visto=Date.now();
+      if(m&&m.tipo==='ficha'){q.ficha=m.ficha;guardarMesa();renderMesa()}
+      if(m&&m.tipo==='saiu'){players.delete(id);guardarMesa();renderMesa()}});
+    c.on('close',()=>{const q=players.get(id);if(q&&q.conn===c){q.conn=null;renderMesa()}});
     renderMesa();
   });
-  peerM.on('error',err=>{ if(err.type==='unavailable-id'){$('btnCriar').click()} else stM('Erro: '+err.type,'err')});
+  peerM.on('disconnected',()=>{try{peerM.reconnect()}catch{}});
+  peerM.on('error',err=>{
+    if(err.type==='unavailable-id'){ // o código ainda está preso de antes do recarregar
+      if(tentativa<20){stM('Reabrindo a sala '+fmt(code)+'… (aguardando liberar)');setTimeout(()=>abrirSala(code,tentativa+1),3000)}
+      else stM('Não consegui reabrir a sala '+fmt(code)+'. Crie uma sala nova.','err');
+    } else stM('Erro: '+err.type,'err');
+  });
+}
+$('btnCriar').onclick=()=>{
+  if(codeM&&!confirm('Criar uma sala nova? Os players vão precisar do código novo.'))return;
+  players.clear(); renderMesa();
+  const A='ABCDEFGHJKLMNPQRSTUVWXYZ23456789';const r=crypto.getRandomValues(new Uint32Array(6));
+  abrirSala([...r].map(x=>A[x%A.length]).join(''));
 };
+$('btnFechar').onclick=()=>{
+  if(!confirm('Fechar a sala? Os players serão desconectados.'))return;
+  for(const p of players.values()){try{p.conn&&p.conn.open&&p.conn.send({tipo:'fechada'})}catch{}}
+  setTimeout(()=>{try{peerM&&peerM.destroy()}catch{} peerM=null},300);
+  codeM=null;players.clear();try{localStorage.removeItem(KEY_MESA)}catch{}
+  $('salaInfo').classList.add('hidden');$('btnFechar').classList.add('hidden');stM('Sala fechada.');renderMesa();
+};
+checagem=setInterval(()=>{if(players.size)renderMesa()},5000);
 
 // ---------- navegação ----------
 function modo(m){$('viewPlayer').classList.toggle('hidden',m!=='player');$('viewMestre').classList.toggle('hidden',m!=='mestre');if(m==='mestre')renderMesa()}
-$('btnPlayer').onclick=()=>modo('player');$('btnMestre').onclick=()=>modo('mestre');
-renderPlayer(); modo(location.hash==='#mestre'?'mestre':'player');
+$('btnPlayer').onclick=()=>{location.hash='';modo('player')};$('btnMestre').onclick=()=>{location.hash='#mestre';modo('mestre')};
+renderPlayer();
+try{const m=JSON.parse(localStorage.getItem(KEY_MESA)||'null');if(m&&m.code){for(const [id,f] of m.fichas||[])players.set(id,{conn:null,ficha:f,visto:0});abrirSala(m.code);if(location.hash!=='#mestre')location.hash='#mestre'}}catch{}
+try{const c=localStorage.getItem(KEY_SALA);if(c&&!codeM){$('codigo').value=fmt(c);entrar(c,true)}}catch{}
+modo(location.hash==='#mestre'?'mestre':'player');
 </script>
 </body>
 </html>
