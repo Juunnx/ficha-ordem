@@ -102,6 +102,7 @@ details.treino[open] summary{color:var(--txt)}
 .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
 .mini>div{background:var(--in);border:1px solid var(--line);border-radius:8px;padding:6px 2px}
 .mini b{font-size:20px;display:block}
+.mini.reac{grid-template-columns:1fr 1fr;margin-top:6px}.mini.reac small{display:block;font-size:10px;color:var(--dim);margin-top:1px}.mini.reac .off b{color:var(--dim);font-size:16px}.mini.reac .off{opacity:.75}
 .cmp{display:flex;gap:4px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut)}
 .cmp span{background:var(--in);border:1px solid var(--line);border-radius:6px;padding:3px 6px;color:var(--txt)}
 .cmp b{color:var(--txt);font-size:15px}
@@ -259,7 +260,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-15.17';
+const VERSAO='2026-12-15.18';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -467,6 +468,9 @@ function render(){
   const nv=ehSobrev(f)?'Estágios':'Níveis', semClasse=!TAB[f.classe];
   P.push(`<div class="card">${barra('vida','var(--vida)','Vida')}${barra('pd','var(--pd)','PD')}
     <div class="mini"><div data-mini="defesa"><span class="lbl">Defesa</span><b>${c.defesa}</b></div><div data-mini="limite" ${E?'':'style="cursor:pointer"'}><span class="lbl">Limite PD</span><b>${c.limite}${Number(f.limiteTemp)?`<small style="color:var(--acc2)"> (${f.limiteTemp>0?'+':''}${f.limiteTemp})</small>`:''}</b></div><div><span class="lbl">Desloc.</span><b>${c.desloc} m</b></div></div>
+    ${(()=>{const rf=linhaPer(f,'Reflexos','agi',''),ft=linhaPer(f,'Fortitude','vig','');
+      const box=(lbl,ok,val,sub,falta)=>`<div class="${ok?'':'off'}"><span class="lbl">${lbl}</span><b>${ok?val:'—'}</b><small>${ok?sub:'precisa treinar '+falta}</small></div>`;
+      return `<div class="mini reac">${box('Esquiva',rf.g>0,c.defesa+rf.tot,'Defesa + Reflexos '+rf.tot,'Reflexos')}${box('Bloqueio',ft.g>0,'RD '+Math.max(0,ft.tot),'bônus de Fortitude','Fortitude')}</div>`})()}
     ${E?`<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px">${semClasse?'<p class="dica" style="margin:0 0 8px">Escolha a classe para calcular Vida e PD.</p>':''}
       ${comp('Vida máxima',[`Classe ${c.pv.classe}`,`VIG ${c.pv.attr}`,`${nv} ${Math.max(0,f.nivel-1)}×${c.pv.per}`,...(c.pv.les?[`Lesões −${c.pv.les}`]:[])],'vida',c.pv.total)}
       ${comp('PD máximo',[`Classe ${c.pd.classe}`,`PRE ${c.pd.attr}`,`${nv} ${Math.max(0,f.nivel-1)}×${c.pd.per}`,...(c.pd.les?[`Traumas −${c.pd.les}`]:[])],'pd',c.pd.total)}
