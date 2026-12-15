@@ -68,6 +68,17 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 .vit{display:grid;grid-template-columns:38px 1fr 38px;gap:6px;align-items:center}
 .mx{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13px;color:var(--mut)}
 .mx input{width:70px;padding:4px 6px}
+/* proficiências */
+.ch{display:inline-block;border-radius:7px;padding:5px 9px;margin:0 4px 5px 0;font-size:13px}
+.ch.on{background:#2a2040;border:1px solid var(--acc)}
+.ch.off{border:1px dashed #3a3550;color:var(--dim)}
+[data-prof]{cursor:pointer}
+details.treino{margin-top:8px}
+details.treino summary{list-style:none;cursor:pointer;border:1px solid var(--line);border-radius:7px;padding:6px 10px;color:var(--mut);display:flex;justify-content:space-between}
+details.treino summary::-webkit-details-marker{display:none}
+details.treino summary::after{content:'▸'}
+details.treino[open] summary::after{content:'▾'}
+details.treino[open] summary{color:var(--txt)}
 /* números */
 .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
 .mini>div{background:var(--in);border:1px solid var(--line);border-radius:8px;padding:6px 2px}
@@ -178,7 +189,7 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-14.9';
+const VERSAO='2026-12-15.1';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -201,6 +212,10 @@ const pontosPermitidos=f=>ehSobrev(f)?3+(f.nivel>=3?1:0):4+NIVEIS_AUMENTO.filter
 const nivelMax=f=>ehSobrev(f)?5:20;
 // [inicial, por nível]; sobrevivente não soma atributo por estágio
 const TAB={Combatente:{pv:[20,4],pd:[6,3]},Especialista:{pv:[16,3],pd:[8,4]},Ocultista:{pv:[12,2],pd:[10,5]},Transformado:{pv:[16,3],pd:[10,5]},Sobrevivente:{pv:[8,2],pd:[4,2]}};
+const PROFS=[['simples','Simples','armas'],['taticas','Táticas','armas'],['pesadas','Pesadas','armas'],['leves','Leves','prot'],['ppesadas','Pesadas','prot']];
+const PROF_NOME={simples:'Armas simples',taticas:'Armas táticas',pesadas:'Armas pesadas',leves:'Proteções leves',ppesadas:'Proteções pesadas'};
+const PROF_CLASSE={Combatente:['simples','taticas','leves'],Especialista:['simples','leves'],Ocultista:['simples'],Transformado:['simples'],Sobrevivente:['simples']};
+const TREINO_REQ={taticas:'simples',pesadas:'taticas',leves:null,ppesadas:'leves'};
 const TRILHAS_SOBREV=[
  {nome:'Durão',classe:[SOBREV],descricao:'Resistente, defende a si e aos outros. Estágio 2: mais PV. Estágio 4: Pancada Forte.',fonte:'Sobrevivendo ao Horror'},
  {nome:'Esperto',classe:[SOBREV],descricao:'Conhecimento, inteligência e persuasão. Estágio 2: perícia extra. Estágio 4: Entendido.',fonte:'Sobrevivendo ao Horror'},
@@ -226,10 +241,10 @@ const acharTrilha=n=>TRILHAS.find(t=>t.nome===n);
 
 // ---------- ficha ----------
 const novaFicha=()=>({id:crypto.randomUUID(),nome:'',jogador:'',imagem:'',classe:'',origens:['',''],trilha:'',patente:'Recruta',afinidade:'',nivel:1,nex:0,
-  atrib:{agi:1,for:1,int:1,pre:1,vig:1},vida:{atual:0,max:0,temp:0},pd:{atual:0,max:0,temp:0},bonus:{vida:0,pd:0,defesa:0,limite:0,desloc:0},limiteTemp:0,cena:{lesao:0,trauma:0},traumaPendente:false,histTestes:[],atualizado:Date.now()});
+  atrib:{agi:1,for:1,int:1,pre:1,vig:1},vida:{atual:0,max:0,temp:0},pd:{atual:0,max:0,temp:0},bonus:{vida:0,pd:0,defesa:0,limite:0,desloc:0},limiteTemp:0,cena:{lesao:0,trauma:0},traumaPendente:false,histTestes:[],prof:{simples:true,taticas:false,pesadas:false,leves:false,ppesadas:false},treino:{alvo:'',n:0},atualizado:Date.now()});
 function normalizar(f){const n=novaFicha();f={...n,...f};f.atrib={...n.atrib,...(f.atrib||{})};
   if(!Array.isArray(f.origens))f.origens=['',''];while(f.origens.length<2)f.origens.push('');
-  f.vida={...n.vida,...(f.vida||{})};f.pd={...n.pd,...(f.pd||{})};f.bonus={...n.bonus,...(f.bonus||{})};f.cena={...n.cena,...(f.cena||{})};if(!Array.isArray(f.histTestes))f.histTestes=[];return f}
+  f.vida={...n.vida,...(f.vida||{})};f.pd={...n.pd,...(f.pd||{})};f.bonus={...n.bonus,...(f.bonus||{})};f.cena={...n.cena,...(f.cena||{})};if(!Array.isArray(f.histTestes))f.histTestes=[];f.prof={...n.prof,...(f.prof||{})};f.treino={...n.treino,...(f.treino||{})};return f}
 const KEY_LISTA='fichaOrdem.fichas',KEY_ABERTA='fichaOrdem.aberta';
 let fichas=[];
 try{fichas=(JSON.parse(localStorage.getItem(KEY_LISTA))||[]).map(normalizar)}catch{}
@@ -238,6 +253,8 @@ let ficha=fichas.find(f=>f.id===localStorage.getItem(KEY_ABERTA))||null;
 function gravar(){try{localStorage.setItem(KEY_LISTA,JSON.stringify(fichas))}catch(e){alert('Não deu pra salvar: o navegador está sem espaço. Tente imagens menores ou apague fichas que não usa.')}}
 function salvar(f=ficha){if(!f)return;aplicarCalc(f);f.atualizado=Date.now();const i=fichas.findIndex(x=>x.id===f.id);if(i<0)fichas.push(f);else fichas[i]=f;gravar();if(typeof salaFichaId!=='undefined'&&f.id===salaFichaId)enviar();}
 gravar();
+let treinoAberto=false;
+document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList.contains('treino'))treinoAberto=e.target.open},true);
 let modoFicha=localStorage.getItem(KEY_MODO)||'editar';
 const editando=()=>modoFicha==='editar';
 
@@ -292,6 +309,16 @@ function render(){
       ${comp('Defesa',['10',`AGI ${f.atrib.agi}`],'defesa',c.defesa)}
       ${comp('Limite de PD',[ehSobrev(f)?'Sobrevivente 1':`Nível ${f.nivel}`],'limite',c.limBase+Number(f.bonus.limite||0))}
       ${comp('Deslocamento',['9 m'],'desloc',c.desloc+' m')}</div>`:''}</div>`);
+  // proficiências
+  const chips=g=>PROFS.filter(p=>p[2]===g).filter(p=>E||f.prof[p[0]]).map(([k,n])=>`<span class="ch ${f.prof[k]?'on':'off'}" ${E?`data-prof="${k}"`:''}>${n}</span>`).join('')||'<span class="small">Nenhuma</span>';
+  const opc=Object.keys(PROF_NOME).filter(k=>!f.prof[k]);
+  P.push(`<div class="card"><div class="lbl">Proficiências</div><div class="lbl" style="margin-top:6px">Armas</div><div>${chips('armas')}</div><div class="lbl" style="margin-top:6px">Proteções</div><div>${chips('prot')}</div>
+    <details class="treino" ${treinoAberto?'open':''}><summary>Em treino</summary>
+      <div style="padding-top:8px">${opc.length?`<div class="row" style="flex-wrap:nowrap"><select id="selTreino" style="flex:1"><option value="">Nada em treino</option>${opc.map(k=>`<option value="${k}" ${f.treino.alvo===k?'selected':''}>${PROF_NOME[k]}</option>`).join('')}</select>
+        ${f.treino.alvo?`<button data-tr="-1">−</button><b style="min-width:32px;text-align:center">${f.treino.n}/5</b><button data-tr="1">+</button>`:''}</div>
+        ${f.treino.alvo&&TREINO_REQ[f.treino.alvo]&&!f.prof[TREINO_REQ[f.treino.alvo]]?`<p class="dica" style="color:#ff6b6b">Precisa ter ${PROF_NOME[TREINO_REQ[f.treino.alvo]].toLowerCase()} antes.</p>`:''}
+        <p class="dica">Treino no interlúdio: precisa de alguém proficiente ou de um lugar próprio. 1 treino = 1 ação de interlúdio + teste (Luta ou Pontaria para armas, Atletismo para proteções). DT 20 para armas táticas e proteções leves, DT 25 para armas pesadas e proteções pesadas. Em 5/5 a proficiência é marcada sozinha. Uma coisa em treino por vez.</p>`
+        :'<p class="dica">O personagem já tem todas as proficiências.</p>'}</div></details></div>`);
   $('painel').innerHTML=P.join('');
 
 }
@@ -304,6 +331,8 @@ $('painel').addEventListener('click',e=>{
   const at=t.closest('button[data-at]');if(at){const k=at.dataset.at;ficha.atrib[k]=Math.max(0,Math.min(5,Number(ficha.atrib[k])+Number(at.dataset.d)));salvar();render();return}
   const pg=t.closest('button[data-pg]');if(pg){const k=pg.dataset.pg,max=k==='nivel'?nivelMax(ficha):99,min=k==='nivel'?1:0;ficha[k]=Math.max(min,Math.min(max,Number(ficha[k])+Number(pg.dataset.d)));if(k==='nex'&&ficha.nex<50)ficha.afinidade='';salvar();render();return}
   const vb=t.closest('button[data-t]');if(vb){mexer(vb.dataset.t,Number(vb.dataset.d));return}
+  const pf=t.closest('[data-prof]');if(pf){const k=pf.dataset.prof;ficha.prof[k]=!ficha.prof[k];if(ficha.prof[k]&&ficha.treino.alvo===k)ficha.treino={alvo:'',n:0};salvar();render();return}
+  const tr=t.closest('button[data-tr]');if(tr){const n=Math.max(0,Math.min(5,ficha.treino.n+Number(tr.dataset.tr)));ficha.treino.n=n;if(n>=5){ficha.prof[ficha.treino.alvo]=true;ficha.treino={alvo:'',n:0}}salvar();render();return}
   const ts=t.closest('[data-teste]');if(ts){abrirTeste(ts.dataset.teste);return}
   const aj=t.closest('[data-ajuste]');if(aj){abrirAjuste(aj.dataset.ajuste);return}
   const lm=t.closest('[data-mini="limite"]');if(lm&&!editando()){abrirLimite();return}
@@ -316,7 +345,8 @@ $('painel').addEventListener('input',e=>{
 });
 $('painel').addEventListener('change',e=>{
   const t=e.target;
-  if(t.id==='selClasse'){ficha.classe=t.value;const tr=acharTrilha(ficha.trilha);if(tr&&!tr.classe.includes(ficha.classe)&&!tr.classe.includes('Geral'))ficha.trilha='';if(ficha.nivel>nivelMax(ficha))ficha.nivel=nivelMax(ficha);aplicarCalc();if(ficha.vida.atual===0)ficha.vida.atual=ficha.vida.max;if(ficha.pd.atual===0)ficha.pd.atual=ficha.pd.max;salvar();render()}
+  if(t.id==='selClasse'){ficha.classe=t.value;const tr=acharTrilha(ficha.trilha);if(tr&&!tr.classe.includes(ficha.classe)&&!tr.classe.includes('Geral'))ficha.trilha='';if(ficha.nivel>nivelMax(ficha))ficha.nivel=nivelMax(ficha);for(const k of (PROF_CLASSE[ficha.classe]||[]))ficha.prof[k]=true;aplicarCalc();if(ficha.vida.atual===0)ficha.vida.atual=ficha.vida.max;if(ficha.pd.atual===0)ficha.pd.atual=ficha.pd.max;salvar();render()}
+  if(t.id==='selTreino'){ficha.treino={alvo:t.value,n:0};salvar();render();return}
   if(t.id==='selPatente'){ficha.patente=t.value;salvar()}
   if(t.id==='selAfin'){ficha.afinidade=t.value;salvar()}
   if(t.dataset.bonus){ficha.bonus[t.dataset.bonus]=parseInt(t.value)||0;salvar();render()}
