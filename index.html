@@ -126,6 +126,25 @@ details.treino[open] summary{color:var(--txt)}
 .retrato .fim.colapso{background:rgba(40,26,80,.9);color:#e2d6ff}
 .retrato .fim button{font-size:11px;letter-spacing:0;text-transform:none;padding:3px 8px;background:rgba(11,10,16,.85)}
 .retrato.morto img{filter:grayscale(1) brightness(.55)}
+.ptopo{display:flex;gap:6px;margin-bottom:10px}.ptopo button{font-size:12px;padding:5px 10px}
+.plemb{font-size:12px;color:var(--mut);border:1px solid var(--line);border-radius:6px;padding:5px 8px;margin-bottom:6px}
+.pcont{font-size:13px;margin:4px 0 10px}.pcont span{color:var(--dim);font-size:12px}
+.ph,.pr{display:grid;grid-template-columns:minmax(0,1fr) 46px 96px 52px 62px;gap:6px;align-items:center}
+.ph{font-size:10px;color:var(--dim);letter-spacing:1px;text-transform:uppercase;padding:0 8px 6px;border-bottom:1px solid var(--line)}
+.ph span:nth-child(2),.ph span:nth-child(4){text-align:center}.ph span:last-child{text-align:right}
+.pr{font-size:13px;padding:6px 8px;border-bottom:1px solid rgba(255,255,255,.04)}
+.pr:nth-child(odd){background:rgba(255,255,255,.025)}
+.pr .pn{font-weight:600;letter-spacing:.3px;min-width:0}
+.pr .pn i{font-style:normal;font-size:9px;font-weight:600;border:1px solid var(--line);border-radius:3px;padding:0 3px;margin-left:4px;color:var(--dim);vertical-align:2px}
+.pr .pn small{display:block;font-weight:400;font-size:11px;color:#ff8a8a;letter-spacing:0}
+.pr .pn input{margin-top:4px;padding:3px 6px;font-size:12px;font-weight:400}
+.pr .pg{font-size:11px;font-weight:700;text-align:center;border:1px solid var(--line);border-radius:4px;padding:2px 0;color:var(--txt)}
+.pr .pg.ed{cursor:pointer}.pr .pg.ed:hover{border-color:var(--acc)}
+.pr .pa{font-size:11px;color:var(--dim)}.pr .pa b{color:var(--mut);font-weight:600}
+.pr .px{text-align:center;color:var(--mut)}.pr .px input{width:100%;padding:3px 4px;text-align:center;font-size:12px}
+.pr .pt{text-align:right;font-size:15px;font-weight:700}.pr .pt em{font-style:normal;font-size:11px;font-weight:400;color:var(--dim)}
+.pr.de .pn,.pr.de .pt,.pr.de .pg{color:var(--dim)}
+@media (max-width:760px){.ph,.pr{grid-template-columns:minmax(0,1fr) 36px 70px 40px 44px;gap:4px}.pr .pa{font-size:10px}}
 .card.pavor{border-color:#7c62d6}
 .pdado{width:52px;height:52px;flex-shrink:0;border-radius:10px;background:#211a3c;border:1px solid #9a80f0;color:#e4dbff;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:700}
 .pesc{flex:1;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:4px}
@@ -200,9 +219,10 @@ details.treino[open] summary{color:var(--txt)}
       <aside id="painel"></aside>
       <section>
         <div class="card">
-          <div class="abas" id="abas"><span class="off">Perícias</span><span class="off">Habilidades</span><span class="off">Rituais</span><span class="off">Inventário</span><span data-aba="sessao" class="on">Sessão</span></div>
-          <div id="aba-sessao"><div id="sessao"></div>
-          <p class="small" style="margin-top:14px;color:var(--dim)">Perícias, habilidades, rituais e inventário chegam nas próximas etapas.</p></div>
+          <div class="abas" id="abas"><span data-aba="pericias" class="on">Perícias</span><span class="off">Habilidades</span><span class="off">Rituais</span><span class="off">Inventário</span><span data-aba="sessao">Sessão</span></div>
+          <div id="aba-pericias"></div>
+          <div id="aba-sessao" class="hidden"><div id="sessao"></div>
+          <p class="small" style="margin-top:14px;color:var(--dim)">Habilidades, rituais e inventário chegam nas próximas etapas.</p></div>
         </div>
       </section>
     </div>
@@ -224,7 +244,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-15.10';
+const VERSAO='2026-12-15.11';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -293,6 +313,42 @@ function laceracoes(f){const x=(f.lesoes||[]).find(l=>l.nome==='Laceração prof
 const PAVOR=[4,6,8,10,12];let pavorMsg='';
 function pavorSobe(f){const p=Number(f.pavor)||0;f.pavor=p?PAVOR[Math.min(4,PAVOR.indexOf(p)+1)]:6;f.pavorAbr=false}
 function gastarPD(f,n){const v=f.pd,tot=Number(v.atual)+Number(v.temp||0);if(tot<n)return false;const t=Math.min(Number(v.temp||0),n);v.temp=Number(v.temp||0)-t;v.atual-=n-t;return true}
+// ---------- perícias ----------
+const PERICIAS=[['Acrobacia','agi','C'],['Crime','agi','TCK'],['Furtividade','agi','C'],['Pilotagem','agi','T'],['Pontaria','agi',''],['Reflexos','agi',''],
+ ['Atletismo','for',''],['Luta','for',''],
+ ['Aptidão: Atualidades','int',''],['Aptidão: Burocracia','int',''],['Aptidão: Humanas','int',''],['Aptidão: Exatas','int','T'],['Aptidão: Tática','int','T'],['Aptidão: Profissão','int','T'],
+ ['Máquinas','int',''],['Medicina','int','K'],['Ocultismo','int','T'],['Pesquisa','int',''],['Sobrevivência','int',''],['Tecnologia','int','TK'],
+ ['Artes','pre','T'],['Disciplina','pre',''],['Enganação','pre','K'],['Intimidação','pre',''],['Intuição','pre',''],['Percepção','pre',''],['Persuasão','pre',''],['Religião','pre','T'],
+ ['Fortitude','vig','']];
+const GRAUS=[['DE',0],['TR',5],['VE',10],['EX',15]];
+const PEN_LT={'Sem um olho':{Percepção:-2,Pontaria:-2},'Tendão comprometido':{Acrobacia:-3},'Músculo comprometido':{Atletismo:-3},'Órgão interno comprometido':{Fortitude:-3},
+ 'Órgão sensorial comprometido':{Percepção:-3},'Cicatriz assustadora':{Persuasão:-3,Intimidação:2},'Degradação cognitiva':{'@int':-2},'Mácula psíquica':{'@pre':-2},'Retração defensiva':{Persuasão:-3,Intuição:-3}};
+const LEMB_LT={'Contusão':'Contusão: −1d20 em testes de Força e Agilidade até o fim da cena.','Sem um pé':'Sem um pé: −2d20 em movimento difícil e perseguições a pé.','Sem uma mão':'Sem uma mão: só empunha um item; tarefas de duas mãos levam −1d20 ou falham.','Estresse pós-traumático':'Estresse pós-traumático: todo dano mental vem com +2.'};
+const PER_CLASSE={Combatente:3,Especialista:7,Ocultista:5,Sobrevivente:1};
+let perOrdem='az',perSoTrein=false,abaAtual='pericias';
+function penalidades(f,nome,atr){const out=[];for(const x of [...(f.lesoes||[]),...(f.traumas||[])]){const p=PEN_LT[x.nome];if(!p)continue;const v=(p[nome]||0)+(p['@'+atr]||0);if(v)out.push([v,x.nome])}return out}
+function dadosAtr(n){n=Number(n)||0;return n<=0?'2d20 (menor)':n+'d20'}
+function renderPericias(){const el=$('aba-pericias');if(!el||!ficha)return;const f=ficha,E=editando();
+  const lin=PERICIAS.map(([nome,atr,tags])=>{const p=f.pericias[nome]||{},g=Number(p.g)||0,x=Number(p.x)||0,pen=penalidades(f,nome,atr),tot=GRAUS[g][1]+x+pen.reduce((a,b)=>a+b[0],0);return{nome,atr,tags,g,x,pen,tot}});
+  const trein=lin.filter(l=>l.g>0).length;
+  let ls=perSoTrein&&!E?lin.filter(l=>l.g>0):lin.slice();
+  if(perOrdem==='az')ls.sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
+  const AT={agi:'AGI',for:'FOR',int:'INT',pre:'PRE',vig:'VIG'};
+  const lemb=[];if(f.pavor)lemb.push(`Pavor d${f.pavor}: role junto em todo teste e subtraia.`);for(const x of [...(f.lesoes||[]),...(f.traumas||[])])if(LEMB_LT[x.nome])lemb.push(LEMB_LT[x.nome]);
+  let cont='';if(E){const base=PER_CLASSE[f.classe];const esp=f.trilha==='Esperto'&&f.nivel>=2?1:0;const int=Math.max(0,Number(f.atrib.int)||0);
+    const orig=(f.origens||[]).filter(Boolean).map(o=>{const x=acharOrigem(o);return x?x.pericias.join(', '):''}).filter(Boolean).join('; ');
+    cont=`<div class="pcont">Treinadas: <b>${trein}</b>${base!=null?` de ${base+int+2+esp} <span>(classe ${base} + INT ${int} + origem 2${esp?' + Esperto 1':''})</span>`:f.classe==='Transformado'?' <span>(Transformado: perícias da classe de Além da Criatura + INT + origem 2)</span>':''}${orig?`<div><span>Origem: ${esc(orig)}</span></div>`:''}</div>`}
+  el.innerHTML=`<div class="ptopo"><button data-pord>${perOrdem==='az'?'Ordem: A–Z':'Ordem: atributo'}</button>${E?'':`<button data-ptrein class="${perSoTrein?'on':''}">Só treinadas</button>`}</div>
+    ${lemb.map(t=>`<div class="plemb">${esc(t)}</div>`).join('')}${cont}
+    <div class="ph"><span>Perícia</span><span>Treino</span><span>Atrib.</span><span>Extra</span><span>Total</span></div>
+    ${ls.map(l=>{const prof=l.nome==='Aptidão: Profissão';const nm=prof&&f.profissao?`Aptidão: Profissão (${f.profissao})`:l.nome;const bloq=l.tags.includes('T')&&!l.g;
+      const tg=[l.tags.includes('T')?'<i title="Só treinada">T</i>':'',l.tags.includes('C')?'<i title="Sofre penalidade de carga">C</i>':'',l.tags.includes('K')?'<i title="Exige kit (sem ele, −5)">K</i>':''].join('');
+      return `<div class="pr ${l.g?'':'de'}"><span class="pn">${esc(nm.toUpperCase())}${E?tg:''}${l.pen.map(p=>`<small>${p[0]>0?'+':'−'}${Math.abs(p[0])} ${esc(p[1])}</small>`).join('')}${E&&prof?`<input data-prof-nome placeholder="Qual profissão?" value="${esc(f.profissao)}">`:''}</span>
+        <span class="pg ${E?'ed':''}" ${E?`data-pgrau="${esc(l.nome)}"`:''}>${GRAUS[l.g][0]}</span>
+        <span class="pa">${AT[l.atr]} <b>${dadosAtr(f.atrib[l.atr])}</b></span>
+        <span class="px">${E?`<input type="number" data-pextra="${esc(l.nome)}" value="${l.x}">`:(l.x?(l.x>0?'+'+l.x:'−'+Math.abs(l.x)):'0')}</span>
+        <span class="pt">${bloq?'<em>só treinada</em>':(l.tot>=0?'+'+l.tot:'−'+Math.abs(l.tot))}</span></div>`}).join('')}
+    ${E?'<p class="dica" style="margin-top:10px">Toque no treino para trocar: DE destreinado, TR +5, VE +10, EX +15. Extra: itens e habilidades. T só treinada, C carga, K kit (sem ele, −5).</p>':''}`}
 function encerrarCena(f){f.cena={lesao:0,trauma:0};f.histTestes=[];f.lesoes=(f.lesoes||[]).filter(x=>x.nome!=='Contusão')}
 function calc(f){
   const t=TAB[f.classe]||{pv:[0,0],pd:[0,0]},a=f.atrib,n=Math.max(1,f.nivel),b=f.bonus,s=ehSobrev(f);
@@ -316,10 +372,10 @@ const acharTrilha=n=>TRILHAS.find(t=>t.nome===n);
 
 // ---------- ficha ----------
 const novaFicha=()=>({id:crypto.randomUUID(),nome:'',jogador:'',imagem:'',classe:'',origens:['',''],trilha:'',patente:'Recruta',afinidade:'',nivel:1,nex:0,
-  atrib:{agi:1,for:1,int:1,pre:1,vig:1},vida:{atual:0,max:0,temp:0},pd:{atual:0,max:0,temp:0},bonus:{vida:0,pd:0,defesa:0,limite:0,desloc:0},limiteTemp:0,cena:{lesao:0,trauma:0},traumaPendente:false,histTestes:[],condicoes:[],lesoes:[],traumas:[],fim:'',pavor:0,pavorAbr:false,prof:{simples:true,taticas:false,pesadas:false,leves:false,ppesadas:false},treino:{alvo:'',n:0},atualizado:Date.now()});
+  atrib:{agi:1,for:1,int:1,pre:1,vig:1},vida:{atual:0,max:0,temp:0},pd:{atual:0,max:0,temp:0},bonus:{vida:0,pd:0,defesa:0,limite:0,desloc:0},limiteTemp:0,cena:{lesao:0,trauma:0},traumaPendente:false,histTestes:[],condicoes:[],lesoes:[],traumas:[],fim:'',pavor:0,pavorAbr:false,pericias:{},profissao:'',prof:{simples:true,taticas:false,pesadas:false,leves:false,ppesadas:false},treino:{alvo:'',n:0},atualizado:Date.now()});
 function normalizar(f){const n=novaFicha();f={...n,...f};f.atrib={...n.atrib,...(f.atrib||{})};
   if(!Array.isArray(f.origens))f.origens=['',''];while(f.origens.length<2)f.origens.push('');
-  f.vida={...n.vida,...(f.vida||{})};f.pd={...n.pd,...(f.pd||{})};f.bonus={...n.bonus,...(f.bonus||{})};f.cena={...n.cena,...(f.cena||{})};if(!Array.isArray(f.histTestes))f.histTestes=[];if(!Array.isArray(f.condicoes))f.condicoes=[];if(!Array.isArray(f.lesoes))f.lesoes=[];if(!Array.isArray(f.traumas))f.traumas=[];f.prof={...n.prof,...(f.prof||{})};f.treino={...n.treino,...(f.treino||{})};return f}
+  f.vida={...n.vida,...(f.vida||{})};f.pd={...n.pd,...(f.pd||{})};f.bonus={...n.bonus,...(f.bonus||{})};f.cena={...n.cena,...(f.cena||{})};if(!Array.isArray(f.histTestes))f.histTestes=[];if(!Array.isArray(f.condicoes))f.condicoes=[];if(!Array.isArray(f.lesoes))f.lesoes=[];if(!f.pericias||typeof f.pericias!=='object')f.pericias={};if(!Array.isArray(f.traumas))f.traumas=[];f.prof={...n.prof,...(f.prof||{})};f.treino={...n.treino,...(f.treino||{})};return f}
 const KEY_LISTA='fichaOrdem.fichas',KEY_ABERTA='fichaOrdem.aberta';
 let fichas=[];
 try{fichas=(JSON.parse(localStorage.getItem(KEY_LISTA))||[]).map(normalizar)}catch{}
@@ -410,6 +466,7 @@ function render(){
         <p class="dica">Treino no interlúdio: precisa de alguém proficiente ou de um lugar próprio. 1 treino = 2 ações de interlúdio + teste (Luta ou Pontaria para armas, Atletismo para proteções). DT 20 para armas táticas e proteções leves, DT 25 para armas pesadas e proteções pesadas. Em 5/5 a proficiência é marcada sozinha. Uma coisa em treino por vez.</p>`
         :'<p class="dica">O personagem já tem todas as proficiências.</p>'}</div></details>`}</div>`);
   $('painel').innerHTML=P.join('');
+  renderPericias();
 
 }
 
@@ -640,6 +697,19 @@ function abrirCond(n){const f=ficha,c=acharCond(n),x=temCond(f,n);if(!c||!x)retu
 function listaConds(){const f=ficha;
   caixa('Condições',f.condicoes.map(x=>{const c=acharCond(x.nome);return c?`<div class="it" data-vc="${esc(c.nome)}" style="display:flex;gap:10px;align-items:center">${sgl(c,x.grau)}<span>${esc(c.nome)}</span></div>`:''}).join('')+`<button data-cond-add2 style="width:100%;margin-top:8px">Adicionar condição</button>`);
   $('mCorpo').onclick=e=>{const it=e.target.closest('[data-vc]');if(it){abrirCond(it.dataset.vc);return}if(e.target.closest('[data-cond-add2]'))abrirAddCond()}}
+
+// ---------- abas e perícias: eventos ----------
+function mostrarAba(a){abaAtual=a;document.querySelectorAll('#abas [data-aba]').forEach(x=>x.classList.toggle('on',x.dataset.aba===a));
+  $('aba-pericias').classList.toggle('hidden',a!=='pericias');$('aba-sessao').classList.toggle('hidden',a!=='sessao')}
+$('abas').addEventListener('click',e=>{const a=e.target.closest('[data-aba]');if(a)mostrarAba(a.dataset.aba)});
+$('aba-pericias').addEventListener('click',e=>{const t=e.target;
+  if(t.closest('[data-pord]')){perOrdem=perOrdem==='az'?'atr':'az';renderPericias();return}
+  if(t.closest('[data-ptrein]')){perSoTrein=!perSoTrein;renderPericias();return}
+  const g=t.closest('[data-pgrau]');if(g){const n=g.dataset.pgrau,p=ficha.pericias[n]||(ficha.pericias[n]={g:0,x:0});p.g=((Number(p.g)||0)+1)%4;salvar();renderPericias()}});
+$('aba-pericias').addEventListener('change',e=>{const t=e.target;
+  if(t.dataset.pextra){const n=t.dataset.pextra,p=ficha.pericias[n]||(ficha.pericias[n]={g:0,x:0});p.x=parseInt(t.value)||0;salvar();renderPericias()}
+  if(t.hasAttribute('data-prof-nome')){ficha.profissao=t.value.trim();salvar();renderPericias()}});
+mostrarAba('pericias');
 // ---------- conexão player ----------
 const KEY_SALA='fichaOrdem.sala';
 let peerP=null,conn=null,salaAtual=null,salaFichaId=null,tentarDeNovo=null,ping=null,statusSala={t:'',c:''};
