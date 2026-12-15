@@ -83,6 +83,16 @@ main:has(#viewPlayer:not(.hidden)){max-width:1480px}
 .upg{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--in)}
 details.upg{display:block}details.upg summary{list-style:none;cursor:pointer}details.upg summary::-webkit-details-marker{display:none}details.upg .htx{padding-top:8px;font-size:13px;color:var(--mut);line-height:1.55}
 .upg b{font-size:14px}.upg small{display:block;font-size:12px;color:var(--dim);margin-top:1px}.upg button{font-size:12px;padding:4px 10px;white-space:nowrap}
+.si{border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:var(--in)}
+.si.atual{border-color:var(--acc)}.si .sh{padding:8px 10px;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:baseline}
+.si .sh b{font-weight:600}.si .sh span{font-size:11px;color:var(--dim);white-space:nowrap}
+.si.ab{padding-bottom:8px}.si .sd{font-size:12px;color:var(--mut);padding:0 10px 8px}
+.si .shb{display:flex;justify-content:space-between;gap:8px;font-size:13px;padding:4px 10px;border-top:1px solid rgba(255,255,255,.05)}
+details.shb{display:block}details.shb summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:8px;width:100%}details.shb summary::-webkit-details-marker{display:none}
+details.shb summary span{text-decoration:underline dotted var(--dim);text-underline-offset:3px}
+.si .shb small{font-size:11px;color:var(--dim);white-space:nowrap}.si .shb .htx{padding:6px 0 4px;font-size:12px;color:var(--mut);line-height:1.5}
+.si .srt{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--acc2);padding:8px 10px 2px}
+.si .sbt{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px 0}.si .sbt button{flex:1;font-size:12px;min-width:120px}
 .chave{border:1px dashed #4a4560;border-radius:8px;padding:10px;margin-bottom:12px}
 .hsec{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:11px;color:var(--dim);letter-spacing:1px;text-transform:uppercase;margin:14px 0 6px}
 .hsec:first-child{margin-top:0}.hsec span+span{text-transform:none;letter-spacing:0}
@@ -291,7 +301,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-15.25';
+const VERSAO='2026-12-15.26';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -449,11 +459,11 @@ const acharCond=n=>CONDS.find(c=>c.nome===n);
 Promise.all([fetch('dados/origens.json').then(r=>r.json()),fetch('dados/trilhas.json').then(r=>r.json())])
   .then(([o,t])=>{ORIGENS=o;TRILHAS=[...t,...TRILHAS_SOBREV];render()}).catch(()=>{});
 const acharOrigem=n=>ORIGENS.find(o=>o.nome===n);
-const acharTrilha=n=>{const ls=TRILHAS.filter(t=>t.nome===n);return (typeof ficha!=='undefined'&&ficha&&ls.find(t=>t.classe.includes(ficha.classe)))||ls[0]};
+const acharTrilha=n=>{const ls=TRILHAS.filter(t=>t.nome===n);const fc=(typeof ficha!=='undefined'&&ficha)||null;return (fc&&fc.trilhaArq&&ls.find(t=>t.arq===fc.trilhaArq))||(fc&&ls.find(t=>t.classe.includes(fc.classe)))||ls[0]};
 
 // ---------- ficha ----------
 const novaFicha=()=>({id:crypto.randomUUID(),nome:'',jogador:'',imagem:'',classe:'',origens:['',''],trilha:'',patente:'Recruta',afinidade:'',nivel:1,nex:0,
-  atrib:{agi:1,for:1,int:1,pre:1,vig:1},vida:{atual:0,max:0,temp:0},pd:{atual:0,max:0,temp:0},bonus:{vida:0,pd:0,defesa:0,limite:0,desloc:0},limiteTemp:0,cena:{lesao:0,trauma:0},traumaPendente:false,histTestes:[],condicoes:[],lesoes:[],traumas:[],fim:'',pavor:0,pavorAbr:false,pericias:{},profissao:'',poderes:[],ramos:null,aptAberta:false,prof:{simples:true,taticas:false,pesadas:false,leves:false,ppesadas:false},treino:{alvo:'',n:0},atualizado:Date.now()});
+  atrib:{agi:1,for:1,int:1,pre:1,vig:1},vida:{atual:0,max:0,temp:0},pd:{atual:0,max:0,temp:0},bonus:{vida:0,pd:0,defesa:0,limite:0,desloc:0},limiteTemp:0,cena:{lesao:0,trauma:0},traumaPendente:false,histTestes:[],condicoes:[],lesoes:[],traumas:[],fim:'',pavor:0,pavorAbr:false,pericias:{},profissao:'',poderes:[],trilhaArq:'',caminho:'',ramos:null,aptAberta:false,prof:{simples:true,taticas:false,pesadas:false,leves:false,ppesadas:false},treino:{alvo:'',n:0},atualizado:Date.now()});
 function normalizar(f){const n=novaFicha();f={...n,...f};f.atrib={...n.atrib,...(f.atrib||{})};
   if(!Array.isArray(f.origens))f.origens=['',''];while(f.origens.length<2)f.origens.push('');
   f.vida={...n.vida,...(f.vida||{})};f.pd={...n.pd,...(f.pd||{})};f.bonus={...n.bonus,...(f.bonus||{})};f.cena={...n.cena,...(f.cena||{})};if(!Array.isArray(f.histTestes))f.histTestes=[];if(!Array.isArray(f.condicoes))f.condicoes=[];if(!Array.isArray(f.lesoes))f.lesoes=[];if(!Array.isArray(f.poderes))f.poderes=[];if(!f.pericias||typeof f.pericias!=='object')f.pericias={};if(!Array.isArray(f.traumas))f.traumas=[];f.prof={...n.prof,...(f.prof||{})};f.treino={...n.treino,...(f.treino||{})};return f}
@@ -495,7 +505,7 @@ function render(){
   const trilhaTrav=!f.classe||f.nivel<NIVEL_TRILHA;
   const campos=[
     E?`<div class="campo"><div class="lbl">Classe</div><select id="selClasse"><option value="">Escolher</option>${CLASSES.map(c=>`<option ${c===f.classe?'selected':''}>${c}</option>`).join('')}</select></div>`:campo('Classe',f.classe,'classe'),
-    campo('Trilha',f.trilha,'trilha',{info:1,off:trilhaTrav&&!f.trilha,dica:E&&trilhaTrav&&!f.trilha?(!f.classe?'Escolha a classe primeiro':'Libera no '+(ehSobrev(f)?'estágio ':'nível ')+NIVEL_TRILHA):''}),
+    campo('Trilha',f.trilha?f.trilha+(f.caminho?' · '+f.caminho:''):'','trilha',{info:1,off:trilhaTrav&&!f.trilha,dica:E&&trilhaTrav&&!f.trilha?(!f.classe?'Escolha a classe primeiro':'Libera no '+(ehSobrev(f)?'estágio ':'nível ')+NIVEL_TRILHA):''}),
     campo('Origem',f.origens[0],'origem0',{info:1}),
     campo('2ª origem',f.origens[1],'origem1',{info:1,ph:'Nenhuma'}),
     E?`<div class="campo"><div class="lbl">Patente</div><select id="selPatente">${PATENTES.map(c=>`<option ${c===f.patente?'selected':''}>${c}</option>`).join('')}</select></div>`:campo('Patente',f.patente,'patente'),
@@ -609,6 +619,7 @@ let listaAtual=null;
 function fecharModal(){$('modal').classList.add('hidden');listaAtual=null;$('mCorpo').onclick=null}
 $('mFechar').onclick=fecharModal;$('modal').addEventListener('click',e=>{if(e.target.id==='modal')fecharModal()});
 function abrirLista(qual){
+  if(qual==='trilha')return abrirSelTrilha();if(qual==='origem0'||qual==='origem1')return abrirSelOrigem(qual==='origem0'?0:1);
   let itens,tit;
   if(qual==='trilha'){tit='Trilha';itens=TRILHAS.filter(t=>trilhaPermitida(ficha,t)).map(t=>({nome:t.nome,f:(t.classe.includes('Geral')?'Geral · ':'')+t.fonte,d:t.descricao}))}
   else{tit=qual==='origem0'?'Origem':'2ª origem';itens=ORIGENS.map(o=>({nome:o.nome,f:o.fonte,d:o.descricao}))}
@@ -852,8 +863,9 @@ function renderHab(){const el=$('aba-hab');if(!el||!ficha)return;const f=ficha,E
   // trilha
   if(f.trilha){h+=`<div class="hsec"><span>Trilha · ${esc(f.trilha)}</span></div>`;
     if(HAB_SOBREV[f.trilha])h+=HAB_SOBREV[f.trilha].map(([nm,lv,t])=>{const ok=n>=lv;return itemHab(nm,ok?'estágio '+lv:'libera no estágio '+lv,`<p>${mdTxt(t)}</p>`,{off:!ok})}).join('');
-    else{const tr=acharTrilha(f.trilha),hs=(tr&&tr.habs||[]);
-      h+=hs.map(([nm,nex],i)=>{const lv=Math.min(20,Math.max(1,Math.round(nex/5))),ok=n>=lv,tx=textoBib('trilha',tr.arq,i);return itemHab(nm,ok?'nível '+lv:'libera no nível '+lv,tx==null?SEM_CHAVE:`<p>${mdTxt(tx)}</p>`,{off:!ok})}).join('')}}
+    else{const tr=acharTrilha(f.trilha);if(f.caminho)h=h.replace(/(Trilha · [^<]*)(<\/span><\/div>)$/,'$1 · '+esc(f.caminho)+'$2');
+      h+=habsTrilha(f,tr).map(x=>{const lv=nivelNex(x.nex),ok=n>=lv;if(x.rota===-1)return itemHab(x.nome,'níveis '+x.falta.map(nivelNex).join(', '),'<p class="small">Esta trilha tem dois caminhos. Escolha um no seletor da trilha (bloco do meio, modo editar).</p>',{off:true});
+        const tx=textoHabTrilha(tr,x);return itemHab(x.nome+(x.rnome?' · '+x.rnome:''),ok?'nível '+lv:'libera no nível '+lv,tx==null?SEM_CHAVE:`<p>${mdTxt(tx)}</p>`,{off:!ok})}).join('')}}
   // origem
   for(const on of (f.origens||[]).filter(Boolean)){const o=acharOrigem(on);if(!o)continue;
     h+=`<div class="hsec"><span>Origem · ${esc(on)}</span></div>`;
@@ -902,7 +914,8 @@ function ganhosNivel(f,n){const c=f.classe,G=[];
   const tr=f.trilha?acharTrilha(f.trilha):null;
   const trilhaItem=(lv,idx)=>{if(!f.trilha)return G.push({t:'Habilidade de trilha',s:'Escolha sua trilha',bt:'trilha'});
     if(HAB_SOBREV[f.trilha]){const h=HAB_SOBREV[f.trilha].find(x=>x[1]===lv);if(h)G.push({t:'Habilidade de trilha: '+h[0],s:f.trilha,tx:h[2]});return}
-    if(!tr)return;(tr.habs||[]).forEach(([nm,nex],i)=>{if(Math.min(20,Math.max(1,Math.round(nex/5)))===lv){const tx=textoBib('trilha',tr.arq,i);G.push({t:'Habilidade de trilha: '+nm,s:f.trilha+(tx==null?' · texto com a chave da mesa':' · toque para ler'),tx:tx||''})}})};
+    if(!tr)return;habsTrilha(f,tr).forEach(x=>{if(x.rota===-1){if(x.falta.map(nivelNex).includes(lv))G.push({t:'Habilidade de trilha',s:'Escolha um caminho da trilha '+f.trilha,bt:'trilha'});return}
+      if(nivelNex(x.nex)===lv){const tx=textoHabTrilha(tr,x);G.push({t:'Habilidade de trilha: '+x.nome,s:f.trilha+(x.rnome?' · '+x.rnome:'')+(tx==null?' · texto com a chave da mesa':' · toque para ler'),tx:tx||''})}})};
   if(c==='Sobrevivente'){if(n===2||n===4)trilhaItem(n);if(n===3)G.push({t:'Aumento de atributo',s:'+1 num atributo (máximo 3)'});
     if(n===5)G.push({t:'Cicatrizado',s:'Nova habilidade',tx:HAB_CLASSE.Sobrevivente[1].t});return G}
   if(tr)trilhaItem(n);else if(n===2&&c)G.push({t:'Habilidade de trilha',s:'Escolha sua trilha',bt:'trilha'});
@@ -929,6 +942,66 @@ function abrirSubiu(f,n,ant){const c1=calc(f),c0=calc({...f,nivel:n-1});const dv
   $('mCorpo').onclick=e=>{if(e.target.closest('[data-upf]')){fecharModal();return}
     if(e.target.closest('[data-upp]')){abrirAddPoder('classe');return}
     if(e.target.closest('[data-upt]')){fecharModal();abrirLista('trilha')}}}
+
+// ---------- seletores de trilha e origem (expansíveis) ----------
+const nivelNex=nex=>Math.min(20,Math.max(1,Math.round(nex/5)));
+function habsTrilha(f,tr){if(!tr)return[];const out=(tr.habs||[]).map(([nome,nex],i)=>({nome,nex,i,rota:null}));
+  const rotas=tr.rotas||[],r=rotas.findIndex(x=>x.nome===f.caminho);
+  if(r>=0){const R=rotas[r];R.habs.forEach(([nome,nex],j)=>{const k=out.findIndex(h=>h.nex===nex&&h.rota===null);const it={nome,nex,i:j,rota:r,rnome:R.nome};if(k>=0)out[k]=it;else out.push(it)})}
+  else if(rotas.length&&rotas.every(x=>x.tipo==='obrig')){const nx=[...new Set(rotas.flatMap(x=>x.habs.map(h=>h[1])))].filter(n=>!out.some(h=>h.nex===n));
+    if(nx.length)out.push({nome:'Escolha um caminho',nex:Math.min(...nx),i:-1,rota:-1,falta:nx})}
+  return out.sort((a,b)=>a.nex-b.nex)}
+function textoHabTrilha(tr,h){if(!BIB)return null;const t=BIB.trilhas[tr.arq];if(!t)return '';if(h.rota==null)return t.habs[h.i]?t.habs[h.i].texto:'';const R=(t.rotas||[])[h.rota];return R&&R.habs[h.i]?R.habs[h.i].texto:''}
+let selAberto=null;
+function abrirSelTrilha(aba){const f=ficha;selAberto=null;
+  const daClasse=t=>t.classe.includes(f.classe)||(f.classe==='Transformado'&&TRILHAS_EXTRA_TRANSF.includes(t.nome));
+  const temGeral=!['Transformado','Sobrevivente'].includes(f.classe);
+  aba=aba||'classe';
+  const desenhar=()=>{const q=semAcento($('stBusca').value.trim());
+    let ls=TRILHAS.filter(t=>trilhaPermitida(f,t)&&(aba==='classe'?daClasse(t):!daClasse(t)&&t.classe.includes('Geral')));
+    if(q)ls=ls.filter(t=>semAcento(t.nome+' '+t.fonte).includes(q));ls.sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
+    let h=f.trilha?`<div class="si"><div class="sh" data-stnone><i>Remover a trilha</i></div></div>`:'';
+    h+=ls.map((t,k)=>{const id=t.arq||t.nome,ab=selAberto===id;let corpo='';
+      if(ab){corpo+=`<div class="sd">${esc(t.descricao||'')}</div>`;
+        const linha=(nome,lv,tx)=>tx?`<details class="shb"><summary><span>${esc(nome)}</span><small>${aba==='x'?'':(ehSobrev(f)?'estágio ':'nível ')+lv}</small></summary><div class="htx"><p>${mdTxt(tx)}</p></div></details>`:`<div class="shb"><span>${esc(nome)}</span><small>${(ehSobrev(f)?'estágio ':'nível ')+lv}</small></div>`;
+        const bt=(label,cam)=>`<button data-stesc="${esc(id)}" data-cam="${esc(cam)}">${esc(label)}</button>`;
+        if(HAB_SOBREV[t.nome]){corpo+=HAB_SOBREV[t.nome].map(([n,lv,tx])=>linha(n,lv,tx)).join('')+`<div class="sbt">${bt('Escolher esta trilha','')}</div>`}
+        else{const bt0=BIB&&BIB.trilhas[t.arq];const tt=(i,rr)=>{if(!bt0)return '';const src=rr==null?bt0.habs:(bt0.rotas[rr]||{}).habs;return src&&src[i]?src[i].texto:''};
+          const rotas=t.rotas||[],soObrig=rotas.length&&rotas.every(r=>r.tipo==='obrig');
+          const rotaNex=new Set(rotas.flatMap(r=>r.habs.map(x=>x[1])));
+          const comuns=(t.habs||[]).map((x,i)=>[x,i]).filter(([x])=>!rotas.length||!rotaNex.has(x[1])||soObrig);
+          corpo+=comuns.map(([[n,nex],i])=>linha(n,nivelNex(nex),tt(i,null))).join('');
+          if(rotas.length&&!soObrig){corpo+=`<div class="srt">Principal</div>`+(t.habs||[]).map((x,i)=>[x,i]).filter(([x])=>rotaNex.has(x[1])).map(([[n,nex],i])=>linha(n,nivelNex(nex),tt(i,null))).join('')}
+          rotas.forEach((r,ri)=>{corpo+=`<div class="srt">${esc(r.nome)}${r.tipo==='alt'?' (alternativo)':''}</div>`+r.habs.map(([n,nex],i)=>linha(n,nivelNex(nex),tt(i,ri))).join('')});
+          corpo+=`<div class="sbt">${!rotas.length?bt('Escolher esta trilha',''):(soObrig?'':bt('Escolher: Principal',''))+rotas.map(r=>bt('Escolher: '+r.nome,r.nome)).join('')}</div>`;
+          if(!BIB)corpo+='<p class="small" style="margin:6px 0 0">Com a chave da mesa, toque numa habilidade para ler o texto.</p>'}}
+      return `<div class="si ${ab?'ab':''} ${f.trilha===t.nome?'atual':''}"><div class="sh" data-stab="${esc(id)}"><b>${esc(t.nome)}</b><span>${esc(t.fonte)}${f.trilha===t.nome?' · atual':''} ${ab?'▾':'▸'}</span></div>${corpo}</div>`}).join('')||'<p class="small">Nenhuma trilha.</p>';
+    $('stLista').innerHTML=h};
+  caixa('Trilha',`${temGeral?`<div class="row" style="flex-wrap:nowrap;margin-bottom:8px"><button data-staba="classe" class="${aba==='classe'?'on':''}" style="flex:1;font-size:12px">De ${esc((f.classe||'classe').toLowerCase())}</button><button data-staba="geral" class="${aba==='geral'?'on':''}" style="flex:1;font-size:12px">Gerais</button></div>`:''}
+    <input id="stBusca" placeholder="Buscar trilha"><div id="stLista" style="margin-top:8px"></div>`);
+  $('stBusca').oninput=desenhar;desenhar();
+  $('mCorpo').onclick=e=>{const a=e.target.closest('[data-staba]');if(a){abrirSelTrilha(a.dataset.staba);return}
+    if(e.target.closest('[data-stnone]')){f.trilha='';f.trilhaArq='';f.caminho='';salvar();render();fecharModal();return}
+    const es=e.target.closest('[data-stesc]');if(es){const t=TRILHAS.find(x=>(x.arq||x.nome)===es.dataset.stesc);f.trilha=t.nome;f.trilhaArq=t.arq||'';f.caminho=es.dataset.cam||'';salvar();render();fecharModal();return}
+    const h=e.target.closest('[data-stab]');if(h){selAberto=selAberto===h.dataset.stab?null:h.dataset.stab;desenhar()}}}
+function abrirSelOrigem(idx){const f=ficha;selAberto=null;
+  const desenhar=()=>{const q=semAcento($('soBusca').value.trim());
+    let ls=ORIGENS.filter(o=>!q||semAcento(o.nome+' '+o.fonte).includes(q));
+    let h=`<div class="si"><div class="sh" data-sonone><i>Nenhuma</i></div></div>`;
+    h+=ls.slice(0,300).map(o=>{const ab=selAberto===o.nome;let corpo='';
+      if(ab){const txs=BIB&&BIB.origens[o.nome]||[];const tx=n=>{const x=txs.find(p=>semAcento(p.nome)===semAcento(n));return x?x.texto:''};
+        const linha=(n,tag)=>{const t=tx(n);return t?`<details class="shb"><summary><span>${esc(n)}</span><small>${tag}</small></summary><div class="htx"><p>${mdTxt(t)}</p></div></details>`:`<div class="shb"><span>${esc(n)}</span><small>${tag}</small></div>`};
+        corpo=`<div class="sd">${esc(o.descricao||'')}</div><div class="shb"><span>Perícias</span><small>${esc((o.pericias||[]).join(', '))}</small></div>`+[].concat(o.poder||[]).map(p=>linha(p,'poder')).join('')+[].concat(o.poder_alt||[]).map(p=>linha(p,'alternativo')).join('')
+          +`<div class="sbt"><button data-soesc="${esc(o.nome)}">Escolher esta origem</button></div>`+(BIB?'':'<p class="small" style="margin:6px 0 0">Com a chave da mesa, toque num poder para ler o texto.</p>')}
+      const at=f.origens[idx]===o.nome;
+      return `<div class="si ${ab?'ab':''} ${at?'atual':''}"><div class="sh" data-soab="${esc(o.nome)}"><b>${esc(o.nome)}</b><span>${esc(o.fonte)}${at?' · atual':''} ${ab?'▾':'▸'}</span></div>${corpo}</div>`}).join('');
+    if(ls.length>300)h+='<p class="small">Mostrando 300. Use a busca.</p>';
+    $('soLista').innerHTML=h};
+  caixa(idx?'2ª origem':'Origem',`<input id="soBusca" placeholder="Buscar origem"><div id="soLista" style="margin-top:8px"></div>`);
+  $('soBusca').oninput=desenhar;desenhar();
+  $('mCorpo').onclick=e=>{if(e.target.closest('[data-sonone]')){f.origens[idx]='';salvar();render();fecharModal();return}
+    const es=e.target.closest('[data-soesc]');if(es){f.origens[idx]=es.dataset.soesc;salvar();render();fecharModal();return}
+    const h=e.target.closest('[data-soab]');if(h){selAberto=selAberto===h.dataset.soab?null:h.dataset.soab;desenhar()}}}
 // ---------- conexão player ----------
 const KEY_SALA='fichaOrdem.sala';
 let peerP=null,conn=null,salaAtual=null,salaFichaId=null,tentarDeNovo=null,ping=null,statusSala={t:'',c:''};
