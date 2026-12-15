@@ -284,7 +284,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-15.23';
+const VERSAO='2026-12-15.24';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -603,7 +603,7 @@ function abrirLista(qual){
   let itens,tit;
   if(qual==='trilha'){tit='Trilha';itens=TRILHAS.filter(t=>trilhaPermitida(ficha,t)).map(t=>({nome:t.nome,f:(t.classe.includes('Geral')?'Geral · ':'')+t.fonte,d:t.descricao}))}
   else{tit=qual==='origem0'?'Origem':'2ª origem';itens=ORIGENS.map(o=>({nome:o.nome,f:o.fonte,d:o.descricao}))}
-  if(qual!=='origem0')itens=[{nome:'',f:'',d:qual==='trilha'?'Remover a trilha':'Sem segunda origem',vazio:true},...itens];
+  itens=[{nome:'',f:'',d:qual==='trilha'?'Remover a trilha':qual==='origem0'?'Sem origem':'Sem segunda origem',vazio:true},...itens];
   listaAtual={qual,itens};$('mTit').textContent=tit;$('mBusca').classList.remove('hidden');$('mInput').value='';desenharLista();
   $('modal').classList.remove('hidden');setTimeout(()=>$('mInput').focus(),50);
 }
