@@ -217,7 +217,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-15.8';
+const VERSAO='2026-12-15.9';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -510,7 +510,7 @@ function abrirLimite(){
 function abrirTeste(tp){const f=ficha,T=TESTE[tp],les=tp==='lesao';
   const desenhar=(msg='',d20=null,feito=false)=>{const ant=Number(f.cena[tp])||0,dt=dtTeste(f,tp),prox=dtTeste(f,tp,ant+1),trans=tp==='trauma'&&f.classe==='Transformado';
     const pode=f.histTestes.some(h=>h.tipo===tp),L=f[LKEY[tp]]||[];
-    const tabela=d20!==null?`<div style="margin-top:10px"><div class="row" style="flex-wrap:nowrap;align-items:center;margin-bottom:6px"><span style="flex:1">Role 1d20 e toque no resultado:</span><button data-res="d20">Rolar d20</button>${d20?`<b style="font-size:20px;min-width:28px;text-align:center">${d20}</b>`:''}</div>
+    const tabela=d20!==null?`<div style="margin-top:10px"><div class="lbl" style="margin-bottom:6px">Toque no resultado do d20</div>
       <div class="tablt">${TAB_LT[tp].map((r,k)=>{const ja=r[4]!=='soma'&&L.some(x=>x.nome===r[2]),hit=d20&&d20>=r[0]&&d20<=r[1],fatal=r[4]==='morte'||r[4]==='colapso';
         return `<div class="trow ${ja?'ja':''} ${hit?'hit':''} ${fatal?'fatal':''}" ${ja?'':`data-pick-lt="${k}"`}><span class="d">${faixaD20(r)}</span><span class="n">${esc(r[2])}${ja?' <small>(já tem, role de novo)</small>':''}</span><span class="e">${esc(r[3])}</span></div>`}).join('')}</div></div>`:'';
     caixa(`Teste de ${T.cap} — DT ${dt}`,`${feito?'':`<p style="margin-top:0">Role <b>${T.per}</b> (${T.atr}).${trans?' <span class="small">Transformado: a DT de trauma só sobe a cada 2 testes.</span>':''}</p>
@@ -544,7 +544,6 @@ function abrirTeste(tp){const f=ficha,T=TESTE[tp],les=tp==='lesao';
     if(r==='curar'){fecharModal();abrirAjuste(T.rec);return}
     if(r==='fechar'){fecharModal();return}
     if(r.startsWith('anima')){const n=r==='anima'?1+Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]%4):Number(r.slice(5));f.pd.atual=Math.max(0,f.pd.atual)+n;return pronto(`Injeção de ânimo: recupera ${n} PD.`)}
-    if(r==='d20'){desenhar('',1+Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]%20));return}
     if(r==='encerrar'){if(!confirm('Encerrar a cena? Os testes de lesão e trauma voltam a zero e a Contusão sai.'))return;encerrarCena(f);salvar();render();fecharModal();return}
     if(r==='refazer'){for(let i=f.histTestes.length-1;i>=0;i--){const h=f.histTestes[i];if(h.tipo!==tp)continue;f.histTestes.splice(i,1);
         if(h.snap){const z=JSON.parse(h.snap);f.lesoes=z.l;f.traumas=z.t;f.fim=z.fim;f.vida.atual=z.v;f.pd.atual=z.p}
