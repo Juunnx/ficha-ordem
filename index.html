@@ -68,6 +68,18 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 .vit{display:grid;grid-template-columns:38px 1fr 38px;gap:6px;align-items:center}
 .mx{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13px;color:var(--mut)}
 .mx input{width:70px;padding:4px 6px}
+/* condições */
+.conds{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:6px;z-index:2}
+.cb{background:none;border:0;padding:0;border-radius:50%}
+.sg{width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;border:2px solid;position:relative;flex-shrink:0;box-shadow:0 1px 4px rgba(0,0,0,.5)}
+.sg i{position:absolute;bottom:-5px;right:-6px;background:var(--acc);color:#fff;border-radius:8px;font-size:9px;font-style:normal;padding:0 4px}
+.sg.medo{background:#26183e;color:#e2d2ff;border-color:#966be6}.sg.ment{background:#3a142e;color:#ffcdeb;border-color:#d755a5}
+.sg.par{background:#3c280a;color:#ffe8b4;border-color:#e1a028}.sg.sen{background:#0a302e;color:#c3f5f0;border-color:#28b4aa}
+.sg.fad{background:#381e0e;color:#ffdcbe;border-color:#cd783c}.sg.def{background:#1e222c;color:#e1e8f5;border-color:#8c98af}
+.sg.sor{background:#163010;color:#d7f5c3;border-color:#6ebe4b}.sg.cor{background:#3e140c;color:#ffd2c3;border-color:#e65532}
+.sg.mais{background:#17151f;color:var(--txt);border-color:#4a4560}
+.sg.add{background:rgba(23,21,31,.85);color:var(--acc2);border:1px dashed var(--acc);font-size:18px;font-weight:400}
+@media (max-width:760px){.sg{width:40px;height:40px}}
 /* proficiências */
 .ch{display:inline-block;border-radius:7px;padding:5px 9px;margin:0 4px 5px 0;font-size:13px}
 .ch.on{background:#2a2040;border:1px solid var(--acc)}
@@ -189,7 +201,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-15.6';
+const VERSAO='2026-12-15.7';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -237,7 +249,9 @@ function calc(f){
 function aplicarCalc(f=ficha){const c=calc(f);f.vida.max=c.pv.total;f.pd.max=c.pd.total;f.vida.atual=Math.min(f.vida.atual,f.vida.max);f.pd.atual=Math.min(f.pd.atual,f.pd.max);f.defesa=c.defesa;f.limite=c.limite;f.desloc=c.desloc;return c}
 
 // ---------- dados da biblioteca ----------
-let ORIGENS=[],TRILHAS=[...TRILHAS_SOBREV];
+let ORIGENS=[],TRILHAS=[...TRILHAS_SOBREV],CONDS=[];
+fetch('dados/condicoes.json').then(r=>r.json()).then(c=>{CONDS=c;render()}).catch(()=>{});
+const acharCond=n=>CONDS.find(c=>c.nome===n);
 Promise.all([fetch('dados/origens.json').then(r=>r.json()),fetch('dados/trilhas.json').then(r=>r.json())])
   .then(([o,t])=>{ORIGENS=o;TRILHAS=[...t,...TRILHAS_SOBREV];render()}).catch(()=>{});
 const acharOrigem=n=>ORIGENS.find(o=>o.nome===n);
@@ -245,10 +259,10 @@ const acharTrilha=n=>TRILHAS.find(t=>t.nome===n);
 
 // ---------- ficha ----------
 const novaFicha=()=>({id:crypto.randomUUID(),nome:'',jogador:'',imagem:'',classe:'',origens:['',''],trilha:'',patente:'Recruta',afinidade:'',nivel:1,nex:0,
-  atrib:{agi:1,for:1,int:1,pre:1,vig:1},vida:{atual:0,max:0,temp:0},pd:{atual:0,max:0,temp:0},bonus:{vida:0,pd:0,defesa:0,limite:0,desloc:0},limiteTemp:0,cena:{lesao:0,trauma:0},traumaPendente:false,histTestes:[],prof:{simples:true,taticas:false,pesadas:false,leves:false,ppesadas:false},treino:{alvo:'',n:0},atualizado:Date.now()});
+  atrib:{agi:1,for:1,int:1,pre:1,vig:1},vida:{atual:0,max:0,temp:0},pd:{atual:0,max:0,temp:0},bonus:{vida:0,pd:0,defesa:0,limite:0,desloc:0},limiteTemp:0,cena:{lesao:0,trauma:0},traumaPendente:false,histTestes:[],condicoes:[],prof:{simples:true,taticas:false,pesadas:false,leves:false,ppesadas:false},treino:{alvo:'',n:0},atualizado:Date.now()});
 function normalizar(f){const n=novaFicha();f={...n,...f};f.atrib={...n.atrib,...(f.atrib||{})};
   if(!Array.isArray(f.origens))f.origens=['',''];while(f.origens.length<2)f.origens.push('');
-  f.vida={...n.vida,...(f.vida||{})};f.pd={...n.pd,...(f.pd||{})};f.bonus={...n.bonus,...(f.bonus||{})};f.cena={...n.cena,...(f.cena||{})};if(!Array.isArray(f.histTestes))f.histTestes=[];f.prof={...n.prof,...(f.prof||{})};f.treino={...n.treino,...(f.treino||{})};return f}
+  f.vida={...n.vida,...(f.vida||{})};f.pd={...n.pd,...(f.pd||{})};f.bonus={...n.bonus,...(f.bonus||{})};f.cena={...n.cena,...(f.cena||{})};if(!Array.isArray(f.histTestes))f.histTestes=[];if(!Array.isArray(f.condicoes))f.condicoes=[];f.prof={...n.prof,...(f.prof||{})};f.treino={...n.treino,...(f.treino||{})};return f}
 const KEY_LISTA='fichaOrdem.fichas',KEY_ABERTA='fichaOrdem.aberta';
 let fichas=[];
 try{fichas=(JSON.parse(localStorage.getItem(KEY_LISTA))||[]).map(normalizar)}catch{}
@@ -271,6 +285,7 @@ function render(){
   const img=f.imagem&&f.imagem.startsWith('data:image/')?`<img src="${f.imagem}" alt="">`:`<div class="vazio">${E?'<svg class="sil" style="width:30%;height:30%" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="24" r="12"/><path d="M10 58c2-13 11-20 22-20s20 7 22 20z"/></svg>Toque para escolher a imagem':'<svg class="sil" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="24" r="12"/><path d="M10 58c2-13 11-20 22-20s20 7 22 20z"/></svg>'}</div>`;
   P.push(`<div class="retrato ${E?'edit':''}" id="retrato">${img}
     ${E&&f.imagem?'<button class="rm" id="btnTirarImg">Remover</button>':''}
+    ${CONDS.length?colunaConds(f):''}
     <div class="over">${E?`<input id="inNome" placeholder="Nome do personagem" value="${esc(f.nome)}"><input id="inJog" placeholder="Nome do jogador" value="${esc(f.jogador)}">`
       :`<div class="nome">${esc(f.nome||'Sem nome')}</div>${f.jogador?`<div class="jog">${esc(f.jogador)}</div>`:''}`}</div></div>`);
   // atributos
@@ -330,6 +345,9 @@ function render(){
 // ---------- interações do painel ----------
 $('painel').addEventListener('click',e=>{
   const t=e.target;
+  const cd=t.closest('[data-cond]');if(cd){abrirCond(cd.dataset.cond);return}
+  if(t.closest('[data-cond-add]')){abrirAddCond();return}
+  if(t.closest('[data-cond-mais]')){listaConds();return}
   if(t.closest('#btnTirarImg')){e.stopPropagation();ficha.imagem='';salvar();render();return}
   if(editando()&&t.closest('#retrato')&&!t.closest('input')){escolherImagem();return}
   const at=t.closest('button[data-at]');if(at){const k=at.dataset.at;ficha.atrib[k]=Math.max(0,Math.min(5,Number(ficha.atrib[k])+Number(at.dataset.d)));salvar();render();return}
@@ -472,6 +490,44 @@ function abrirTeste(tp){const f=ficha,T=TESTE[tp],les=tp==='lesao';
     }};
   desenhar();
 }
+
+// ---------- condições ----------
+function sgl(c,grau){const g=c.graus&&grau!=null?['I','II','III'][grau]:'';return `<span class="sg ${c.ck}">${esc(c.sigla)}${g?`<i>${g}</i>`:''}</span>`}
+function colunaConds(f){const cs=f.condicoes.map(x=>[x,acharCond(x.nome)]).filter(x=>x[1]);
+  const vis=cs.slice(0,cs.length>4?3:4),resto=cs.length-vis.length;
+  return `<div class="conds">${vis.map(([x,c])=>`<button class="cb" data-cond="${esc(c.nome)}" title="${esc(c.nome)}">${sgl(c,x.grau)}</button>`).join('')}
+    ${resto>0?`<button class="cb" data-cond-mais title="Ver todas"><span class="sg mais">+${resto}</span></button>`:''}
+    <button class="cb" data-cond-add title="Adicionar condição"><span class="sg add">+</span></button></div>`}
+function temCond(f,n){return f.condicoes.find(x=>x.nome===n)}
+function addCond(f,n){const c=acharCond(n);if(!c)return;const ja=temCond(f,n);
+  if(ja){if(c.graus){ja.grau=Math.min(c.graus.length-1,(ja.grau||0)+1)}else if(c.piora){f.condicoes=f.condicoes.filter(x=>x.nome!==n);addCond(f,c.piora);return}return}
+  // pegar a versão mais forte tira a mais fraca
+  for(const o of CONDS)if(o.piora===n)f.condicoes=f.condicoes.filter(x=>x.nome!==o.nome);
+  f.condicoes.push(c.graus?{nome:n,grau:0}:{nome:n})}
+function abrirAddCond(){const f=ficha;
+  const desenhar=()=>{const q=semAcento($('cqBusca').value.trim());let html='',ult='';
+    for(const c of CONDS){if(q&&!semAcento(c.nome).includes(q)&&!semAcento(c.cat).includes(q))continue;
+      if(c.cat!==ult){html+=`<div class="lbl" style="margin:10px 0 4px">${esc(c.cat)}</div>`;ult=c.cat}
+      const ja=temCond(f,c.nome);
+      html+=`<div class="it" data-addc="${esc(c.nome)}" style="display:flex;gap:10px;align-items:flex-start">${sgl(c,ja?ja.grau:null)}<div style="flex:1"><div>${esc(c.nome)}${ja?' <span class="small ok">· já tem'+(c.graus?'; tocar sobe o grau':c.piora?'; tocar piora para '+esc(c.piora):'')+'</span>':''}</div><div class="d">${esc(c.efeito)}</div></div></div>`}
+    $('cqLista').innerHTML=html||'<p class="small">Nada encontrado.</p>'};
+  caixa('Adicionar condição',`<input id="cqBusca" placeholder="Buscar condição ou categoria"><div id="cqLista" class="lista" style="padding:0;margin-top:6px"></div>`);
+  $('cqBusca').oninput=desenhar;desenhar();
+  $('mCorpo').onclick=e=>{const it=e.target.closest('[data-addc]');if(!it)return;addCond(f,it.dataset.addc);salvar();render();fecharModal()};
+}
+function abrirCond(n){const f=ficha,c=acharCond(n),x=temCond(f,n);if(!c||!x)return;
+  const g=c.graus?c.graus[x.grau||0]:null;
+  caixa(c.nome,`<div style="display:flex;gap:10px;align-items:center;margin-bottom:10px">${sgl(c,x.grau)}<div><b style="font-size:16px">${esc(c.nome)}${g?' '+esc(g[0]):''}</b><div class="lbl" style="margin:0">${esc(c.cat)}</div></div></div>
+    <p style="margin:0 0 8px">${esc(c.efeito)}</p>${g?`<p style="margin:0 0 8px"><b>${esc(g[0])}:</b> ${esc(g[1])}</p>`:''}
+    <p class="small" style="margin:0 0 12px">Condições terminam no fim da cena, salvo quando o efeito diz outra coisa.</p>
+    <div class="row" style="flex-wrap:nowrap">${c.graus?`<button data-cg="-1" ${x.grau?'':'disabled'}>Grau −</button><button data-cg="1" ${x.grau>=c.graus.length-1?'disabled':''}>Grau +</button>`:''}${c.piora?`<button data-cpiora style="flex:1">Piorar para ${esc(c.piora)}</button>`:''}<button data-crem style="flex:1;border-color:#ff6b6b;color:#ff6b6b">Remover</button></div>`);
+  $('mCorpo').onclick=e=>{const b=e.target.closest('button');if(!b||b.disabled)return;
+    if(b.dataset.cg){x.grau=Math.max(0,Math.min(c.graus.length-1,(x.grau||0)+Number(b.dataset.cg)));salvar();render();abrirCond(n);return}
+    if(b.hasAttribute('data-cpiora')){f.condicoes=f.condicoes.filter(y=>y.nome!==n);addCond(f,c.piora);salvar();render();fecharModal();return}
+    if(b.hasAttribute('data-crem')){f.condicoes=f.condicoes.filter(y=>y.nome!==n);salvar();render();fecharModal()}}}
+function listaConds(){const f=ficha;
+  caixa('Condições',f.condicoes.map(x=>{const c=acharCond(x.nome);return c?`<div class="it" data-vc="${esc(c.nome)}" style="display:flex;gap:10px;align-items:center">${sgl(c,x.grau)}<span>${esc(c.nome)}</span></div>`:''}).join('')+`<button data-cond-add2 style="width:100%;margin-top:8px">Adicionar condição</button>`);
+  $('mCorpo').onclick=e=>{const it=e.target.closest('[data-vc]');if(it){abrirCond(it.dataset.vc);return}if(e.target.closest('[data-cond-add2]'))abrirAddCond()}}
 // ---------- conexão player ----------
 const KEY_SALA='fichaOrdem.sala';
 let peerP=null,conn=null,salaAtual=null,salaFichaId=null,tentarDeNovo=null,ping=null,statusSala={t:'',c:''};
