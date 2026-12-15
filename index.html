@@ -56,6 +56,10 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 .pick.off{opacity:.45;cursor:default}
 .dica{font-size:11px;color:var(--dim);margin-top:3px}
 /* nível/nex */
+.ident{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px 14px}
+.ident .cprog b.pv2{font-size:20px;display:block;margin-top:1px}.ident .cprog .step b{font-size:20px;text-align:center}
+#identidade .card{margin-bottom:14px}
+@media (max-width:760px){.ident{grid-template-columns:1fr 1fr}}
 .prog{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:center}
 .step{display:flex;align-items:center;gap:6px;margin-top:3px}
 .step b{flex:1;font-size:24px;font-weight:600}
@@ -221,9 +225,10 @@ details.treino[open] summary{color:var(--txt)}
       <button id="btnModoEditar">Editar</button>
       <button id="btnModoJogar">Jogar</button>
     </div>
-    <div class="sheet">
+    <div class="sheet" id="fichaCorpo">
       <aside id="painel"></aside>
       <section>
+        <div id="identidade"></div>
         <div class="card">
           <div class="abas" id="abas"><span data-aba="pericias" class="on">Perícias</span><span class="off">Habilidades</span><span class="off">Rituais</span><span class="off">Inventário</span><span data-aba="sessao">Sessão</span></div>
           <div id="aba-pericias"></div>
@@ -250,7 +255,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-15.14';
+const VERSAO='2026-12-15.15';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -428,7 +433,7 @@ function render(){
   // classe / origens / trilha
   const campo=(lbl,valor,id,opts={})=>{
     if(E){const off=opts.off;return `<div class="campo"><div class="lbl">${lbl}</div><div class="pick ${valor?'':'vazio'} ${off?'off':''}" ${off?'':`data-pick="${id}"`}>${esc(valor||opts.ph||'Escolher')}<span>▾</span></div>${opts.dica?`<div class="dica">${esc(opts.dica)}</div>`:''}</div>`}
-    if(!valor)return '';
+    if(!valor)return `<div class="campo"><div class="lbl">${lbl}</div><div class="val" style="color:var(--dim)">—</div></div>`;
     return `<div class="campo"><div class="lbl">${lbl}</div><div class="val ${opts.info?'link':''}" ${opts.info?`data-info="${id}"`:''}>${esc(valor)}</div></div>`};
   const trilhaTrav=!f.classe||f.nivel<NIVEL_TRILHA;
   const campos=[
@@ -439,11 +444,11 @@ function render(){
     E?`<div class="campo"><div class="lbl">Patente</div><select id="selPatente">${PATENTES.map(c=>`<option ${c===f.patente?'selected':''}>${c}</option>`).join('')}</select></div>`:campo('Patente',f.patente,'patente'),
     (E&&f.nex>=50)?`<div class="campo"><div class="lbl">Afinidade</div><select id="selAfin"><option value="">Nenhuma</option>${ELEMENTOS.map(c=>`<option ${c===f.afinidade?'selected':''}>${c}</option>`).join('')}</select></div>`
       :E?`<div class="campo"><div class="lbl">Afinidade</div><div class="pick off vazio">NEX 50%+<span>▾</span></div></div>`:campo('Afinidade',f.afinidade,'afin'),
-  ].filter(Boolean);
-  P.push(`<div class="card"><div class="campos">${campos.join('')}</div></div>`);
-  // nível / nex
-  P.push(`<div class="card prog"><div><div class="lbl">${ehSobrev(f)?'Estágio':'Nível'}</div>${E?`<div class="step"><button data-pg="nivel" data-d="-1">−</button><b>${f.nivel}</b><button data-pg="nivel" data-d="1">+</button></div>`:`<b style="font-size:26px">${f.nivel}</b>`}</div>
-    <div><div class="lbl">NEX</div>${E?`<div class="step"><button data-pg="nex" data-d="-1">−</button><b class="nexv">${f.nex}%</b><button data-pg="nex" data-d="1">+</button></div>`:`<b style="font-size:26px" class="nexv">${f.nex}%</b>`}</div></div>`);
+  ];
+  const ID=[campos[0],campos[1],campos[4],campos[5],campos[2],campos[3]].filter(Boolean);
+  // nível / nex (vão para o bloco do meio)
+  ID.push(`<div class="campo cprog"><div class="lbl">${ehSobrev(f)?'Estágio':'Nível'}</div>${E?`<div class="step"><button data-pg="nivel" data-d="-1">−</button><b>${f.nivel}</b><button data-pg="nivel" data-d="1">+</button></div>`:`<b class="pv2">${f.nivel}</b>`}</div>`,`<div class="campo cprog"><div class="lbl">NEX</div>${E?`<div class="step"><button data-pg="nex" data-d="-1">−</button><b class="nexv">${f.nex}%</b><button data-pg="nex" data-d="1">+</button></div>`:`<b class="pv2 nexv">${f.nex}%</b>`}</div>`);
+  $('identidade').innerHTML=`<div class="card"><div class="ident">${ID.join('')}</div></div>`;
   // vida / pd / defesa / limite
   const c=aplicarCalc();
   const linhaLT=t=>{const tp=t==='vida'?'lesao':'trauma',L=f[LKEY[tp]]||[];if(!L.length)return '';
@@ -490,7 +495,7 @@ function render(){
 }
 
 // ---------- interações do painel ----------
-$('painel').addEventListener('click',e=>{
+$('fichaCorpo').addEventListener('click',e=>{
   const t=e.target;
   const cd=t.closest('[data-cond]');if(cd){abrirCond(cd.dataset.cond);return}
   if(t.closest('[data-cond-add]')){abrirAddCond();return}
@@ -518,11 +523,11 @@ $('painel').addEventListener('click',e=>{
   const pk=t.closest('[data-pick]');if(pk){abrirLista(pk.dataset.pick);return}
   const inf=t.closest('[data-info]');if(inf){mostrarInfo(inf.dataset.info);return}
 });
-$('painel').addEventListener('input',e=>{
+$('fichaCorpo').addEventListener('input',e=>{
   if(e.target.id==='inNome'){ficha.nome=e.target.value;salvar()}
   if(e.target.id==='inJog'){ficha.jogador=e.target.value;salvar()}
 });
-$('painel').addEventListener('change',e=>{
+$('fichaCorpo').addEventListener('change',e=>{
   const t=e.target;
   if(t.id==='selClasse'){const era=ficha.classe;ficha.classe=t.value;if(NEX_MIN[era]&&era!==ficha.classe&&ficha.nex===NEX_MIN[era])ficha.nex=0;if(ficha.nex<(NEX_MIN[ficha.classe]||0))ficha.nex=NEX_MIN[ficha.classe];const tr=acharTrilha(ficha.trilha);if(tr&&!trilhaPermitida(ficha,tr))ficha.trilha='';if(ficha.nivel>nivelMax(ficha))ficha.nivel=nivelMax(ficha);for(const k of (PROF_CLASSE[ficha.classe]||[]))ficha.prof[k]=true;aplicarCalc();if(ficha.vida.atual===0)ficha.vida.atual=ficha.vida.max;if(ficha.pd.atual===0)ficha.pd.atual=ficha.pd.max;salvar();render()}
   if(t.id==='selTreino'){ficha.treino={alvo:t.value,n:0};salvar();render();return}
