@@ -79,6 +79,11 @@ main:has(#viewPlayer:not(.hidden)){max-width:1480px}
 .lconds{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}
 .lcond{font-size:12px;padding:3px 10px;border-radius:6px;border:1px solid #4a4560;background:var(--in);color:var(--txt)}
 .lcond i{font-style:normal;font-size:10px;color:var(--mut)}
+.lcond.medo{background:#26183e;color:#e2d2ff;border-color:#966be6}.lcond.ment{background:#3a142e;color:#ffcdeb;border-color:#d755a5}
+.lcond.par{background:#3c280a;color:#ffe8b4;border-color:#e1a028}.lcond.sen{background:#0a302e;color:#c3f5f0;border-color:#28b4aa}
+.lcond.fad{background:#381e0e;color:#ffdcbe;border-color:#cd783c}.lcond.def{background:#1e222c;color:#e1e8f5;border-color:#8c98af}
+.lcond.sor{background:#163010;color:#d7f5c3;border-color:#6ebe4b}.lcond.cor{background:#3e140c;color:#ffd2c3;border-color:#e65532}
+.lcond i{color:inherit;opacity:.75}
 .lcond.add{border-style:dashed;color:var(--mut);background:transparent}
 .conds{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:6px;z-index:2}
 .cb{background:none;border:0;padding:0;border-radius:50%}
@@ -264,7 +269,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-15.19';
+const VERSAO='2026-12-15.20';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -704,7 +709,7 @@ function colunaConds(f){const cs=f.condicoes.map(x=>[x,acharCond(x.nome)]).filte
     ${resto>0?`<button class="cb" data-cond-mais title="Ver todas"><span class="sg mais">+${resto}</span></button>`:''}
     <button class="cb" data-cond-add title="Adicionar condição"><span class="sg add">+</span></button></div>`}
 function linhaConds(f){const cs=f.condicoes.map(x=>[x,acharCond(x.nome)]).filter(x=>x[1]);
-  return `<div class="lconds">${cs.map(([x,c])=>`<button class="lcond" data-cond="${esc(c.nome)}">${esc(c.nome)}${c.graus&&x.grau!=null?` <i>${['I','II','III'][x.grau]}</i>`:''}</button>`).join('')}<button class="lcond add" data-cond-add>${cs.length?'+':'+ condição'}</button></div>`}
+  return `<div class="lconds">${cs.map(([x,c])=>`<button class="lcond ${c.ck}" data-cond="${esc(c.nome)}">${esc(c.nome)}${c.graus&&x.grau!=null?` <i>${['I','II','III'][x.grau]}</i>`:''}</button>`).join('')}<button class="lcond add" data-cond-add>${cs.length?'+':'+ condição'}</button></div>`}
 function temCond(f,n){return f.condicoes.find(x=>x.nome===n)}
 function addCond(f,n){const c=acharCond(n);if(!c)return;const ja=temCond(f,n);
   if(ja){if(c.graus){ja.grau=Math.min(c.graus.length-1,(ja.grau||0)+1)}else if(c.piora){f.condicoes=f.condicoes.filter(x=>x.nome!==n);addCond(f,c.piora);return}return}
