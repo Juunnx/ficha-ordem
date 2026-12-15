@@ -284,7 +284,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-15.22';
+const VERSAO='2026-12-15.23';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -835,7 +835,7 @@ const SEM_CHAVE='<p class="small">Texto completo com a chave da mesa (no topo de
 function renderHab(){const el=$('aba-hab');if(!el||!ficha)return;const f=ficha,E=editando(),n=Number(f.nivel)||1,sob=ehSobrev(f),nv=sob?'estágio':'nível';
   const abertos=new Set([...el.querySelectorAll('details[open]')].map(d=>d.dataset.k||d.querySelector('summary b').textContent));
   let h='';
-  h+=BIB?'':`<div class="chave"><div class="lbl">Chave da mesa</div><div class="row" style="flex-wrap:nowrap"><input id="inChave" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" style="flex:1"><button id="btnChave">Destravar</button></div>${chaveMsg?`<p class="err" style="margin:6px 0 0;font-size:13px">${esc(chaveMsg)}</p>`:'<p class="dica" style="margin:6px 0 0">Libera o texto completo das trilhas, poderes e rituais. Sem ela, aparecem só os nomes.</p>'}</div>`;
+  h+=BIB?'':`<div class="chave"><div class="lbl">Chave da mesa</div><div class="row" style="flex-wrap:nowrap"><input id="inChave" placeholder="Frase da mesa" autocomplete="off" style="flex:1"><button id="btnChave">Destravar</button></div>${chaveMsg?`<p class="err" style="margin:6px 0 0;font-size:13px">${esc(chaveMsg)}</p>`:'<p class="dica" style="margin:6px 0 0">Libera o texto completo das trilhas, poderes e rituais. Sem ela, aparecem só os nomes.</p>'}</div>`;
   // classe
   const hc=(HAB_CLASSE[f.classe]||[]);
   if(f.classe){h+=`<div class="hsec"><span>Classe · ${esc(f.classe)}</span></div>`;
