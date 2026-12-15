@@ -76,6 +76,13 @@ main:has(#viewPlayer:not(.hidden)){max-width:1480px}
 .mx{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13px;color:var(--mut)}
 .mx input{width:70px;padding:4px 6px}
 /* condições */
+.up{text-align:left}.upn{text-align:center;font-size:12px;letter-spacing:3px;color:var(--mut)}
+.upv{text-align:center;font-size:48px;font-weight:700;line-height:1.05;color:var(--acc2)}.ups{text-align:center;color:var(--mut);font-size:13px;margin-bottom:12px}
+.upst{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}.upst div{background:var(--in);border:1px solid var(--line);border-radius:8px;padding:6px;text-align:center}
+.upst span{display:block;font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:1px}.upst b{font-size:18px}
+.upg{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:6px;display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--in)}
+details.upg{display:block}details.upg summary{list-style:none;cursor:pointer}details.upg summary::-webkit-details-marker{display:none}details.upg .htx{padding-top:8px;font-size:13px;color:var(--mut);line-height:1.55}
+.upg b{font-size:14px}.upg small{display:block;font-size:12px;color:var(--dim);margin-top:1px}.upg button{font-size:12px;padding:4px 10px;white-space:nowrap}
 .chave{border:1px dashed #4a4560;border-radius:8px;padding:10px;margin-bottom:12px}
 .hsec{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:11px;color:var(--dim);letter-spacing:1px;text-transform:uppercase;margin:14px 0 6px}
 .hsec:first-child{margin-top:0}.hsec span+span{text-transform:none;letter-spacing:0}
@@ -284,7 +291,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-15.24';
+const VERSAO='2026-12-15.25';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -566,7 +573,9 @@ $('fichaCorpo').addEventListener('click',e=>{
   if(t.closest('#btnTirarImg')){e.stopPropagation();ficha.imagem='';salvar();render();return}
   if(editando()&&t.closest('#retrato')&&!t.closest('input')){escolherImagem();return}
   const at=t.closest('button[data-at]');if(at){const k=at.dataset.at;ficha.atrib[k]=Math.max(0,Math.min(5,Number(ficha.atrib[k])+Number(at.dataset.d)));salvar();render();return}
-  const pg=t.closest('button[data-pg]');if(pg){const k=pg.dataset.pg,max=k==='nivel'?nivelMax(ficha):99,min=k==='nivel'?1:(NEX_MIN[ficha.classe]||0);ficha[k]=Math.max(min,Math.min(max,Number(ficha[k])+Number(pg.dataset.d)));if(k==='nex'&&ficha.nex<50)ficha.afinidade='';salvar();render();return}
+  const pg=t.closest('button[data-pg]');if(pg){const k=pg.dataset.pg,max=k==='nivel'?nivelMax(ficha):99,min=k==='nivel'?1:(NEX_MIN[ficha.classe]||0),ant=Number(ficha[k]);ficha[k]=Math.max(min,Math.min(max,ant+Number(pg.dataset.d)));if(k==='nex'&&ficha.nex<50)ficha.afinidade='';
+    if(k==='nivel'&&ficha.nivel>ant){const c0=calc({...ficha,nivel:ant}),c1=calc(ficha);ficha.vida.atual+=Math.max(0,c1.pv.total-c0.pv.total);ficha.pd.atual+=Math.max(0,c1.pd.total-c0.pd.total)}
+    salvar();render();if(k==='nivel'&&ficha.nivel>ant)abrirSubiu(ficha,ficha.nivel,ant);return}
   const vb=t.closest('button[data-t]');if(vb){mexer(vb.dataset.t,Number(vb.dataset.d));return}
   const pf=t.closest('[data-prof]');if(pf){const k=pf.dataset.prof;ficha.prof[k]=!ficha.prof[k];if(ficha.prof[k]&&ficha.treino.alvo===k)ficha.treino={alvo:'',n:0};salvar();render();return}
   const tr=t.closest('button[data-tr]');if(tr){const n=Math.max(0,Math.min(5,ficha.treino.n+Number(tr.dataset.tr)));ficha.treino.n=n;if(n>=5){ficha.prof[ficha.treino.alvo]=true;ficha.treino={alvo:'',n:0}}salvar();render();return}
@@ -887,6 +896,39 @@ function abrirAddPoder(aba){const f=ficha;
   if($('apBusca'))$('apBusca').oninput=desenhar;desenhar();
   $('mCorpo').onclick=e=>{const ab=e.target.closest('[data-apaba]');if(ab){abrirAddPoder(ab.dataset.apaba);return}
     const it=e.target.closest('[data-addp]');if(!it||it.classList.contains('ja'))return;f.poderes.push({tipo:aba,nome:it.dataset.addp});salvar();renderHab();fecharModal()}}
+
+// ---------- janela de subir de nível ----------
+function ganhosNivel(f,n){const c=f.classe,G=[];
+  const tr=f.trilha?acharTrilha(f.trilha):null;
+  const trilhaItem=(lv,idx)=>{if(!f.trilha)return G.push({t:'Habilidade de trilha',s:'Escolha sua trilha',bt:'trilha'});
+    if(HAB_SOBREV[f.trilha]){const h=HAB_SOBREV[f.trilha].find(x=>x[1]===lv);if(h)G.push({t:'Habilidade de trilha: '+h[0],s:f.trilha,tx:h[2]});return}
+    if(!tr)return;(tr.habs||[]).forEach(([nm,nex],i)=>{if(Math.min(20,Math.max(1,Math.round(nex/5)))===lv){const tx=textoBib('trilha',tr.arq,i);G.push({t:'Habilidade de trilha: '+nm,s:f.trilha+(tx==null?' · texto com a chave da mesa':' · toque para ler'),tx:tx||''})}})};
+  if(c==='Sobrevivente'){if(n===2||n===4)trilhaItem(n);if(n===3)G.push({t:'Aumento de atributo',s:'+1 num atributo (máximo 3)'});
+    if(n===5)G.push({t:'Cicatrizado',s:'Nova habilidade',tx:HAB_CLASSE.Sobrevivente[1].t});return G}
+  if(tr)trilhaItem(n);else if(n===2&&c)G.push({t:'Habilidade de trilha',s:'Escolha sua trilha',bt:'trilha'});
+  if([3,6,9,12,15,18].includes(n))G.push({t:'Poder de '+(c||'classe').toLowerCase(),s:'Escolha um poder da sua classe',bt:'poder'});
+  if([4,10,16,19].includes(n))G.push({t:'Aumento de atributo',s:'+1 num atributo (máximo 5)'});
+  if(n===7||(n===14&&c!=='Transformado'))G.push({t:'Grau de treinamento',s:`Escolha ${2+Math.max(0,Number(f.atrib.int)||0)} perícias treinadas (2 + INT): cada uma sobe um grau`});
+  if(n===10)G.push(c==='Transformado'?{t:'Versatilidade Nostálgica',s:'Um poder de transformado ou o primeiro poder de uma trilha da classe de Além da Criatura'}:{t:'Versatilidade',s:'Um poder da sua classe ou o primeiro poder de outra trilha da sua classe'});
+  if(n===14&&c==='Transformado')G.push({t:'Segunda Versatilidade Nostálgica',s:'O segundo poder daquela trilha, ou um Grau de Treinamento'});
+  if([5,11,17].includes(n)){
+    if(c==='Combatente')G.push({t:'Ataque Especial melhorou',s:'Agora: '+HAB_CLASSE.Combatente[0].v(n)});
+    if(c==='Especialista')G.push({t:'Perito melhorou',s:'Agora: '+HAB_CLASSE.Especialista[1].v(n)});
+    if(c==='Ocultista')G.push({t:'Novo círculo de rituais',s:'Escolhido pelo Outro Lado: '+HAB_CLASSE.Ocultista[0].v(n)+' liberado'});
+    if(c==='Transformado')G.push({t:'Além da Criatura melhorou',s:'A habilidade escolhida sobe como na classe original'})}
+  if(c==='Especialista'&&(n===8||n===15))G.push({t:'Engenhosidade',s:n===8?'Eclético: +2 PD para contar como veterano':'Eclético: +4 PD para contar como expert'});
+  if(c==='Ocultista')G.push({t:'1 ritual novo',s:'De qualquer círculo que já lança (até '+HAB_CLASSE.Ocultista[0].v(n)+')'});
+  return G}
+function abrirSubiu(f,n,ant){const c1=calc(f),c0=calc({...f,nivel:n-1});const dv=c1.pv.total-c0.pv.total,dp=c1.pd.total-c0.pd.total,dl=c1.limite-c0.limite;
+  const G=ganhosNivel(f,n),sob=ehSobrev(f);
+  caixa(sob?'Subiu de estágio':'Subiu de nível',`<div class="up"><div class="upn">${sob?'ESTÁGIO':'NÍVEL'}</div><div class="upv">${n}</div><div class="ups">${esc(f.nome||'Sem nome')}${f.classe?' · '+esc(f.classe):''}</div>
+    <div class="upst"><div><span>Vida</span><b>${dv>=0?'+':''}${dv}</b></div><div><span>PD</span><b>${dp>=0?'+':''}${dp}</b></div><div><span>Limite PD</span><b>${dl>=0?'+':''}${dl}</b></div></div>
+    ${G.map((g,i)=>g.tx!=null&&g.tx!==''?`<details class="upg"><summary><b>${esc(g.t)}</b><small>${esc(g.s)}</small></summary><div class="htx"><p>${mdTxt(g.tx)}</p></div></details>`
+      :`<div class="upg"><div><b>${esc(g.t)}</b><small>${esc(g.s)}</small></div>${g.bt==='poder'?'<button data-upp>Escolher</button>':g.bt==='trilha'?'<button data-upt>Escolher</button>':''}</div>`).join('')||'<p class="small" style="text-align:center">Neste nível não tem habilidade nova, só Vida e PD.</p>'}
+    <button class="pri" data-upf style="width:100%;margin-top:10px">Fechar</button></div>`);
+  $('mCorpo').onclick=e=>{if(e.target.closest('[data-upf]')){fecharModal();return}
+    if(e.target.closest('[data-upp]')){abrirAddPoder('classe');return}
+    if(e.target.closest('[data-upt]')){fecharModal();abrirLista('trilha')}}}
 // ---------- conexão player ----------
 const KEY_SALA='fichaOrdem.sala';
 let peerP=null,conn=null,salaAtual=null,salaFichaId=null,tentarDeNovo=null,ping=null,statusSala={t:'',c:''};
