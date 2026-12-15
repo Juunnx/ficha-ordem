@@ -148,6 +148,8 @@ details.treino[open] summary{color:var(--txt)}
 .pr .pcount{font-weight:400;font-size:11px;color:var(--dim);letter-spacing:0;margin-left:4px}
 .pr.apt button{font-size:11px;padding:2px 8px;margin-left:8px;letter-spacing:0;font-weight:400}
 .pr.sub .pn{padding-left:22px;font-weight:500;letter-spacing:0}
+.pr[data-papt]{cursor:pointer}.pr[data-papt] .seta{display:inline-block;width:14px;color:var(--mut)}.pr[data-papt] button{font-size:11px;padding:2px 8px;margin-left:8px;letter-spacing:0;font-weight:400}
+.pramos{font-size:12px;color:var(--mut);padding:2px 8px 8px 30px;border-bottom:1px solid rgba(255,255,255,.04)}
 @media (max-width:760px){.ph,.pr{grid-template-columns:minmax(0,1fr) 36px 70px 40px 44px;gap:4px}.pr .pa{font-size:10px}}
 .card.pavor{border-color:#7c62d6}
 .pdado{width:52px;height:52px;flex-shrink:0;border-radius:10px;background:#211a3c;border:1px solid #9a80f0;color:#e4dbff;display:flex;align-items:center;justify-content:center;font-size:21px;font-weight:700}
@@ -248,7 +250,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-15.12';
+const VERSAO='2026-12-15.13';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -333,14 +335,15 @@ const PER_CLASSE={Combatente:3,Especialista:7,Ocultista:5,Sobrevivente:1};
 let perOrdem='az',perSoTrein=false,abaAtual='pericias';
 function penalidades(f,nome,atr){const out=[];for(const x of [...(f.lesoes||[]),...(f.traumas||[])]){const p=PEN_LT[x.nome];if(!p)continue;const v=(p[nome]||0)+(p['@'+atr]||0);if(v)out.push([v,x.nome])}return out}
 function dadosAtr(n){n=Number(n)||0;return n<=0?'2d20 (menor)':n+'d20'}
+function migrarApt(f){if(f.pericias['Aptidão'])return;let g=0,x=0;for(const [r] of RAMOS){const p=f.pericias['Aptidão: '+r];if(p){g=Math.max(g,Number(p.g)||0);x=Math.max(x,Number(p.x)||0)}}f.pericias['Aptidão']={g,x}}
 function ramosDe(f){if(!Array.isArray(f.ramos))f.ramos=RAMOS.map(r=>r[0]).filter(r=>Number((f.pericias['Aptidão: '+r]||{}).g)>0);return f.ramos}
 function linhaPer(f,nome,atr,tags){const p=f.pericias[nome]||{},g=Number(p.g)||0,x=Number(p.x)||0,pen=penalidades(f,nome,atr),tot=GRAUS[g][1]+x+pen.reduce((a,b)=>a+b[0],0);return{nome,atr,tags,g,x,pen,tot}}
-function renderPericias(){const el=$('aba-pericias');if(!el||!ficha)return;const f=ficha,E=editando(),ramos=ramosDe(f);
+function renderPericias(){const el=$('aba-pericias');if(!el||!ficha)return;const f=ficha,E=editando(),ramos=ramosDe(f);migrarApt(f);
   const AT={agi:'AGI',for:'FOR',int:'INT',pre:'PRE',vig:'VIG'};
-  const lin=PERICIAS.map(([nome,atr,tags])=>tags==='APT'?{nome,atr,tags,apt:true}:linhaPer(f,nome,atr,tags));
-  const subs=RAMOS.filter(r=>ramos.includes(r[0])).map(([r,tg])=>({...linhaPer(f,'Aptidão: '+r,'int',tg),rotulo:r==='Profissão'&&f.profissao?`Profissão (${f.profissao})`:r}));
-  const trein=lin.filter(l=>!l.apt&&l.g>0).length+subs.filter(l=>l.g>0).length;
-  let ls=lin.slice();if(perSoTrein&&!E)ls=ls.filter(l=>l.apt?subs.some(x=>x.g>0):l.g>0);
+  const lin=PERICIAS.map(([nome,atr,tags])=>tags==='APT'?{...linhaPer(f,nome,atr,''),apt:true}:linhaPer(f,nome,atr,tags));
+  const subs=RAMOS.filter(r=>ramos.includes(r[0])).map(([r])=>r==='Profissão'&&f.profissao?`Profissão (${f.profissao})`:r);
+  const trein=lin.filter(l=>l.g>0).length;
+  let ls=lin.slice();if(perSoTrein&&!E)ls=ls.filter(l=>l.g>0);
   if(perOrdem==='az')ls.sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
   const lemb=[];if(f.pavor)lemb.push(`Pavor d${f.pavor}: role junto em todo teste e subtraia.`);for(const x of [...(f.lesoes||[]),...(f.traumas||[])])if(LEMB_LT[x.nome])lemb.push(LEMB_LT[x.nome]);
   let cont='';if(E){const base=PER_CLASSE[f.classe];const esp=f.trilha==='Esperto'&&f.nivel>=2?1:0;const int=Math.max(0,Number(f.atrib.int)||0);
@@ -348,20 +351,19 @@ function renderPericias(){const el=$('aba-pericias');if(!el||!ficha)return;const
     cont=`<div class="pcont">Treinadas: <b>${trein}</b>${base!=null?` de ${base+int+2+esp} <span>(classe ${base} + INT ${int} + origem 2${esp?' + Esperto 1':''})</span>`:f.classe==='Transformado'?' <span>(Transformado: perícias da classe de Além da Criatura + INT + origem 2)</span>':''}${orig?`<div><span>Origem: ${esc(orig)}</span></div>`:''}</div>`}
   const tagsHtml=t=>[t.includes('T')?'<i title="Só treinada">T</i>':'',t.includes('C')?'<i title="Sofre penalidade de carga">C</i>':'',t.includes('K')?'<i title="Exige kit (sem ele, −5)">K</i>':''].join('');
   const sinal=n=>n>=0?'+'+n:'−'+Math.abs(n);
-  const row=(l,nomeHtml,sub)=>{const bloq=l.tags.includes('T')&&!l.g;
-    return `<div class="pr ${l.g?'':'de'} ${sub?'sub':''}"><span class="pn">${nomeHtml}${E?tagsHtml(l.tags):''}${l.pen.map(p=>`<small>${sinal(p[0])} ${esc(p[1])}</small>`).join('')}</span>
+  const row=(l,nomeHtml,sub,extra='')=>{const bloq=l.tags.includes('T')&&!l.g;
+    return `<div class="pr ${l.g?'':'de'} ${sub?'sub':''}" ${extra}><span class="pn">${nomeHtml}${E?tagsHtml(l.tags):''}${l.pen.map(p=>`<small>${sinal(p[0])} ${esc(p[1])}</small>`).join('')}</span>
       <span class="pg ${E?'ed':''}" ${E?`data-pgrau="${esc(l.nome)}"`:''}>${GRAUS[l.g][0]}</span>
       <span class="pa">${sub?'':`${AT[l.atr]} <b>${dadosAtr(f.atrib[l.atr])}</b>`}</span>
       <span class="px">${E?`<input type="number" data-pextra="${esc(l.nome)}" value="${l.x}">`:(l.x?sinal(l.x):'0')}</span>
       <span class="pt">${bloq?'<em>só treinada</em>':sinal(l.tot)}</span></div>`};
-  const html=ls.map(l=>{if(!l.apt)return row(l,esc(l.nome.toUpperCase()),false);
-    const vis=perSoTrein&&!E?subs.filter(x=>x.g>0):subs,ab=f.aptAberta;
-    const cab=`<div class="pr apt ${subs.some(x=>x.g)?'':'de'}" data-papt><span class="pn"><span class="seta">${ab?'▾':'▸'}</span>APTIDÃO <span class="pcount">${subs.length?subs.length+(subs.length===1?' ramo':' ramos'):'nenhum ramo'}</span>${E?'<button data-pramos>Ramos</button>':''}</span><span></span><span class="pa">INT <b>${dadosAtr(f.atrib.int)}</b></span><span></span><span></span></div>`;
-    return cab+(ab?vis.map(x=>row(x,esc(x.rotulo),true)).join(''):'')}).join('');
+  const html=ls.map(l=>{if(!l.apt)return row(l,esc(l.nome.toUpperCase()),false);const ab=f.aptAberta;
+    return row(l,`<span class="seta">${subs.length?(ab?'▾':'▸'):''}</span>APTIDÃO <span class="pcount">${subs.length?subs.length+(subs.length===1?' ramo':' ramos'):'nenhum ramo'}</span>${E?'<button data-pramos>Ramos</button>':''}`,false,'data-papt')
+      +(ab&&subs.length?`<div class="pramos">${subs.map(esc).join(' · ')}</div>`:'')}).join('');
   el.innerHTML=`<div class="ptopo"><button data-pord>${perOrdem==='az'?'Ordem: A–Z':'Ordem: atributo'}</button>${E?'':`<button data-ptrein class="${perSoTrein?'on':''}">Só treinadas</button>`}</div>
     ${lemb.map(t=>`<div class="plemb">${esc(t)}</div>`).join('')}${cont}
     <div class="ph"><span>Perícia</span><span>Treino</span><span>Atrib.</span><span>Extra</span><span>Total</span></div>${html}
-    ${E?'<p class="dica" style="margin-top:10px">Toque no treino para trocar: DE destreinado, TR +5, VE +10, EX +15. Extra: itens e habilidades. T só treinada, C carga, K kit (sem ele, −5). Cada ramo de Aptidão é treinado separado.</p>':''}`}
+    ${E?'<p class="dica" style="margin-top:10px">Toque no treino para trocar: DE destreinado, TR +5, VE +10, EX +15. Extra: itens e habilidades. T só treinada, C carga, K kit (sem ele, −5). Os ramos de Aptidão usam o treino da Aptidão.</p>':''}`}
 function abrirRamos(){const f=ficha,ramos=ramosDe(f);
   caixa('Ramos de Aptidão',RAMOS.map(([r,tg])=>`<label class="it" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer"><input type="checkbox" data-ramo="${r}" ${ramos.includes(r)?'checked':''} style="width:auto">${r}${tg?' <span class="small">só treinado</span>':''}
     ${r==='Profissão'?`<input id="inProfissao" placeholder="Qual profissão?" value="${esc(f.profissao)}" style="flex:1;min-width:120px">`:''}</label>`).join('')+'<button class="pri" data-rpronto style="width:100%;margin-top:10px">Pronto</button>');
@@ -723,8 +725,8 @@ $('aba-pericias').addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-pord]')){perOrdem=perOrdem==='az'?'atr':'az';renderPericias();return}
   if(t.closest('[data-ptrein]')){perSoTrein=!perSoTrein;renderPericias();return}
   if(t.closest('[data-pramos]')){abrirRamos();return}
-  if(t.closest('[data-papt]')){ficha.aptAberta=!ficha.aptAberta;salvar();renderPericias();return}
-  const g=t.closest('[data-pgrau]');if(g){const n=g.dataset.pgrau,p=ficha.pericias[n]||(ficha.pericias[n]={g:0,x:0});p.g=((Number(p.g)||0)+1)%4;salvar();renderPericias()}});
+  const g=t.closest('[data-pgrau]');if(g){const n=g.dataset.pgrau,p=ficha.pericias[n]||(ficha.pericias[n]={g:0,x:0});p.g=((Number(p.g)||0)+1)%4;salvar();renderPericias();return}
+  if(t.closest('[data-papt]')&&!t.closest('input')){ficha.aptAberta=!ficha.aptAberta;salvar();renderPericias()}});
 $('aba-pericias').addEventListener('change',e=>{const t=e.target;
   if(t.dataset.pextra){const n=t.dataset.pextra,p=ficha.pericias[n]||(ficha.pericias[n]={g:0,x:0});p.x=parseInt(t.value)||0;salvar();renderPericias()}});
 mostrarAba('pericias');
