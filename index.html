@@ -189,7 +189,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-15.4';
+const VERSAO='2026-12-15.5';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -206,7 +206,7 @@ const ELEMENTOS=['Sangue','Morte','Conhecimento','Energia'];
 const ATRS=[['agi','AGI','Agilidade'],['for','FOR','Força'],['int','INT','Intelecto'],['pre','PRE','Presença'],['vig','VIG','Vigor']];
 const NIVEIS_AUMENTO=[4,10,16,19]; // aumento de atributo (1.3 convertido para nível)
 const NIVEL_TRILHA=2;
-const NEX_MIN_OCULT=3; // os 3 rituais iniciais do ocultista somam ao NEX
+const NEX_MIN={Ocultista:3,Transformado:5}; // ocultista: 3 rituais iniciais; transformado: começa exposto
 const SOBREV='Sobrevivente';
 const ehSobrev=f=>f.classe===SOBREV;
 const pontosPermitidos=f=>ehSobrev(f)?3+(f.nivel>=3?1:0):4+NIVEIS_AUMENTO.filter(x=>f.nivel>=x).length;
@@ -330,7 +330,7 @@ $('painel').addEventListener('click',e=>{
   if(t.closest('#btnTirarImg')){e.stopPropagation();ficha.imagem='';salvar();render();return}
   if(editando()&&t.closest('#retrato')&&!t.closest('input')){escolherImagem();return}
   const at=t.closest('button[data-at]');if(at){const k=at.dataset.at;ficha.atrib[k]=Math.max(0,Math.min(5,Number(ficha.atrib[k])+Number(at.dataset.d)));salvar();render();return}
-  const pg=t.closest('button[data-pg]');if(pg){const k=pg.dataset.pg,max=k==='nivel'?nivelMax(ficha):99,min=k==='nivel'?1:(ficha.classe==='Ocultista'?NEX_MIN_OCULT:0);ficha[k]=Math.max(min,Math.min(max,Number(ficha[k])+Number(pg.dataset.d)));if(k==='nex'&&ficha.nex<50)ficha.afinidade='';salvar();render();return}
+  const pg=t.closest('button[data-pg]');if(pg){const k=pg.dataset.pg,max=k==='nivel'?nivelMax(ficha):99,min=k==='nivel'?1:(NEX_MIN[ficha.classe]||0);ficha[k]=Math.max(min,Math.min(max,Number(ficha[k])+Number(pg.dataset.d)));if(k==='nex'&&ficha.nex<50)ficha.afinidade='';salvar();render();return}
   const vb=t.closest('button[data-t]');if(vb){mexer(vb.dataset.t,Number(vb.dataset.d));return}
   const pf=t.closest('[data-prof]');if(pf){const k=pf.dataset.prof;ficha.prof[k]=!ficha.prof[k];if(ficha.prof[k]&&ficha.treino.alvo===k)ficha.treino={alvo:'',n:0};salvar();render();return}
   const tr=t.closest('button[data-tr]');if(tr){const n=Math.max(0,Math.min(5,ficha.treino.n+Number(tr.dataset.tr)));ficha.treino.n=n;if(n>=5){ficha.prof[ficha.treino.alvo]=true;ficha.treino={alvo:'',n:0}}salvar();render();return}
@@ -346,7 +346,7 @@ $('painel').addEventListener('input',e=>{
 });
 $('painel').addEventListener('change',e=>{
   const t=e.target;
-  if(t.id==='selClasse'){const era=ficha.classe;ficha.classe=t.value;if(ficha.classe==='Ocultista'&&ficha.nex<NEX_MIN_OCULT)ficha.nex=NEX_MIN_OCULT;else if(era==='Ocultista'&&ficha.classe!=='Ocultista'&&ficha.nex===NEX_MIN_OCULT)ficha.nex=0;const tr=acharTrilha(ficha.trilha);if(tr&&!tr.classe.includes(ficha.classe)&&!tr.classe.includes('Geral'))ficha.trilha='';if(ficha.nivel>nivelMax(ficha))ficha.nivel=nivelMax(ficha);for(const k of (PROF_CLASSE[ficha.classe]||[]))ficha.prof[k]=true;aplicarCalc();if(ficha.vida.atual===0)ficha.vida.atual=ficha.vida.max;if(ficha.pd.atual===0)ficha.pd.atual=ficha.pd.max;salvar();render()}
+  if(t.id==='selClasse'){const era=ficha.classe;ficha.classe=t.value;if(NEX_MIN[era]&&era!==ficha.classe&&ficha.nex===NEX_MIN[era])ficha.nex=0;if(ficha.nex<(NEX_MIN[ficha.classe]||0))ficha.nex=NEX_MIN[ficha.classe];const tr=acharTrilha(ficha.trilha);if(tr&&!tr.classe.includes(ficha.classe)&&!tr.classe.includes('Geral'))ficha.trilha='';if(ficha.nivel>nivelMax(ficha))ficha.nivel=nivelMax(ficha);for(const k of (PROF_CLASSE[ficha.classe]||[]))ficha.prof[k]=true;aplicarCalc();if(ficha.vida.atual===0)ficha.vida.atual=ficha.vida.max;if(ficha.pd.atual===0)ficha.pd.atual=ficha.pd.max;salvar();render()}
   if(t.id==='selTreino'){ficha.treino={alvo:t.value,n:0};salvar();render();return}
   if(t.id==='selPatente'){ficha.patente=t.value;salvar()}
   if(t.id==='selAfin'){ficha.afinidade=t.value;salvar()}
