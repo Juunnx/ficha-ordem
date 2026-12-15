@@ -76,6 +76,18 @@ main:has(#viewPlayer:not(.hidden)){max-width:1480px}
 .mx{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13px;color:var(--mut)}
 .mx input{width:70px;padding:4px 6px}
 /* condições */
+.chave{border:1px dashed #4a4560;border-radius:8px;padding:10px;margin-bottom:12px}
+.hsec{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:11px;color:var(--dim);letter-spacing:1px;text-transform:uppercase;margin:14px 0 6px}
+.hsec:first-child{margin-top:0}.hsec span+span{text-transform:none;letter-spacing:0}
+details.hab{border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:var(--in)}
+details.hab summary{list-style:none;cursor:pointer;padding:8px 10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+details.hab summary::-webkit-details-marker{display:none}
+details.hab summary b{font-size:14px;font-weight:600}details.hab summary .t{font-size:11px;color:var(--dim);white-space:nowrap}
+details.hab .htx{padding:0 10px 10px;font-size:13px;color:var(--mut);line-height:1.55}details.hab .htx p{margin:0 0 8px}
+details.hab.off{opacity:.5}
+.hrm{font-size:12px;padding:3px 10px;border-color:#ff6b6b;color:#ff6b6b}
+.hadd{width:100%;border-style:dashed;margin-top:4px}
+.it.ja{opacity:.5;cursor:default}
 .lconds{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}
 .lcond{font-size:12px;padding:3px 10px;border-radius:6px;border:1px solid #4a4560;background:var(--in);color:var(--txt)}
 .lcond i{font-style:normal;font-size:10px;color:var(--mut)}
@@ -247,9 +259,10 @@ details.treino[open] summary{color:var(--txt)}
       </section>
       <section class="direita">
         <div class="card">
-          <div class="abas" id="abas"><span class="off">Habilidades</span><span class="off">Rituais</span><span class="off">Inventário</span><span data-aba="sessao" class="on">Sessão</span></div>
-          <div id="aba-sessao"><div id="sessao"></div>
-          <p class="small" style="margin-top:14px;color:var(--dim)">Habilidades, rituais e inventário chegam nas próximas etapas.</p></div>
+          <div class="abas" id="abas"><span data-aba="hab" class="on">Habilidades</span><span class="off">Rituais</span><span class="off">Inventário</span><span data-aba="sessao">Sessão</span></div>
+          <div id="aba-hab"></div>
+          <div id="aba-sessao" class="hidden"><div id="sessao"></div>
+          <p class="small" style="margin-top:14px;color:var(--dim)">Rituais e inventário chegam nas próximas etapas.</p></div>
         </div>
       </section>
     </div>
@@ -271,7 +284,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-15.21';
+const VERSAO='2026-12-15.22';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -429,14 +442,14 @@ const acharCond=n=>CONDS.find(c=>c.nome===n);
 Promise.all([fetch('dados/origens.json').then(r=>r.json()),fetch('dados/trilhas.json').then(r=>r.json())])
   .then(([o,t])=>{ORIGENS=o;TRILHAS=[...t,...TRILHAS_SOBREV];render()}).catch(()=>{});
 const acharOrigem=n=>ORIGENS.find(o=>o.nome===n);
-const acharTrilha=n=>TRILHAS.find(t=>t.nome===n);
+const acharTrilha=n=>{const ls=TRILHAS.filter(t=>t.nome===n);return (typeof ficha!=='undefined'&&ficha&&ls.find(t=>t.classe.includes(ficha.classe)))||ls[0]};
 
 // ---------- ficha ----------
 const novaFicha=()=>({id:crypto.randomUUID(),nome:'',jogador:'',imagem:'',classe:'',origens:['',''],trilha:'',patente:'Recruta',afinidade:'',nivel:1,nex:0,
-  atrib:{agi:1,for:1,int:1,pre:1,vig:1},vida:{atual:0,max:0,temp:0},pd:{atual:0,max:0,temp:0},bonus:{vida:0,pd:0,defesa:0,limite:0,desloc:0},limiteTemp:0,cena:{lesao:0,trauma:0},traumaPendente:false,histTestes:[],condicoes:[],lesoes:[],traumas:[],fim:'',pavor:0,pavorAbr:false,pericias:{},profissao:'',ramos:null,aptAberta:false,prof:{simples:true,taticas:false,pesadas:false,leves:false,ppesadas:false},treino:{alvo:'',n:0},atualizado:Date.now()});
+  atrib:{agi:1,for:1,int:1,pre:1,vig:1},vida:{atual:0,max:0,temp:0},pd:{atual:0,max:0,temp:0},bonus:{vida:0,pd:0,defesa:0,limite:0,desloc:0},limiteTemp:0,cena:{lesao:0,trauma:0},traumaPendente:false,histTestes:[],condicoes:[],lesoes:[],traumas:[],fim:'',pavor:0,pavorAbr:false,pericias:{},profissao:'',poderes:[],ramos:null,aptAberta:false,prof:{simples:true,taticas:false,pesadas:false,leves:false,ppesadas:false},treino:{alvo:'',n:0},atualizado:Date.now()});
 function normalizar(f){const n=novaFicha();f={...n,...f};f.atrib={...n.atrib,...(f.atrib||{})};
   if(!Array.isArray(f.origens))f.origens=['',''];while(f.origens.length<2)f.origens.push('');
-  f.vida={...n.vida,...(f.vida||{})};f.pd={...n.pd,...(f.pd||{})};f.bonus={...n.bonus,...(f.bonus||{})};f.cena={...n.cena,...(f.cena||{})};if(!Array.isArray(f.histTestes))f.histTestes=[];if(!Array.isArray(f.condicoes))f.condicoes=[];if(!Array.isArray(f.lesoes))f.lesoes=[];if(!f.pericias||typeof f.pericias!=='object')f.pericias={};if(!Array.isArray(f.traumas))f.traumas=[];f.prof={...n.prof,...(f.prof||{})};f.treino={...n.treino,...(f.treino||{})};return f}
+  f.vida={...n.vida,...(f.vida||{})};f.pd={...n.pd,...(f.pd||{})};f.bonus={...n.bonus,...(f.bonus||{})};f.cena={...n.cena,...(f.cena||{})};if(!Array.isArray(f.histTestes))f.histTestes=[];if(!Array.isArray(f.condicoes))f.condicoes=[];if(!Array.isArray(f.lesoes))f.lesoes=[];if(!Array.isArray(f.poderes))f.poderes=[];if(!f.pericias||typeof f.pericias!=='object')f.pericias={};if(!Array.isArray(f.traumas))f.traumas=[];f.prof={...n.prof,...(f.prof||{})};f.treino={...n.treino,...(f.treino||{})};return f}
 const KEY_LISTA='fichaOrdem.fichas',KEY_ABERTA='fichaOrdem.aberta';
 let fichas=[];
 try{fichas=(JSON.parse(localStorage.getItem(KEY_LISTA))||[]).map(normalizar)}catch{}
@@ -530,7 +543,7 @@ function render(){
         <p class="dica">Treino no interlúdio: precisa de alguém proficiente ou de um lugar próprio. 1 treino = 2 ações de interlúdio + teste (Luta ou Pontaria para armas, Atletismo para proteções). DT 20 para armas táticas e proteções leves, DT 25 para armas pesadas e proteções pesadas. Em 5/5 a proficiência é marcada sozinha. Uma coisa em treino por vez.</p>`
         :'<p class="dica">O personagem já tem todas as proficiências.</p>'}</div></details>`}</div>`);
   $('painel').innerHTML=P.join('');
-  renderPericias();
+  renderPericias();renderHab();
 
 }
 
@@ -766,7 +779,7 @@ function listaConds(){const f=ficha;
 
 // ---------- abas e perícias: eventos ----------
 function mostrarAba(a){abaAtual=a;document.querySelectorAll('#abas [data-aba]').forEach(x=>x.classList.toggle('on',x.dataset.aba===a));
-  $('aba-sessao').classList.toggle('hidden',a!=='sessao')}
+  $('aba-sessao').classList.toggle('hidden',a!=='sessao');$('aba-hab').classList.toggle('hidden',a!=='hab')}
 $('abas').addEventListener('click',e=>{const a=e.target.closest('[data-aba]');if(a)mostrarAba(a.dataset.aba)});
 $('aba-pericias').addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-pord]')){perOrdem=perOrdem==='az'?'atr':'az';renderPericias();return}
@@ -777,7 +790,103 @@ $('aba-pericias').addEventListener('change',e=>{const t=e.target;
   if(t.dataset.pgsel){const n=t.dataset.pgsel,p=ficha.pericias[n]||(ficha.pericias[n]={g:0,x:0});p.g=Number(t.value)||0;salvar();renderPericias();return}
   if(t.dataset.patr){const n=t.dataset.patr,p=ficha.pericias[n]||(ficha.pericias[n]={g:0,x:0});if(t.value===t.dataset.base)delete p.a;else p.a=t.value;salvar();renderPericias();return}
   if(t.dataset.pextra){const n=t.dataset.pextra,p=ficha.pericias[n]||(ficha.pericias[n]={g:0,x:0});p.x=parseInt(t.value)||0;salvar();renderPericias()}});
-mostrarAba('sessao');
+mostrarAba('hab');
+
+// ---------- habilidades ----------
+const TXT_VERS='No nível 10, escolha entre um poder da sua classe ou o primeiro poder de outra trilha da sua classe.';
+const HAB_CLASSE={
+ Combatente:[{n:'Ataque Especial',nv:1,v:n=>n>=17?'5 PD, +20':n>=11?'4 PD, +15':n>=5?'3 PD, +10':'2 PD, +5',t:'Quando ataca, gaste 2 PD para ganhar +5 no teste de ataque ou no dano. Conforme sobe de nível, pode gastar +1 PD para ganhar mais +5. Cada +5 vai no ataque ou no dano, como preferir. No nível 11, por exemplo, gastando 4 PD dá pra fazer +5 no ataque e +10 no dano.'},{n:'Versatilidade',nv:10,t:TXT_VERS}],
+ Especialista:[{n:'Eclético',nv:1,t:'Quando faz um teste de qualquer perícia, gaste 2 PD para contar como treinado nela.'},
+  {n:'Perito',nv:1,v:n=>n>=17?'5 PD, +1d12':n>=11?'4 PD, +1d10':n>=5?'3 PD, +1d8':'2 PD, +1d6',t:'Escolha duas perícias em que você é treinado (menos Luta e Pontaria). Num teste delas, gaste 2 PD para somar +1d6. Conforme sobe de nível, pode gastar +1 PD para aumentar o dado. No nível 11, por exemplo, 4 PD dão +1d10.'},
+  {n:'Engenhosidade',nv:8,v:n=>n>=15?'até expert':'veterano',t:'No nível 8, ao usar Eclético, pode gastar +2 PD para contar como veterano. No nível 15, pode gastar +4 PD para contar como expert.'},{n:'Versatilidade',nv:10,t:TXT_VERS}],
+ Ocultista:[{n:'Escolhido pelo Outro Lado',nv:1,v:n=>(n>=17?4:n>=11?3:n>=5?2:1)+'º círculo',t:'Você foi marcado pelo Outro Lado e pode conjurar rituais. Começa com 3 rituais de 1º círculo. Os círculos maiores liberam no nível 5 (2º), 11 (3º) e 17 (4º). A cada nível, aprende 1 ritual novo de qualquer círculo que já possa lançar. Esses rituais não contam no limite de rituais extras (Intelecto + 2).'},{n:'Versatilidade',nv:10,t:TXT_VERS}],
+ Transformado:[{n:'Além da Criatura',nv:1,t:'Escolha uma habilidade de outra classe: Escolhido pelo Outro Lado (ocultista), Perito (especialista) ou Ataque Especial (combatente). Você também recebe as perícias e proficiências dessa classe. A habilidade melhora nos níveis 5, 11 e 17, como na classe original.'},
+  {n:'Sem Volta',nv:1,t:'A trilha é escolhida já no nível 1 e define detalhes da sua aparência que, investigando, revelam o que você é. Os poderes da trilha vêm nos níveis 2, 8, 13 e 20.'},
+  {n:'Mente Instável',nv:1,t:'Gaste 1 + metade do seu limite de PD (arredondado pra cima) para dobrar o limite até o fim do próximo turno. Por exemplo, no nível 4 o limite é 4: pague 3 PD e o limite vira 8. Além disso, a DT dos seus testes de trauma só sobe +5 a cada dois testes feitos na cena.'},
+  {n:'Versatilidade Nostálgica',nv:10,t:'No nível 10, escolha entre um poder de transformado ou o primeiro poder de uma trilha da classe escolhida em Além da Criatura. No nível 14, pode pegar o segundo poder dessa trilha ou um Grau de Treinamento.'}],
+ Sobrevivente:[{n:'Empenho',nv:1,t:'Num teste de perícia, gaste 1 PD para ganhar +2.'},
+  {n:'Cicatrizado',nv:5,t:'Escolha um perigo paranormal que você já enfrentou. Você leva −1d20 em resistências contra ele. Uma vez por sessão, como reação, pode sacrificar 1 PV permanente para ignorar um dano mental ou um gasto de PD, ou sacrificar 1 PD permanente para reduzir um dano físico à metade.'}]};
+const HAB_SOBREV={Durão:[['Durão',2,'+4 PV (+2 PV ao chegar no estágio 3).'],['Pancada Forte',4,'Ao atacar, gaste 1 PD para ganhar +1d20 no ataque.']],
+ Esperto:[['Esperto',2,'Treinado em uma perícia a mais.'],['Entendido',4,'Escolha duas perícias treinadas (menos Luta e Pontaria); num teste delas, gaste 1 PD para somar +1d4.']],
+ Esotérico:[['Esotérico',2,'Gaste uma ação padrão e 1 PD para sentir energias paranormais em alcance curto.'],['Iniciado',4,'Aprende um ritual de 1º círculo.']]};
+const NIV_PODER=[3,6,9,12,15,18];
+let PODERES=[],BIB=null,bibBuf=null,chaveMsg='';const KEY_CHAVE='fichaOrdem.chave';
+fetch('dados/poderes.json').then(r=>r.json()).then(p=>{PODERES=p;renderHab()}).catch(()=>{});
+async function destravar(ch,silencioso){chaveMsg='';
+  try{const norm=String(ch).replace(/[^0-9a-z]/gi,'').toUpperCase();if(!norm)throw 0;
+    if(!bibBuf)bibBuf=new Uint8Array(await (await fetch('dados/biblioteca.enc')).arrayBuffer());
+    const salt=bibBuf.slice(0,16),iv=bibBuf.slice(16,28),ct=bibBuf.slice(28);
+    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm),'PBKDF2',false,['deriveKey']);
+    const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const gz=await crypto.subtle.decrypt({name:'AES-GCM',iv},k,ct);
+    const txt=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
+    BIB=JSON.parse(txt);try{localStorage.setItem(KEY_CHAVE,norm)}catch(e){}
+  }catch(e){if(!silencioso)chaveMsg='Chave errada. Confira com o mestre.';else{try{localStorage.removeItem(KEY_CHAVE)}catch(e){}}}
+  renderHab()}
+try{const c=localStorage.getItem(KEY_CHAVE);if(c)destravar(c,true)}catch(e){}
+function mdTxt(t){return esc(t).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>').replace(/\n{2,}/g,'</p><p>').replace(/\n/g,'<br>')}
+function textoBib(tipo,nome,extra){if(!BIB)return null;
+  if(tipo==='trilha'){const t=BIB.trilhas[nome];return t&&t.habs[extra]?t.habs[extra].texto:''}
+  if(tipo==='origem'){const o=BIB.origens[extra]||[];const x=o.find(p=>semAcento(p.nome)===semAcento(nome));return x?x.texto:''}
+  const p=BIB.poderes.find(p=>p.nome===nome&&(!tipo||p.tipo===tipo));return p?p.texto:''}
+function itemHab(nome,tag,corpo,{off=false,rm=null}={}){
+  return `<details class="hab ${off?'off':''}"><summary><b>${esc(nome)}</b><span class="t">${tag}</span></summary><div class="htx">${corpo}${rm!=null&&editando()?`<button class="hrm" data-hrm="${rm}">Remover</button>`:''}</div></details>`}
+const SEM_CHAVE='<p class="small">Texto completo com a chave da mesa (no topo desta aba).</p>';
+function renderHab(){const el=$('aba-hab');if(!el||!ficha)return;const f=ficha,E=editando(),n=Number(f.nivel)||1,sob=ehSobrev(f),nv=sob?'estágio':'nível';
+  const abertos=new Set([...el.querySelectorAll('details[open]')].map(d=>d.dataset.k||d.querySelector('summary b').textContent));
+  let h='';
+  h+=BIB?'':`<div class="chave"><div class="lbl">Chave da mesa</div><div class="row" style="flex-wrap:nowrap"><input id="inChave" placeholder="XXXX-XXXX-XXXX-XXXX" autocomplete="off" style="flex:1"><button id="btnChave">Destravar</button></div>${chaveMsg?`<p class="err" style="margin:6px 0 0;font-size:13px">${esc(chaveMsg)}</p>`:'<p class="dica" style="margin:6px 0 0">Libera o texto completo das trilhas, poderes e rituais. Sem ela, aparecem só os nomes.</p>'}</div>`;
+  // classe
+  const hc=(HAB_CLASSE[f.classe]||[]);
+  if(f.classe){h+=`<div class="hsec"><span>Classe · ${esc(f.classe)}</span></div>`;
+    h+=hc.map(x=>{const ok=n>=x.nv;return itemHab(x.n+(ok&&x.v?` (${x.v(n)})`:''),ok?nv+' '+x.nv:'libera no '+nv+' '+x.nv,`<p>${mdTxt(x.t)}</p>`,{off:!ok})}).join('')}
+  // trilha
+  if(f.trilha){h+=`<div class="hsec"><span>Trilha · ${esc(f.trilha)}</span></div>`;
+    if(HAB_SOBREV[f.trilha])h+=HAB_SOBREV[f.trilha].map(([nm,lv,t])=>{const ok=n>=lv;return itemHab(nm,ok?'estágio '+lv:'libera no estágio '+lv,`<p>${mdTxt(t)}</p>`,{off:!ok})}).join('');
+    else{const tr=acharTrilha(f.trilha),hs=(tr&&tr.habs||[]);
+      h+=hs.map(([nm,nex],i)=>{const lv=Math.min(20,Math.max(1,Math.round(nex/5))),ok=n>=lv,tx=textoBib('trilha',tr.arq,i);return itemHab(nm,ok?'nível '+lv:'libera no nível '+lv,tx==null?SEM_CHAVE:`<p>${mdTxt(tx)}</p>`,{off:!ok})}).join('')}}
+  // origem
+  for(const on of (f.origens||[]).filter(Boolean)){const o=acharOrigem(on);if(!o)continue;
+    h+=`<div class="hsec"><span>Origem · ${esc(on)}</span></div>`;
+    const pods=[].concat(o.poder||[]),alt=[].concat(o.poder_alt||[]);
+    h+=pods.map(p=>{const tx=textoBib('origem',p,on);return itemHab(p,'origem',tx==null?SEM_CHAVE:`<p>${mdTxt(tx)}</p>`)}).join('');
+    h+=alt.map(p=>{const tx=textoBib('origem',p,on);return itemHab(p,'alternativo',`<p class="small">Pode ser escolhido no lugar do poder da origem.</p>`+(tx==null?SEM_CHAVE:`<p>${mdTxt(tx)}</p>`),{off:true})}).join('')}
+  // poderes
+  const slots=sob?0:NIV_PODER.filter(x=>x<=n).length,usados=(f.poderes||[]).filter(p=>p.tipo==='classe'&&!(PODERES.find(q=>q.nome===p.nome)||{classe:[]}).classe.includes('Geral')).length;
+  const nomeCl=f.classe?f.classe.toLowerCase():'classe';
+  if((f.poderes||[]).length||E){h+=`<div class="hsec"><span>Poderes</span>${!sob&&f.classe?`<span>de ${nomeCl}: ${usados} de ${slots}${slots?` (${sob?'estágios':'níveis'} ${NIV_PODER.filter(x=>x<=n).join(', ')})`:''}</span>`:''}</div>`;
+    h+=(f.poderes||[]).map((p,i)=>{if(p.tipo==='custom')return itemHab(p.nome,'personalizado',`<p>${mdTxt(p.texto||'')}</p>`,{rm:i});
+      const q=PODERES.find(q=>q.nome===p.nome&&q.tipo===p.tipo)||{};const tag=p.tipo==='paranormal'?'paranormal · '+esc(q.elemento||''):esc((q.classe||[]).join(', ').toLowerCase());
+      const tx=textoBib(p.tipo,p.nome);return itemHab(p.nome,tag,(q.prereq?`<p class="small">Pré-requisito: ${esc(q.prereq)}</p>`:'')+(tx==null?SEM_CHAVE:`<p>${mdTxt(tx)}</p>`),{rm:i})}).join('');
+    if(E)h+=`<button class="hadd" id="btnAddPoder">+ Adicionar poder</button>`}
+  if(BIB)h+=`<p class="small" style="margin-top:12px;color:var(--dim)">Textos completos liberados. <a href="#" id="lnkEsquecer" style="color:var(--dim)">Esquecer a chave neste aparelho</a></p>`;
+  el.innerHTML=h;
+  el.querySelectorAll('details').forEach(d=>{const k=d.querySelector('summary b').textContent;if(abertos.has(k))d.open=true});
+  const bc=$('btnChave');if(bc){bc.onclick=()=>{bc.disabled=true;bc.textContent='Destravando…';destravar($('inChave').value)};$('inChave').onkeydown=e=>{if(e.key==='Enter')bc.click()}}
+  const le=$('lnkEsquecer');if(le)le.onclick=e=>{e.preventDefault();try{localStorage.removeItem(KEY_CHAVE)}catch(x){}BIB=null;renderHab()};
+  const ba=$('btnAddPoder');if(ba)ba.onclick=()=>abrirAddPoder('classe');
+  el.querySelectorAll('[data-hrm]').forEach(b=>b.onclick=()=>{f.poderes.splice(Number(b.dataset.hrm),1);salvar();renderHab()});
+}
+function abrirAddPoder(aba){const f=ficha;
+  const desenhar=()=>{const q=semAcento(($('apBusca')||{}).value||'').trim();let html='';
+    if(aba==='custom'){$('apLista').innerHTML=`<input id="apNome" placeholder="Nome do poder"><textarea id="apTexto" rows="5" placeholder="O que ele faz" style="width:100%;margin-top:8px"></textarea><button class="pri" id="apOk" style="width:100%;margin-top:8px">Adicionar</button>`;
+      $('apOk').onclick=()=>{const nm=$('apNome').value.trim();if(!nm)return;f.poderes.push({tipo:'custom',nome:nm,texto:$('apTexto').value.trim()});salvar();renderHab();fecharModal()};return}
+    const cl=f.classe==='Sobrevivente'?[]:[f.classe];
+    let ls=PODERES.filter(p=>p.tipo===aba&&(aba==='paranormal'||p.classe.includes('Geral')||p.classe.some(c=>cl.includes(c))));
+    if(q)ls=ls.filter(p=>semAcento(p.nome+' '+p.elemento+' '+p.funcao.join(' ')).includes(q));
+    ls.sort((a,b)=>(aba==='paranormal'?a.elemento.localeCompare(b.elemento):(a.classe.includes('Geral')-b.classe.includes('Geral')))||a.nome.localeCompare(b.nome,'pt'));
+    let ult='';
+    for(const p of ls.slice(0,300)){const g=aba==='paranormal'?p.elemento||'Outros':(p.classe.includes('Geral')?'Gerais':'De '+(f.classe||'classe').toLowerCase());
+      if(g!==ult){html+=`<div class="lbl" style="margin:10px 0 4px">${esc(g)}</div>`;ult=g}
+      const ja=f.poderes.some(x=>x.nome===p.nome&&x.tipo===p.tipo);const bp=BIB&&BIB.poderes.find(x=>x.nome===p.nome&&x.tipo===p.tipo);
+      html+=`<div class="it ${ja?'ja':''}" data-addp="${esc(p.nome)}"><div>${esc(p.nome)}${ja?' <span class="small ok">· já tem</span>':''}</div>${p.prereq?`<div class="d">Pré-requisito: ${esc(p.prereq)}</div>`:''}${bp&&bp.desc?`<div class="d">${esc(bp.desc)}</div>`:''}</div>`}
+    if(ls.length>300)html+='<p class="small">Mostrando 300. Use a busca pra achar o resto.</p>';
+    $('apLista').innerHTML=html||'<p class="small">Nada encontrado.</p>'};
+  caixa('Adicionar poder',`<div class="row" style="flex-wrap:nowrap;margin-bottom:8px">${[['classe','Classe e gerais'],['paranormal','Paranormais'],['custom','Personalizado']].map(([k,l])=>`<button data-apaba="${k}" class="${k===aba?'on':''}" style="flex:1;font-size:12px">${l}</button>`).join('')}</div>
+    ${aba==='custom'?'':`<input id="apBusca" placeholder="Buscar por nome, elemento ou função">`}<div id="apLista" class="lista" style="padding:0;margin-top:6px"></div>`);
+  if($('apBusca'))$('apBusca').oninput=desenhar;desenhar();
+  $('mCorpo').onclick=e=>{const ab=e.target.closest('[data-apaba]');if(ab){abrirAddPoder(ab.dataset.apaba);return}
+    const it=e.target.closest('[data-addp]');if(!it||it.classList.contains('ja'))return;f.poderes.push({tipo:aba,nome:it.dataset.addp});salvar();renderHab();fecharModal()}}
 // ---------- conexão player ----------
 const KEY_SALA='fichaOrdem.sala';
 let peerP=null,conn=null,salaAtual=null,salaFichaId=null,tentarDeNovo=null,ping=null,statusSala={t:'',c:''};
