@@ -189,7 +189,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-15.5';
+const VERSAO='2026-12-15.6';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -217,6 +217,9 @@ const PROFS=[['simples','Simples','armas'],['taticas','Táticas','armas'],['pesa
 const PROF_NOME={simples:'Armas simples',taticas:'Armas táticas',pesadas:'Armas pesadas',leves:'Proteções leves',ppesadas:'Proteções pesadas'};
 const PROF_CLASSE={Combatente:['simples','taticas','leves'],Especialista:['simples','leves'],Ocultista:['simples'],Transformado:['simples'],Sobrevivente:['simples']};
 const TREINO_REQ={taticas:'simples',pesadas:'taticas',leves:null,ppesadas:'leves'};
+// Transformado: só as trilhas dele + Licantropo (combina com a temática). Sobrevivente: só as dele.
+const TRILHAS_EXTRA_TRANSF=['Licantropo'];
+function trilhaPermitida(f,t){if(t.classe.includes(f.classe))return true;if(f.classe==='Transformado')return TRILHAS_EXTRA_TRANSF.includes(t.nome);if(ehSobrev(f))return false;return t.classe.includes('Geral')}
 const TRILHAS_SOBREV=[
  {nome:'Durão',classe:[SOBREV],descricao:'Resistente, defende a si e aos outros. Estágio 2: mais PV. Estágio 4: Pancada Forte.',fonte:'Sobrevivendo ao Horror'},
  {nome:'Esperto',classe:[SOBREV],descricao:'Conhecimento, inteligência e persuasão. Estágio 2: perícia extra. Estágio 4: Entendido.',fonte:'Sobrevivendo ao Horror'},
@@ -346,7 +349,7 @@ $('painel').addEventListener('input',e=>{
 });
 $('painel').addEventListener('change',e=>{
   const t=e.target;
-  if(t.id==='selClasse'){const era=ficha.classe;ficha.classe=t.value;if(NEX_MIN[era]&&era!==ficha.classe&&ficha.nex===NEX_MIN[era])ficha.nex=0;if(ficha.nex<(NEX_MIN[ficha.classe]||0))ficha.nex=NEX_MIN[ficha.classe];const tr=acharTrilha(ficha.trilha);if(tr&&!tr.classe.includes(ficha.classe)&&!tr.classe.includes('Geral'))ficha.trilha='';if(ficha.nivel>nivelMax(ficha))ficha.nivel=nivelMax(ficha);for(const k of (PROF_CLASSE[ficha.classe]||[]))ficha.prof[k]=true;aplicarCalc();if(ficha.vida.atual===0)ficha.vida.atual=ficha.vida.max;if(ficha.pd.atual===0)ficha.pd.atual=ficha.pd.max;salvar();render()}
+  if(t.id==='selClasse'){const era=ficha.classe;ficha.classe=t.value;if(NEX_MIN[era]&&era!==ficha.classe&&ficha.nex===NEX_MIN[era])ficha.nex=0;if(ficha.nex<(NEX_MIN[ficha.classe]||0))ficha.nex=NEX_MIN[ficha.classe];const tr=acharTrilha(ficha.trilha);if(tr&&!trilhaPermitida(ficha,tr))ficha.trilha='';if(ficha.nivel>nivelMax(ficha))ficha.nivel=nivelMax(ficha);for(const k of (PROF_CLASSE[ficha.classe]||[]))ficha.prof[k]=true;aplicarCalc();if(ficha.vida.atual===0)ficha.vida.atual=ficha.vida.max;if(ficha.pd.atual===0)ficha.pd.atual=ficha.pd.max;salvar();render()}
   if(t.id==='selTreino'){ficha.treino={alvo:t.value,n:0};salvar();render();return}
   if(t.id==='selPatente'){ficha.patente=t.value;salvar()}
   if(t.id==='selAfin'){ficha.afinidade=t.value;salvar()}
@@ -365,7 +368,7 @@ function fecharModal(){$('modal').classList.add('hidden');listaAtual=null;$('mCo
 $('mFechar').onclick=fecharModal;$('modal').addEventListener('click',e=>{if(e.target.id==='modal')fecharModal()});
 function abrirLista(qual){
   let itens,tit;
-  if(qual==='trilha'){tit='Trilha';itens=TRILHAS.filter(t=>t.classe.includes(ficha.classe)||(!ehSobrev(ficha)&&t.classe.includes('Geral'))).map(t=>({nome:t.nome,f:(t.classe.includes('Geral')?'Geral · ':'')+t.fonte,d:t.descricao}))}
+  if(qual==='trilha'){tit='Trilha';itens=TRILHAS.filter(t=>trilhaPermitida(ficha,t)).map(t=>({nome:t.nome,f:(t.classe.includes('Geral')?'Geral · ':'')+t.fonte,d:t.descricao}))}
   else{tit=qual==='origem0'?'Origem':'2ª origem';itens=ORIGENS.map(o=>({nome:o.nome,f:o.fonte,d:o.descricao}))}
   if(qual!=='origem0')itens=[{nome:'',f:'',d:qual==='trilha'?'Remover a trilha':'Sem segunda origem',vazio:true},...itens];
   listaAtual={qual,itens};$('mTit').textContent=tit;$('mBusca').classList.remove('hidden');$('mInput').value='';desenharLista();
