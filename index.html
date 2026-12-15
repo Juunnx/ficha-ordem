@@ -76,6 +76,10 @@ main:has(#viewPlayer:not(.hidden)){max-width:1480px}
 .mx{display:flex;gap:6px;align-items:center;margin-top:6px;font-size:13px;color:var(--mut)}
 .mx input{width:70px;padding:4px 6px}
 /* condições */
+.lconds{display:flex;flex-wrap:wrap;gap:6px;margin:-4px 0 12px}
+.lcond{font-size:12px;padding:3px 10px;border-radius:6px;border:1px solid #4a4560;background:var(--in);color:var(--txt)}
+.lcond i{font-style:normal;font-size:10px;color:var(--mut)}
+.lcond.add{border-style:dashed;color:var(--mut);background:transparent}
 .conds{position:absolute;top:8px;right:8px;display:flex;flex-direction:column;gap:6px;z-index:2}
 .cb{background:none;border:0;padding:0;border-radius:50%}
 .sg{width:36px;height:36px;border-radius:50%;display:inline-flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;border:2px solid;position:relative;flex-shrink:0;box-shadow:0 1px 4px rgba(0,0,0,.5)}
@@ -260,7 +264,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-15.18';
+const VERSAO='2026-12-15.19';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -428,9 +432,9 @@ function render(){
   P.push(`<div class="retrato ${E?'edit':''} ${f.fim?'morto':''}" id="retrato">${img}
     ${f.fim?`<div class="fim ${f.fim}">${f.fim==='morto'?'Morto':'Colapso · virou NPC'}${E?'<button data-fim-desfazer>Desfazer</button>':''}</div>`:''}
     ${E&&f.imagem?'<button class="rm" id="btnTirarImg">Remover</button>':''}
-    ${CONDS.length?colunaConds(f):''}
     <div class="over">${E?`<input id="inNome" placeholder="Nome do personagem" value="${esc(f.nome)}"><input id="inJog" placeholder="Nome do jogador" value="${esc(f.jogador)}">`
       :`<div class="nome">${esc(f.nome||'Sem nome')}</div>${f.jogador?`<div class="jog">${esc(f.jogador)}</div>`:''}`}</div></div>`);
+  if(CONDS.length)P.push(linhaConds(f));
   // atributos
   const soma=ATRS.reduce((s,[k])=>s+Number(f.atrib[k]||0),0),usados=soma-5,perm=pontosPermitidos(f);
   P.push(`<div class="card"><div class="lbl">Atributos</div><div class="atrs">${ATRS.map(([k,s,nome])=>`<div title="${nome}"><div class="at">${Number(f.atrib[k])}</div><div class="atn">${s}</div>${E?`<div class="pm"><button data-at="${k}" data-d="-1">−</button><button data-at="${k}" data-d="1">+</button></div>`:''}</div>`).join('')}</div>
@@ -699,6 +703,8 @@ function colunaConds(f){const cs=f.condicoes.map(x=>[x,acharCond(x.nome)]).filte
   return `<div class="conds">${vis.map(([x,c])=>`<button class="cb" data-cond="${esc(c.nome)}" title="${esc(c.nome)}">${sgl(c,x.grau)}</button>`).join('')}
     ${resto>0?`<button class="cb" data-cond-mais title="Ver todas"><span class="sg mais">+${resto}</span></button>`:''}
     <button class="cb" data-cond-add title="Adicionar condição"><span class="sg add">+</span></button></div>`}
+function linhaConds(f){const cs=f.condicoes.map(x=>[x,acharCond(x.nome)]).filter(x=>x[1]);
+  return `<div class="lconds">${cs.map(([x,c])=>`<button class="lcond" data-cond="${esc(c.nome)}">${esc(c.nome)}${c.graus&&x.grau!=null?` <i>${['I','II','III'][x.grau]}</i>`:''}</button>`).join('')}<button class="lcond add" data-cond-add>${cs.length?'+':'+ condição'}</button></div>`}
 function temCond(f,n){return f.condicoes.find(x=>x.nome===n)}
 function addCond(f,n){const c=acharCond(n);if(!c)return;const ja=temCond(f,n);
   if(ja){if(c.graus){ja.grau=Math.min(c.graus.length-1,(ja.grau||0)+1)}else if(c.piora){f.condicoes=f.condicoes.filter(x=>x.nome!==n);addCond(f,c.piora);return}return}
