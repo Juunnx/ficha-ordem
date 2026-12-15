@@ -250,7 +250,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-15.13';
+const VERSAO='2026-12-15.14';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -349,9 +349,9 @@ function renderPericias(){const el=$('aba-pericias');if(!el||!ficha)return;const
   let cont='';if(E){const base=PER_CLASSE[f.classe];const esp=f.trilha==='Esperto'&&f.nivel>=2?1:0;const int=Math.max(0,Number(f.atrib.int)||0);
     const orig=(f.origens||[]).filter(Boolean).map(o=>{const x=acharOrigem(o);return x?x.pericias.join(', '):''}).filter(Boolean).join('; ');
     cont=`<div class="pcont">Treinadas: <b>${trein}</b>${base!=null?` de ${base+int+2+esp} <span>(classe ${base} + INT ${int} + origem 2${esp?' + Esperto 1':''})</span>`:f.classe==='Transformado'?' <span>(Transformado: perícias da classe de Além da Criatura + INT + origem 2)</span>':''}${orig?`<div><span>Origem: ${esc(orig)}</span></div>`:''}</div>`}
-  const tagsHtml=t=>[t.includes('T')?'<i title="Só treinada">T</i>':'',t.includes('C')?'<i title="Sofre penalidade de carga">C</i>':'',t.includes('K')?'<i title="Exige kit (sem ele, −5)">K</i>':''].join('');
+  const tagsHtml=t=>[t.includes('C')?'<i title="Sofre penalidade de carga">C</i>':'',t.includes('K')?'<i title="Exige kit (sem ele, −5)">K</i>':''].join('');
   const sinal=n=>n>=0?'+'+n:'−'+Math.abs(n);
-  const row=(l,nomeHtml,sub,extra='')=>{const bloq=l.tags.includes('T')&&!l.g;
+  const row=(l,nomeHtml,sub,extra='')=>{const bloq=false;
     return `<div class="pr ${l.g?'':'de'} ${sub?'sub':''}" ${extra}><span class="pn">${nomeHtml}${E?tagsHtml(l.tags):''}${l.pen.map(p=>`<small>${sinal(p[0])} ${esc(p[1])}</small>`).join('')}</span>
       <span class="pg ${E?'ed':''}" ${E?`data-pgrau="${esc(l.nome)}"`:''}>${GRAUS[l.g][0]}</span>
       <span class="pa">${sub?'':`${AT[l.atr]} <b>${dadosAtr(f.atrib[l.atr])}</b>`}</span>
@@ -363,9 +363,9 @@ function renderPericias(){const el=$('aba-pericias');if(!el||!ficha)return;const
   el.innerHTML=`<div class="ptopo"><button data-pord>${perOrdem==='az'?'Ordem: A–Z':'Ordem: atributo'}</button>${E?'':`<button data-ptrein class="${perSoTrein?'on':''}">Só treinadas</button>`}</div>
     ${lemb.map(t=>`<div class="plemb">${esc(t)}</div>`).join('')}${cont}
     <div class="ph"><span>Perícia</span><span>Treino</span><span>Atrib.</span><span>Extra</span><span>Total</span></div>${html}
-    ${E?'<p class="dica" style="margin-top:10px">Toque no treino para trocar: DE destreinado, TR +5, VE +10, EX +15. Extra: itens e habilidades. T só treinada, C carga, K kit (sem ele, −5). Os ramos de Aptidão usam o treino da Aptidão.</p>':''}`}
+    ${E?'<p class="dica" style="margin-top:10px">Toque no treino para trocar: DE destreinado, TR +5, VE +10, EX +15. Extra: itens e habilidades. C carga, K kit (sem ele, −5). Os ramos de Aptidão usam o treino da Aptidão.</p>':''}`}
 function abrirRamos(){const f=ficha,ramos=ramosDe(f);
-  caixa('Ramos de Aptidão',RAMOS.map(([r,tg])=>`<label class="it" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer"><input type="checkbox" data-ramo="${r}" ${ramos.includes(r)?'checked':''} style="width:auto">${r}${tg?' <span class="small">só treinado</span>':''}
+  caixa('Ramos de Aptidão',RAMOS.map(([r,tg])=>`<label class="it" style="display:flex;align-items:center;gap:10px;flex-wrap:wrap;cursor:pointer"><input type="checkbox" data-ramo="${r}" ${ramos.includes(r)?'checked':''} style="width:auto">${r}
     ${r==='Profissão'?`<input id="inProfissao" placeholder="Qual profissão?" value="${esc(f.profissao)}" style="flex:1;min-width:120px">`:''}</label>`).join('')+'<button class="pri" data-rpronto style="width:100%;margin-top:10px">Pronto</button>');
   $('mCorpo').onclick=e=>{if(e.target.closest('[data-rpronto]')){f.ramos=RAMOS.map(r=>r[0]).filter(r=>document.querySelector(`[data-ramo="${r}"]`).checked);f.profissao=($('inProfissao').value||'').trim();if(f.ramos.length)f.aptAberta=true;salvar();renderPericias();fecharModal()}}}
 function encerrarCena(f){f.cena={lesao:0,trauma:0};f.histTestes=[];f.lesoes=(f.lesoes||[]).filter(x=>x.nome!=='Contusão')}
