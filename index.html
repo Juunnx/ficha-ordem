@@ -111,6 +111,8 @@ details.treino[open] summary{color:var(--txt)}
 .mini{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}
 .mini>div{background:var(--in);border:1px solid var(--line);border-radius:8px;padding:6px 2px}
 .mini b{font-size:20px;display:block}
+.mini small.mcond{display:block;font-size:10px;color:#ff8a8a;line-height:1.2;margin-top:1px}
+.pr .pn small.bom{color:#7fd88f}
 .mini.reac{grid-template-columns:1fr 1fr;margin-top:6px}.mini.reac small{display:block;font-size:10px;color:var(--dim);margin-top:1px}.mini.reac .off b{color:var(--dim);font-size:16px}.mini.reac .off{opacity:.75}
 .cmp{display:flex;gap:4px;flex-wrap:wrap;align-items:center;font-size:12px;color:var(--mut)}
 .cmp span{background:var(--in);border:1px solid var(--line);border-radius:6px;padding:3px 6px;color:var(--txt)}
@@ -269,7 +271,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-15.20';
+const VERSAO='2026-12-15.21';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -349,14 +351,34 @@ const RAMOS=[['Atualidades',''],['Burocracia',''],['Humanas',''],['Exatas','T'],
 const GRAUS=[['Destreinado',0],['Treinado',5],['Veterano',10],['Expert',15]];
 const PEN_LT={'Sem um olho':{Percepção:-2,Pontaria:-2},'Tendão comprometido':{Acrobacia:-3},'Músculo comprometido':{Atletismo:-3},'Órgão interno comprometido':{Fortitude:-3},
  'Órgão sensorial comprometido':{Percepção:-3},'Cicatriz assustadora':{Persuasão:-3,Intimidação:2},'Degradação cognitiva':{'@int':-2},'Mácula psíquica':{'@pre':-2},'Retração defensiva':{Persuasão:-3,Intuição:-3}};
-const LEMB_LT={'Contusão':'Contusão: −1d20 em testes de Força e Agilidade até o fim da cena.','Sem um pé':'Sem um pé: −2d20 em movimento difícil e perseguições a pé.','Sem uma mão':'Sem uma mão: só empunha um item; tarefas de duas mãos levam −1d20 ou falham.','Estresse pós-traumático':'Estresse pós-traumático: todo dano mental vem com +2.'};
+const LEMB_LT={'Sem um pé':'Sem um pé: −2d20 em movimento difícil e perseguições a pé.','Sem uma mão':'Sem uma mão: só empunha um item; tarefas de duas mãos levam −1d20 ou falham.','Estresse pós-traumático':'Estresse pós-traumático: todo dano mental vem com +2.'};
 const PER_CLASSE={Combatente:3,Especialista:7,Ocultista:5,Sobrevivente:1};
 let perOrdem='az',perSoTrein=false,abaAtual='pericias';
+// debuffs automáticos de condições (e lesões em dado)
+const ATQ=['Luta','Pontaria'];
+const INCLUI={Fatigado:['Fraco','Vulnerável'],Exausto:['Debilitado','Lento','Vulnerável'],Estafa:['Fatigado','Frustrado'],Indefeso:['Desprevenido'],Paralisado:['Imóvel','Indefeso'],
+ Inconsciente:['Indefeso'],Petrificado:['Inconsciente'],Atordoado:['Desprevenido'],Surpreendido:['Desprevenido'],Agarrado:['Desprevenido','Imóvel'],Enredado:['Lento','Vulnerável'],Cego:['Desprevenido','Lento']};
+// [dados, alvo]: alvo = 'tudo' | '@atr,@atr' | 'Perícia,Perícia'
+const DADO_C={Abalado:[[-1,'tudo']],Apavorado:[[-2,'tudo']],Esmorecido:[[-2,'@int,@pre']],Frustrado:[[-1,'@int,@pre']],Fascinado:[[-2,'Percepção']],
+ Cego:[[-2,'@agi,@for']],Ofuscado:[[-1,'Percepção,Luta,Pontaria']],Fraco:[[-1,'@agi,@for,@vig']],Debilitado:[[-2,'@agi,@for,@vig']],Trêmulo:[[-1,'@for,@vig']],
+ Desprevenido:[[-1,'Reflexos']],Azarado:[[-1,'tudo']],Infortunado:[[-2,'tudo']],Felizardo:[[1,'tudo']],Sortudo:[[2,'tudo']],
+ Agarrado:[[-1,'Luta,Pontaria']],Enredado:[[-1,'Luta,Pontaria']],Caído:[[-2,'Luta']],Contusão:[[-1,'@for,@agi']]};
+function condAtivas(f){const out=new Map();const add=(n,de)=>{if(out.has(n))return;out.set(n,de||n);for(const k of (INCLUI[n]||[]))add(k,de||n)};
+  for(const x of (f.condicoes||[]))add(x.nome);for(const x of (f.lesoes||[]))if(x.nome==='Contusão')add('Contusão');return out}
+function dadosCond(f,nome,atr){const out=[],at=condAtivas(f);
+  for(const [n,de] of at){for(const [d,alvo] of (DADO_C[n]||[])){const ok=alvo==='tudo'||alvo.split(',').some(a=>a[0]==='@'?a.slice(1)===atr:a===nome);if(ok)out.push([d,de===n?n:de+' ('+n.toLowerCase()+')'])}}
+  // a pior/maior de cada origem só uma vez
+  return out}
+function modCond(f){const at=condAtivas(f),r={def:0,defTxt:[],desloc:null,deslocTxt:''};
+  if(at.has('Indefeso')){r.def-=10;r.defTxt.push('Indefeso −10')}else if(at.has('Desprevenido')){r.def-=5;r.defTxt.push('Desprevenido −5')}
+  if(at.has('Vulnerável')){r.def-=2;r.defTxt.push('Vulnerável −2')}
+  if(at.has('Imóvel')){r.desloc=0;r.deslocTxt='Imóvel'}else if(at.has('Caído')){r.desloc=1.5;r.deslocTxt='Caído'}else if(at.has('Lento')){r.desloc='metade';r.deslocTxt='Lento'}
+  return r}
 function penalidades(f,nome,atr){const out=[];for(const x of [...(f.lesoes||[]),...(f.traumas||[])]){const p=PEN_LT[x.nome];if(!p)continue;const v=(p[nome]||0)+(p['@'+atr]||0);if(v)out.push([v,x.nome])}return out}
 function dadosAtr(n){n=Number(n)||0;return n<=0?'2d20 (menor)':n+'d20'}
 function migrarApt(f){if(f.pericias['Aptidão'])return;let g=0,x=0;for(const [r] of RAMOS){const p=f.pericias['Aptidão: '+r];if(p){g=Math.max(g,Number(p.g)||0);x=Math.max(x,Number(p.x)||0)}}f.pericias['Aptidão']={g,x}}
 function ramosDe(f){if(!Array.isArray(f.ramos))f.ramos=RAMOS.map(r=>r[0]).filter(r=>Number((f.pericias['Aptidão: '+r]||{}).g)>0);return f.ramos}
-function linhaPer(f,nome,atr,tags){const p=f.pericias[nome]||{},g=Number(p.g)||0,x=Number(p.x)||0,ef=p.a&&p.a!==atr?p.a:atr,pen=penalidades(f,nome,ef),tot=GRAUS[g][1]+x+pen.reduce((a,b)=>a+b[0],0);return{nome,atr,ef,tags,g,x,pen,tot}}
+function linhaPer(f,nome,atr,tags){const p=f.pericias[nome]||{},g=Number(p.g)||0,x=Number(p.x)||0,ef=p.a&&p.a!==atr?p.a:atr,pen=penalidades(f,nome,ef),dd=dadosCond(f,nome,ef),tot=GRAUS[g][1]+x+pen.reduce((a,b)=>a+b[0],0);return{nome,atr,ef,tags,g,x,pen,dd,tot}}
 function renderPericias(){const el=$('aba-pericias');if(!el||!ficha)return;const f=ficha,E=editando(),ramos=ramosDe(f);migrarApt(f);
   const AT={agi:'AGI',for:'FOR',int:'INT',pre:'PRE',vig:'VIG'};
   const lin=PERICIAS.map(([nome,atr,tags])=>tags==='APT'?{...linhaPer(f,nome,atr,''),apt:true}:linhaPer(f,nome,atr,tags));
@@ -371,7 +393,7 @@ function renderPericias(){const el=$('aba-pericias');if(!el||!ficha)return;const
   const tagsHtml=t=>[t.includes('C')?'<i title="Sofre penalidade de carga">C</i>':'',t.includes('K')?'<i title="Exige kit (sem ele, −5)">K</i>':''].join('');
   const sinal=n=>n>=0?'+'+n:'−'+Math.abs(n);
   const row=(l,nomeHtml,sub,extra='')=>{const bloq=false;
-    return `<div class="pr ${l.g?'':'de'} ${sub?'sub':''}" ${extra}><span class="pn">${nomeHtml}${E?tagsHtml(l.tags):''}${l.pen.map(p=>`<small>${sinal(p[0])} ${esc(p[1])}</small>`).join('')}</span>
+    return `<div class="pr ${l.g?'':'de'} ${sub?'sub':''}" ${extra}><span class="pn">${nomeHtml}${E?tagsHtml(l.tags):''}${l.pen.map(p=>`<small>${sinal(p[0])} ${esc(p[1])}</small>`).join('')}${l.dd.map(p=>`<small class="${p[0]>0?'bom':''}">${p[0]>0?'+':'−'}${Math.abs(p[0])}d20 ${esc(p[1])}</small>`).join('')}</span>
       <span class="pg">${E?`<select data-pgsel="${esc(l.nome)}">${GRAUS.map((g,i)=>`<option value="${i}" ${i===l.g?'selected':''}>${g[0]}</option>`).join('')}</select>`:`<span class="gl">${GRAUS[l.g][0]}</span><span class="gs">${GRAUS[l.g][0].slice(0,5)}.</span>`}</span>
       <span class="pa">${sub?'':`<select data-patr="${esc(l.nome)}" data-base="${l.atr}" class="${l.ef!==l.atr?'mud':''}">${[l.atr,...Object.keys(AT).filter(k=>k!==l.atr)].map(k=>`<option value="${k}" ${k===l.ef?'selected':''}>${AT[k]}${k===l.ef&&k!==l.atr?' *':''}</option>`).join('')}</select>`}</span>
       <span class="px">${E?`<input type="number" data-pextra="${esc(l.nome)}" value="${l.x}">`:(l.x?sinal(l.x):'0')}</span>
@@ -395,7 +417,8 @@ function calc(f){
   pv.les=5*laceracoes(f);pd.les=(f.traumas||[]).some(t=>t.nome==='Chaga da alma')?5:0;
   pv.total=Math.max(0,pv.classe+pv.attr+pv.niveis+Number(b.vida||0)-pv.les);pd.total=Math.max(0,pd.classe+pd.attr+pd.niveis+Number(b.pd||0)-pd.les);
   const limBase=s?1:n;
-  return{pv,pd,defesa:10+Number(a.agi)+Number(b.defesa||0),limBase,limite:Math.max(0,limBase+Number(b.limite||0)+Number(f.limiteTemp||0)),desloc:9+Number(b.desloc||0)};
+  const mc=modCond(f),dBase=9+Number(b.desloc||0);
+  return{pv,pd,defBase:10+Number(a.agi)+Number(b.defesa||0),defesa:10+Number(a.agi)+Number(b.defesa||0)+mc.def,defTxt:mc.defTxt,limBase,limite:Math.max(0,limBase+Number(b.limite||0)+Number(f.limiteTemp||0)),dBase,desloc:mc.desloc===null?dBase:mc.desloc==='metade'?dBase/2:mc.desloc,deslocTxt:mc.deslocTxt};
 }
 function aplicarCalc(f=ficha){const c=calc(f);f.vida.max=c.pv.total;f.pd.max=c.pd.total;f.vida.atual=Math.min(f.vida.atual,f.vida.max);f.pd.atual=Math.min(f.pd.atual,f.pd.max);f.defesa=c.defesa;f.limite=c.limite;f.desloc=c.desloc;return c}
 
@@ -476,16 +499,16 @@ function render(){
   const comp=(lbl,partes,bk,total)=>`<div style="margin-bottom:9px"><div class="lbl">${lbl}</div><div class="cmp">${partes.map(p=>`<span>${p}</span>`).join('+')}+<label class="bon">Bônus <input type="number" data-bonus="${bk}" value="${Number(f.bonus[bk]||0)}"></label>=<b>${total}</b></div></div>`;
   const nv=ehSobrev(f)?'Estágios':'Níveis', semClasse=!TAB[f.classe];
   P.push(`<div class="card">${barra('vida','var(--vida)','Vida')}${barra('pd','var(--pd)','PD')}
-    <div class="mini"><div data-mini="defesa"><span class="lbl">Defesa</span><b>${c.defesa}</b></div><div data-mini="limite" ${E?'':'style="cursor:pointer"'}><span class="lbl">Limite PD</span><b>${c.limite}${Number(f.limiteTemp)?`<small style="color:var(--acc2)"> (${f.limiteTemp>0?'+':''}${f.limiteTemp})</small>`:''}</b></div><div><span class="lbl">Desloc.</span><b>${c.desloc} m</b></div></div>
+    <div class="mini"><div data-mini="defesa"><span class="lbl">Defesa</span><b>${c.defesa}</b>${c.defTxt.length?`<small class="mcond">${esc(c.defTxt.join(', '))}</small>`:''}</div><div data-mini="limite" ${E?'':'style="cursor:pointer"'}><span class="lbl">Limite PD</span><b>${c.limite}${Number(f.limiteTemp)?`<small style="color:var(--acc2)"> (${f.limiteTemp>0?'+':''}${f.limiteTemp})</small>`:''}</b></div><div><span class="lbl">Desloc.</span><b>${String(c.desloc).replace('.',',')} m</b>${c.deslocTxt?`<small class="mcond">${esc(c.deslocTxt)}</small>`:''}</div></div>
     ${(()=>{const rf=linhaPer(f,'Reflexos','agi',''),ft=linhaPer(f,'Fortitude','vig','');
       const box=(lbl,ok,val,sub,falta)=>`<div class="${ok?'':'off'}"><span class="lbl">${lbl}</span><b>${ok?val:'—'}</b><small>${ok?sub:'precisa treinar '+falta}</small></div>`;
       return `<div class="mini reac">${box('Esquiva',rf.g>0,c.defesa+rf.tot,'Defesa + Reflexos '+rf.tot,'Reflexos')}${box('Bloqueio',ft.g>0,'RD '+Math.max(0,ft.tot),'bônus de Fortitude','Fortitude')}</div>`})()}
     ${E?`<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px">${semClasse?'<p class="dica" style="margin:0 0 8px">Escolha a classe para calcular Vida e PD.</p>':''}
       ${comp('Vida máxima',[`Classe ${c.pv.classe}`,`VIG ${c.pv.attr}`,`${nv} ${Math.max(0,f.nivel-1)}×${c.pv.per}`,...(c.pv.les?[`Lesões −${c.pv.les}`]:[])],'vida',c.pv.total)}
       ${comp('PD máximo',[`Classe ${c.pd.classe}`,`PRE ${c.pd.attr}`,`${nv} ${Math.max(0,f.nivel-1)}×${c.pd.per}`,...(c.pd.les?[`Traumas −${c.pd.les}`]:[])],'pd',c.pd.total)}
-      ${comp('Defesa',['10',`AGI ${f.atrib.agi}`],'defesa',c.defesa)}
+      ${comp('Defesa',['10',`AGI ${f.atrib.agi}`],'defesa',c.defBase)}
       ${comp('Limite de PD',[ehSobrev(f)?'Sobrevivente 1':`Nível ${f.nivel}`],'limite',c.limBase+Number(f.bonus.limite||0))}
-      ${comp('Deslocamento',['9 m'],'desloc',c.desloc+' m')}</div>`:''}</div>`);
+      ${comp('Deslocamento',['9 m'],'desloc',c.dBase+' m')}</div>`:''}</div>`);
   // dado de pavor (só aparece quando tem)
   if(f.pavor){const p=Number(f.pavor);
     P.push(`<div class="card pavor"><div class="lbl">Dado de pavor</div>
