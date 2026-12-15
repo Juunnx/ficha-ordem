@@ -26,8 +26,11 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 .small{font-size:12px;color:var(--mut)}
 .hidden{display:none!important}
 /* layout ficha */
-.sheet{display:grid;grid-template-columns:330px minmax(0,1fr);gap:14px;align-items:start}
-@media (max-width:760px){.sheet{grid-template-columns:1fr}}
+.sheet{display:grid;grid-template-columns:330px minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:'painel centro direita';gap:14px;align-items:start}
+#painel{grid-area:painel}.sheet .centro{grid-area:centro;min-width:0}.sheet .direita{grid-area:direita;min-width:0}
+main:has(#viewPlayer:not(.hidden)){max-width:1480px}
+@media (max-width:1200px){.sheet{grid-template-columns:330px minmax(0,1fr);grid-template-areas:'painel centro' 'painel direita'}}
+@media (max-width:760px){.sheet{grid-template-columns:1fr;grid-template-areas:'painel' 'centro' 'direita'}}
 .toolbar{display:flex;gap:6px;justify-content:flex-end;margin-bottom:10px}
 /* imagem */
 .retrato{position:relative;aspect-ratio:1/1;border-radius:12px;overflow:hidden;background:#2a2238;margin-bottom:12px}
@@ -226,12 +229,14 @@ details.treino[open] summary{color:var(--txt)}
     </div>
     <div class="sheet" id="fichaCorpo">
       <aside id="painel"></aside>
-      <section>
+      <section class="centro">
         <div id="identidade"></div>
+        <div class="card"><div class="lbl" style="margin-bottom:8px">Perícias</div><div id="aba-pericias"></div></div>
+      </section>
+      <section class="direita">
         <div class="card">
-          <div class="abas" id="abas"><span data-aba="pericias" class="on">Perícias</span><span class="off">Habilidades</span><span class="off">Rituais</span><span class="off">Inventário</span><span data-aba="sessao">Sessão</span></div>
-          <div id="aba-pericias"></div>
-          <div id="aba-sessao" class="hidden"><div id="sessao"></div>
+          <div class="abas" id="abas"><span class="off">Habilidades</span><span class="off">Rituais</span><span class="off">Inventário</span><span data-aba="sessao" class="on">Sessão</span></div>
+          <div id="aba-sessao"><div id="sessao"></div>
           <p class="small" style="margin-top:14px;color:var(--dim)">Habilidades, rituais e inventário chegam nas próximas etapas.</p></div>
         </div>
       </section>
@@ -254,7 +259,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-15.16';
+const VERSAO='2026-12-15.17';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -723,7 +728,7 @@ function listaConds(){const f=ficha;
 
 // ---------- abas e perícias: eventos ----------
 function mostrarAba(a){abaAtual=a;document.querySelectorAll('#abas [data-aba]').forEach(x=>x.classList.toggle('on',x.dataset.aba===a));
-  $('aba-pericias').classList.toggle('hidden',a!=='pericias');$('aba-sessao').classList.toggle('hidden',a!=='sessao')}
+  $('aba-sessao').classList.toggle('hidden',a!=='sessao')}
 $('abas').addEventListener('click',e=>{const a=e.target.closest('[data-aba]');if(a)mostrarAba(a.dataset.aba)});
 $('aba-pericias').addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-pord]')){perOrdem=perOrdem==='az'?'atr':'az';renderPericias();return}
@@ -734,7 +739,7 @@ $('aba-pericias').addEventListener('change',e=>{const t=e.target;
   if(t.dataset.pgsel){const n=t.dataset.pgsel,p=ficha.pericias[n]||(ficha.pericias[n]={g:0,x:0});p.g=Number(t.value)||0;salvar();renderPericias();return}
   if(t.dataset.patr){const n=t.dataset.patr,p=ficha.pericias[n]||(ficha.pericias[n]={g:0,x:0});if(t.value===t.dataset.base)delete p.a;else p.a=t.value;salvar();renderPericias();return}
   if(t.dataset.pextra){const n=t.dataset.pextra,p=ficha.pericias[n]||(ficha.pericias[n]={g:0,x:0});p.x=parseInt(t.value)||0;salvar();renderPericias()}});
-mostrarAba('pericias');
+mostrarAba('sessao');
 // ---------- conexão player ----------
 const KEY_SALA='fichaOrdem.sala';
 let peerP=null,conn=null,salaAtual=null,salaFichaId=null,tentarDeNovo=null,ping=null,statusSala={t:'',c:''};
