@@ -189,7 +189,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-15.2';
+const VERSAO='2026-12-15.3';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -313,12 +313,12 @@ function render(){
   const chips=g=>PROFS.filter(p=>p[2]===g).filter(p=>E||f.prof[p[0]]).map(([k,n])=>`<span class="ch ${f.prof[k]?'on':'off'}" ${E?`data-prof="${k}"`:''}>${n}</span>`).join('')||'<span class="small">Nenhuma</span>';
   const opc=Object.keys(PROF_NOME).filter(k=>!f.prof[k]);
   P.push(`<div class="card"><div class="lbl">Proficiências</div><div class="lbl" style="margin-top:6px">Armas</div><div>${chips('armas')}</div><div class="lbl" style="margin-top:6px">Proteções</div><div>${chips('prot')}</div>
-    <details class="treino" ${treinoAberto?'open':''}><summary>Em treino</summary>
+    ${(!E&&!f.treino.alvo)?'':`<details class="treino" ${treinoAberto?'open':''}><summary>Em treino</summary>
       <div style="padding-top:8px">${opc.length?`<div class="row" style="flex-wrap:nowrap"><select id="selTreino" style="flex:1"><option value="">Nada em treino</option>${opc.map(k=>`<option value="${k}" ${f.treino.alvo===k?'selected':''}>${PROF_NOME[k]}</option>`).join('')}</select>
         ${f.treino.alvo?`<button data-tr="-1">−</button><b style="min-width:32px;text-align:center">${f.treino.n}/5</b><button data-tr="1">+</button>`:''}</div>
         ${f.treino.alvo&&TREINO_REQ[f.treino.alvo]&&!f.prof[TREINO_REQ[f.treino.alvo]]?`<p class="dica" style="color:#ff6b6b">Precisa ter ${PROF_NOME[TREINO_REQ[f.treino.alvo]].toLowerCase()} antes.</p>`:''}
         <p class="dica">Treino no interlúdio: precisa de alguém proficiente ou de um lugar próprio. 1 treino = 2 ações de interlúdio + teste (Luta ou Pontaria para armas, Atletismo para proteções). DT 20 para armas táticas e proteções leves, DT 25 para armas pesadas e proteções pesadas. Em 5/5 a proficiência é marcada sozinha. Uma coisa em treino por vez.</p>`
-        :'<p class="dica">O personagem já tem todas as proficiências.</p>'}</div></details></div>`);
+        :'<p class="dica">O personagem já tem todas as proficiências.</p>'}</div></details>`}</div>`);
   $('painel').innerHTML=P.join('');
 
 }
