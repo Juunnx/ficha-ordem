@@ -361,7 +361,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-16.17';
+const VERSAO='2026-12-16.18';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1366,7 +1366,7 @@ function ordBar(tab){const o=ordemDe(tab);return `<div class="ordbar"><span>Orde
 function ordenar(tab,itens){const o=ordemDe(tab);if(o==='az')return itens.slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
   if(o==='minha'){const L=((ficha.ordemLista||{})[tab])||[];const pos=k=>{const i=L.indexOf(k);return i<0?1e6:i};return itens.map((x,i)=>[x,i]).sort((a,b)=>pos(a[0].k)-pos(b[0].k)||a[1]-b[1]).map(x=>x[0])}
   return itens}
-const podeArrastar=tab=>editando()&&ordemDe(tab)==='minha';
+const podeArrastar=tab=>(editando()||tab==='inv')&&ordemDe(tab)==='minha';
 const ALCA='<span class="dh" title="Arraste para mudar de lugar">⋮⋮</span>';
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ordtab]');if(b){const f=ficha;f.ordem=f.ordem||{};f.ordem[b.dataset.ordtab]=b.dataset.ordval;salvar();render();return}
   if(e.target.closest('.dh')){e.preventDefault();e.stopPropagation()}},true);
