@@ -361,7 +361,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-16.16';
+const VERSAO='2026-12-16.17';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1129,7 +1129,7 @@ function renderRit(){const el=$('aba-rit');if(!el||!ficha)return;const f=ficha,E
     ${ordBar('rit')}<div class="rcont"><span>${f.classe==='Ocultista'?`Da classe ${daCl} de ${3+n-1}`:`Da classe ${daCl}`} · De fontes ${deFo} de ${limFo}</span><span class="rvis"><button data-rvis="cartas" class="${vis==='cartas'?'on':''}">Cartas</button><button data-rvis="lista" class="${vis==='lista'?'on':''}">Lista</button></span></div>`;
   meus.sort((a,b)=>(Number(a.r.circulo)||9)-(Number(b.r.circulo)||9)||a.r.nome.localeCompare(b.r.nome,'pt'));
   meus.forEach(o=>{o.k=o.r.nome+'|'+(o.vers?'*':(o.r._el||''))+(o.x.hab?'|h':'');o.nome=o.r.nome});
-  const ordenados=ordenar('rit',meus);meus.length=0;meus.push(...ordenados);const DR=podeArrastar('rit');
+  const ordenados=ordenar('rit',meus).slice();meus.length=0;meus.push(...ordenados);const DR=podeArrastar('rit');
   h+=pendEl.map(o=>`<div class="rpend"><span>Escolha o elemento de <b>${esc(o.r.nome)}</b>${o.x.hab?' (de '+esc(o.x.hab)+')':''}.</span><button data-rpel="${esc(o.r.nome)}" data-rhb="${o.x.hab?1:''}">Escolher</button></div>`).join('');
   if(RH.pend.length)h+=RH.pend.map((s,i)=>`<div class="rpend"><span><b>${esc(s.hab)}</b> te dá ${s.m.tipo==='escolha'?'um ritual à escolha':esc(s.m.desc)}.</span><button data-rpend="${i}">Escolher</button></div>`).join('');
   const ehAb=o=>ritAberto&&ritAberto.nome===o.r.nome&&(o.vers?(o.vers.includes(ritAberto.el)||(!ritAberto.el&&o.vers.includes(''))):(ritAberto.el||'')===(o.r._el||''));
