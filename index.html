@@ -348,7 +348,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-16.8';
+const VERSAO='2026-12-16.9';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -451,7 +451,7 @@ function modCond(f){const at=condAtivas(f),r={def:0,defTxt:[],desloc:null,desloc
   if(at.has('Vulnerável')){r.def-=2;r.defTxt.push('Vulnerável −2')}
   if(at.has('Imóvel')){r.desloc=0;r.deslocTxt='Imóvel'}else if(at.has('Caído')){r.desloc=1.5;r.deslocTxt='Caído'}else if(at.has('Lento')){r.desloc='metade';r.deslocTxt='Lento'}
   return r}
-function penalidades(f,nome,atr){const out=[];try{if(['Acrobacia','Crime','Furtividade'].includes(nome)&&Array.isArray(f.inv)&&f.inv.length&&cargaInfo(f).sobre)out.push([-5,'Sobrecarregado'])}catch(e){}for(const x of [...(f.lesoes||[]),...(f.traumas||[])]){const p=PEN_LT[x.nome];if(!p)continue;const v=(p[nome]||0)+(p['@'+atr]||0);if(v)out.push([v,x.nome])}return out}
+function penalidades(f,nome,atr){const out=[];try{if(['Acrobacia','Crime','Furtividade'].includes(nome)&&Array.isArray(f.inv)&&f.inv.length){if(cargaInfo(f).sobre)out.push([-5,'Sobrecarregado']);if(defProtecao(f).pesada)out.push([-5,'Proteção pesada'])}}catch(e){}for(const x of [...(f.lesoes||[]),...(f.traumas||[])]){const p=PEN_LT[x.nome];if(!p)continue;const v=(p[nome]||0)+(p['@'+atr]||0);if(v)out.push([v,x.nome])}return out}
 function dadosAtr(n){n=Number(n)||0;return n<=0?'2d20 (menor)':n+'d20'}
 function migrarApt(f){if(f.pericias['Aptidão'])return;let g=0,x=0;for(const [r] of RAMOS){const p=f.pericias['Aptidão: '+r];if(p){g=Math.max(g,Number(p.g)||0);x=Math.max(x,Number(p.x)||0)}}f.pericias['Aptidão']={g,x}}
 function ramosDe(f){if(!Array.isArray(f.ramos))f.ramos=RAMOS.map(r=>r[0]).filter(r=>Number((f.pericias['Aptidão: '+r]||{}).g)>0);return f.ramos}
@@ -1208,7 +1208,7 @@ function itemBase(x){if(x.custom)return{nome:x.custom.nome,categoria:x.custom.ca
 function grupoInv(b){if(b.kind==='amald')return 'Amaldiçoados';if(b.pasta==='Armas')return 'Armas';if(b.pasta==='Proteções')return 'Proteções';return 'Geral'}
 function itemEf(f,x){const b=itemBase(x),notas=[];let cat=catNum(b.categoria),esp=espNum(b.espacos);const cat0=cat,esp0=esp;
   if(cat!=null){for(const mid of (x.mods||[])){const m=ITENS.mods.find(q=>q.id===mid);const c=m&&String(m.categoria).match(/^\+(I+|IV|V)$/);if(c)cat+=ROM[c[1]]}
-    cat+=(x.mald||[]).length;
+    const nm=(x.mald||[]).length;if(nm)cat+=2+(nm-1);
     if(x.catMenos){cat-=1;notas.push('categoria −I')}
     if(temHab(f,'Remendão')&&['Acessórios','Operacionais'].includes(b.pasta)&&b.kind==='item'){cat-=1;notas.push('Remendão')}
     if(temHab(f,'Drones Experimentais')&&/controle de drone/i.test(b.nome)){cat-=1;notas.push('Drones Experimentais')}
@@ -1226,8 +1226,11 @@ function cargaInfo(f){const a=f.atrib,partes=[];let attr='for';if(temHab(f,'Peso
   const bon=Number((f.bonus||{}).carga||0);const max=base+ext.reduce((s,e)=>s+e[1],0)+bon;
   let usado=0;for(const x of (f.inv||[])){const e=itemEf(f,x);usado+=(e.esp||0)*(Number(x.qtd)||1)}
   return{max:Math.max(0,max),usado:Math.round(usado*100)/100,base,desc:desc.join(' + ')+(soma>0?' ×5':' (2 com 0)'),ext,bon,sobre:usado>max,limite2:Math.max(0,max)*2}}
-function defProtecao(f){let d=0;const nomes=[];for(const x of (f.inv||[])){if(x.estado!=='vestida')continue;const b=itemBase(x);if(b.pasta!=='Proteções'&&b.subtipo!=='protecao')continue;
-  let v=parseInt(String(b.defesa||'').replace(/[^\d-]/g,''));if(isNaN(v))v=/pesada/i.test(b.tipo_protecao||b.nome)?10:/leve/i.test(b.tipo_protecao||b.nome)?5:0;if(v){d+=v;nomes.push(b.nome)}}return{d,nomes}}
+function defProtecao(f){let d=0,pesada=false;const nomes=[];for(const x of (f.inv||[])){const b=itemBase(x);if(b.pasta!=='Proteções'&&b.subtipo!=='protecao')continue;
+  const escudo=/escudo/i.test(b.nome+' '+(b.tipo_protecao||''));if(!(x.estado==='vestida'||(escudo&&x.estado==='empunhada')))continue;
+  let v=parseInt(String(b.defesa||'').replace(/[^\d-]/g,''));if(isNaN(v))v=escudo?2:/pesada/i.test(b.tipo_protecao||b.nome)?10:/leve/i.test(b.tipo_protecao||b.nome)?5:0;
+  if((x.mods||[]).some(id=>/Reforçad/i.test(id)))v+=2;
+  if(/pesada/i.test(b.tipo_protecao||b.nome)&&!escudo)pesada=true;if(v){d+=v;nomes.push(b.nome)}}return{d,nomes,pesada}}
 const PATENTE_LIM={'Recruta':[2,0,0,0],'Operador':[3,1,0,0],'Agente especial':[3,2,1,0],'Oficial de operações':[3,3,2,1],'Agente de elite':[3,3,3,2]};
 function maosUsadas(f){let m=0;for(const x of (f.inv||[]))if(x.estado==='empunhada'){const b=itemBase(x);m+=/duas m/i.test(b.empunhadura||'')?2:1}return m}
 function resumoItem(f,x,e){const b=e.b,p=[];if(b.dano)p.push(b.dano);if(b.critico)p.push(b.critico);if(b.alcance&&b.alcance!=='—')p.push(b.alcance);if(b.tipo_dano)p.push(String(b.tipo_dano).toLowerCase());
