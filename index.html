@@ -348,7 +348,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-16.9';
+const VERSAO='2026-12-16.10';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1222,7 +1222,7 @@ function cargaInfo(f){const a=f.atrib,partes=[];let attr='for';if(temHab(f,'Peso
   if(temHab(f,'Salário Mínimo, Esforço Mínimo')||temHab(f,'Ser Imaculado')){soma+=Number(a.vig)||0;desc.push(`VIG ${a.vig} (${temHab(f,'Ser Imaculado')?'Ser Imaculado':'Salário Mínimo'})`)}
   let base=soma>0?soma*5:2;const ext=[];
   if(temHab(f,'Mochileiro'))ext.push(['Mochileiro',5]);if(temHab(f,'Mascate'))ext.push(['Mascate',5]);if(temHab(f,'Vendedor Ambulante'))ext.push(['Vendedor Ambulante',2]);
-  for(const x of (f.inv||[]))if(x.estado==='vestida'||x.estado==='empunhada'){const b=itemBase(x);for(const e of (b.extras||[])){const m=String(e).match(/^\+(\d+) de carga/);if(m)ext.push([b.nome,Number(m[1])])}}
+  for(const x of (f.inv||[])){const v=cargaDeItem(f,x);if(v)ext.push([itemBase(x).nome,v])}
   const bon=Number((f.bonus||{}).carga||0);const max=base+ext.reduce((s,e)=>s+e[1],0)+bon;
   let usado=0;for(const x of (f.inv||[])){const e=itemEf(f,x);usado+=(e.esp||0)*(Number(x.qtd)||1)}
   return{max:Math.max(0,max),usado:Math.round(usado*100)/100,base,desc:desc.join(' + ')+(soma>0?' ×5':' (2 com 0)'),ext,bon,sobre:usado>max,limite2:Math.max(0,max)*2}}
@@ -1231,6 +1231,10 @@ function defProtecao(f){let d=0,pesada=false;const nomes=[];for(const x of (f.in
   let v=parseInt(String(b.defesa||'').replace(/[^\d-]/g,''));if(isNaN(v))v=escudo?2:/pesada/i.test(b.tipo_protecao||b.nome)?10:/leve/i.test(b.tipo_protecao||b.nome)?5:0;
   if((x.mods||[]).some(id=>/Reforçad/i.test(id)))v+=2;
   if(/pesada/i.test(b.tipo_protecao||b.nome)&&!escudo)pesada=true;if(v){d+=v;nomes.push(b.nome)}}return{d,nomes,pesada}}
+const CARGA_ITEM={'I/Operacionais/Mochila Militar':f=>2,'I/Operacionais/Cartucheira':f=>2,'I/Operacionais/Mobiload':f=>4,'I/Operacionais/Mochila de Escoteiro':f=>3+Math.max(0,Number(f.atrib.int)||0)};
+function cargaDeItem(f,x){const b=itemBase(x);if(CARGA_ITEM[x.id])return CARGA_ITEM[x.id](f);
+  if(x.estado!=='vestida'&&x.estado!=='empunhada')return 0;let t=0;for(const e of (b.extras||[])){const m=String(e).match(/^\+(\d+) de carga/);if(m)t+=Number(m[1])}
+  if(/Caixa de Reconforto Esquecido/.test(b.nome))t+=5;if(/Jaqueta dos Mil Bolsos/.test(b.nome))t+=20;return t}
 const PATENTE_LIM={'Recruta':[2,0,0,0],'Operador':[3,1,0,0],'Agente especial':[3,2,1,0],'Oficial de operações':[3,3,2,1],'Agente de elite':[3,3,3,2]};
 function maosUsadas(f){let m=0;for(const x of (f.inv||[]))if(x.estado==='empunhada'){const b=itemBase(x);m+=/duas m/i.test(b.empunhadura||'')?2:1}return m}
 function resumoItem(f,x,e){const b=e.b,p=[];if(b.dano)p.push(b.dano);if(b.critico)p.push(b.critico);if(b.alcance&&b.alcance!=='—')p.push(b.alcance);if(b.tipo_dano)p.push(String(b.tipo_dano).toLowerCase());
