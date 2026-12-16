@@ -124,6 +124,8 @@ details.shb summary span{text-decoration:underline dotted var(--dim);text-underl
 .rhab.rbn{border-color:var(--rc);background:color-mix(in srgb,var(--rc) 10%,transparent)}.rhab.rbn .lbl{color:var(--rc)}
 .rnota{font-size:12px;color:var(--acc2);margin:0 0 6px!important}
 .relesc{display:grid;grid-template-columns:1fr 1fr;gap:8px}.relesc button{border-color:var(--rc);color:var(--rc);padding:10px;font-weight:600}.relesc button:hover:not(:disabled){background:color-mix(in srgb,var(--rc) 15%,transparent)}.relesc button:disabled{opacity:.4}
+.rdots{display:inline-flex;gap:3px;vertical-align:middle}.rdots i{width:9px;height:9px;border-radius:50%;display:inline-block}
+.rvers{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}.rvers button{border-color:var(--rc);color:var(--rc);font-size:12px;padding:3px 12px}.rvers button.on{background:var(--rc);color:#111}
 .rchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.rchip{border:1px solid var(--line);border-radius:6px;padding:2px 9px;font-size:12px;color:var(--mut);cursor:pointer}
 .rchip.on{background:var(--txt);color:var(--bg);border-color:var(--txt)}.rchip.on[class*="rel-"]{background:var(--rc);border-color:var(--rc);color:#111}
 @media (max-width:600px){.rpop{grid-template-columns:1fr}.rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -336,7 +338,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-16.6';
+const VERSAO='2026-12-16.7';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1059,36 +1061,50 @@ function circMax(f){const n=Number(f.nivel)||1;if(f.classe==='Ocultista')return 
 const CUSTO_C={0:0,1:1,2:3,3:6,4:10};
 const ELEM_FIXO=['Amaldiçoar Arma','Olhos Macabros','Fluxo de (elemento)'],ELEM4=['Conhecimento','Energia','Morte','Sangue'];
 const elOpcoes=r=>{const o=(r.elementos||[]).filter(e=>ELEM4.includes(e));return o.length?o:ELEM4};
+const ELCOR={conhecimento:'#eab308',energia:'#a78bfa',morte:'#94a3b8',sangue:'#ef4444',medo:'#e5e7eb'};
 const vistaRit=(r,el)=>el?{...r,elemento:el,elementos:[el],_el:el}:r;
 const nomeRitEl=(n,el)=>el?`${n} (${el})`:n;
 function escolherEl(r,taken,cb,titulo){caixa(titulo||'Elemento de '+r.nome,`<p class="small" style="margin-top:0">Escolha o elemento de ${esc(r.nome)}. Ele fica fixo neste ritual.</p>
   <div class="relesc">${elOpcoes(r).map(e=>`<button class="rel-${ELK(e)} ${taken.includes(e)?'ja':''}" data-elesc="${e}" ${taken.includes(e)?'disabled':''}>${e}${taken.includes(e)?' · já tem':''}</button>`).join('')}</div>`);
   $('mCorpo').onclick=e=>{const b=e.target.closest('[data-elesc]');if(b&&!b.disabled)cb(b.dataset.elesc)}}
 function custoRit(r){return Number(r.custo!=null?r.custo:CUSTO_C[r.circulo])||0}
-function cartaRit(r,extra='',o={}){const el=elDoRit(r);
-  return `<div class="rcard rel-${el}" data-rit="${esc(r.nome)}" data-rel="${esc(r._el||'')}" ${extra}><div class="rband"></div><div class="rhd"><span>${esc(r.elemento||'Ritual')}${extra.includes('fonte')?' · fonte':''}</span><span style="display:flex;gap:3px;align-items:center">${o.bonus?'<span class="rbon" title="Bônus de habilidade"><svg viewBox="0 0 12 12"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>':''}<span class="rci">${circTxt(r.circulo)}</span></span></div>${simbHtml(r.nome,'',r._el)}<div class="rnm">${esc(nomeRitEl(r.nome,r._el))}${o.hab?`<small>${esc(o.hab)}</small>`:''}</div></div>`}
+function cartaRit(r,extra='',o={}){const el=elDoRit(r),vs=(o.vers||[]).filter(Boolean),multi=vs.length>1;
+  const band=multi?`<div class="rband" style="background:linear-gradient(90deg,${vs.map((e,i)=>`${ELCOR[ELK(e)]} ${i*100/vs.length}% ${(i+1)*100/vs.length}%`).join(',')})"></div>`:'<div class="rband"></div>';
+  const topo=multi?`<span class="rdots">${vs.map(e=>`<i style="background:${ELCOR[ELK(e)]}" title="${esc(e)}"></i>`).join('')}</span>`:esc(r.elemento||'Ritual');
+  return `<div class="rcard rel-${el}" data-rit="${esc(r.nome)}" data-rel="${esc(r._el||'')}" ${extra}>${band}<div class="rhd"><span>${topo}${extra.includes('fonte')?' · fonte':''}</span><span style="display:flex;gap:3px;align-items:center">${o.bonus?'<span class="rbon" title="Bônus de habilidade"><svg viewBox="0 0 12 12"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>':''}<span class="rci">${circTxt(r.circulo)}</span></span></div>${simbHtml(r.nome,'',r._el)}<div class="rnm">${esc(multi?r.nome:nomeRitEl(r.nome,r._el))}${o.hab?`<small>${esc(o.hab)}</small>`:''}</div></div>`}
 function renderRit(){const el=$('aba-rit');if(!el||!ficha)return;const f=ficha,E=editando(),c=calc(f),vis=ritVista();
   if(BIB&&!SIMB&&abaAtual==='rit')carregarSimbolos();
   const dt=10+c.limite+Number(f.atrib.pre||0),cm=circMax(f),n=Number(f.nivel)||1;
   if(!f.ritHabEl)f.ritHabEl={};
-  const meus=(f.rituais||[]).map(x=>({x,r:RITUAIS.find(r=>r.nome===x.nome)})).filter(o=>o.r).map(o=>({x:o.x,r:vistaRit(o.r,o.x.el)}));const RH=ritsDeHab(f);
-  for(const h of RH.res){const ja=meus.find(o=>!o.x.hab&&o.r.nome===h.nome);if(ja){if(h.bonus)(ja.bon=ja.bon||[]).push(h);else (ja.habs=ja.habs||[]).push(h)}else{const o=meus.find(o=>o.x.hab&&o.r.nome===h.nome);if(o)(o.habs=o.habs||[]).push(h);else meus.push({x:{nome:h.nome,hab:h.hab,el:f.ritHabEl[h.nome]||''},r:vistaRit(ritObj(h.nome),f.ritHabEl[h.nome]),habs:[h]})}}
-  const pendEl=meus.filter(o=>ELEM_FIXO.includes(o.r.nome)&&!o.x.el);
+  const meus=[];
+  for(const x of (f.rituais||[])){const b=RITUAIS.find(r=>r.nome===x.nome);if(!b)continue;
+    if(ELEM_FIXO.includes(x.nome)){const g=meus.find(o=>o.r.nome===x.nome);if(g){g.vers.push(x.el||'');continue}meus.push({x,r:vistaRit(b,x.el),vers:[x.el||'']});continue}
+    meus.push({x,r:vistaRit(b,x.el)})}
+  const RH=ritsDeHab(f);const pendEl=[];
+  for(const h of RH.res){const g=meus.find(o=>o.r.nome===h.nome);
+    if(ELEM_FIXO.includes(h.nome)){const el=f.ritHabEl[h.nome]||'';
+      if(g&&!g.x.hab){if(h.bonus)(g.bon=g.bon||[]).push(h);else (g.habs=g.habs||[]).push(h);if(el&&!g.vers.includes(el)){g.vers.push(el);g.habVer=el}continue}
+      if(g){(g.habs=g.habs||[]).push(h);continue}
+      const o={x:{nome:h.nome,hab:h.hab,el},r:vistaRit(ritObj(h.nome),el),habs:[h],vers:[el]};meus.push(o);if(!el)pendEl.push(o);continue}
+    if(g&&!g.x.hab){if(h.bonus)(g.bon=g.bon||[]).push(h);else (g.habs=g.habs||[]).push(h)}
+    else if(g)(g.habs=g.habs||[]).push(h);
+    else meus.push({x:{nome:h.nome,hab:h.hab},r:ritObj(h.nome),habs:[h]})}
+  for(const o of meus)if(ELEM_FIXO.includes(o.r.nome)&&!o.x.hab&&o.vers.includes('')&&!pendEl.includes(o))pendEl.push(o);
   const daCl=(f.rituais||[]).filter(o=>!o.fonte&&RITUAIS.some(r=>r.nome===o.nome)).length,deFo=meus.filter(o=>o.x.fonte).length,limFo=Math.max(0,Number(f.atrib.int)||0)+2;
   let h=`<div class="rtopo"><div><span>DT dos rituais</span><b>${dt}</b></div><div><span>Círculo máx.</span><b>${cm?cm+'º':'—'}</b></div><div><span>Limite PD</span><b>${c.limite}</b></div></div>
     <div class="rcont"><span>${f.classe==='Ocultista'?`Da classe ${daCl} de ${3+n-1}`:`Da classe ${daCl}`} · De fontes ${deFo} de ${limFo}</span><span class="rvis"><button data-rvis="cartas" class="${vis==='cartas'?'on':''}">Cartas</button><button data-rvis="lista" class="${vis==='lista'?'on':''}">Lista</button></span></div>`;
   meus.sort((a,b)=>(Number(a.r.circulo)||9)-(Number(b.r.circulo)||9)||a.r.nome.localeCompare(b.r.nome,'pt'));
   h+=pendEl.map(o=>`<div class="rpend"><span>Escolha o elemento de <b>${esc(o.r.nome)}</b>${o.x.hab?' (de '+esc(o.x.hab)+')':''}.</span><button data-rpel="${esc(o.r.nome)}" data-rhb="${o.x.hab?1:''}">Escolher</button></div>`).join('');
   if(RH.pend.length)h+=RH.pend.map((s,i)=>`<div class="rpend"><span><b>${esc(s.hab)}</b> te dá ${s.m.tipo==='escolha'?'um ritual à escolha':esc(s.m.desc)}.</span><button data-rpend="${i}">Escolher</button></div>`).join('');
-  if(vis==='cartas')h+=`<div class="rgrid">${meus.map(o=>cartaRit(o.r,o.x.fonte?'data-fonte="1"':'',{bonus:!!(o.bon&&o.bon.length),hab:o.x.hab?o.x.hab:''})).join('')}<div class="rcard radd" data-radd>+</div></div>`;
-  else h+=meus.map(o=>{const r=o.r,e=elDoRit(r);return `<div class="rlin rel-${e}" data-rit="${esc(r.nome)}" data-rel="${esc(r._el||'')}">${simbHtml(r.nome,'p',r._el)}<b>${esc(nomeRitEl(r.nome,r._el))}${o.bon&&o.bon.length?' <span class="rbon"><svg viewBox="0 0 12 12"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>':''}</b><span>${esc(r.elemento||'Ritual')}${o.x.fonte?' · fonte':''}${o.x.hab?' · '+esc(o.x.hab):''}</span><span class="rlc">${circTxt(r.circulo)}º · ${custoRit(r)} PD</span></div>`}).join('')+`<button class="hadd" data-radd>+ Adicionar ritual</button>`;
+  if(vis==='cartas')h+=`<div class="rgrid">${meus.map(o=>cartaRit(o.r,o.x.fonte?'data-fonte="1"':'',{bonus:!!(o.bon&&o.bon.length),hab:o.x.hab?o.x.hab:'',vers:o.vers})).join('')}<div class="rcard radd" data-radd>+</div></div>`;
+  else h+=meus.map(o=>{const r=o.r,e=elDoRit(r);return `<div class="rlin rel-${e}" data-rit="${esc(r.nome)}" data-rel="${esc(r._el||'')}">${simbHtml(r.nome,'p',r._el)}<b>${esc(o.vers&&o.vers.filter(Boolean).length>1?r.nome+' ('+o.vers.filter(Boolean).join(', ')+')':nomeRitEl(r.nome,r._el))}${o.bon&&o.bon.length?' <span class="rbon"><svg viewBox="0 0 12 12"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>':''}</b><span>${esc(r.elemento||'Ritual')}${o.x.fonte?' · fonte':''}${o.x.hab?' · '+esc(o.x.hab):''}</span><span class="rlc">${circTxt(r.circulo)}º · ${custoRit(r)} PD</span></div>`}).join('')+`<button class="hadd" data-radd>+ Adicionar ritual</button>`;
   if(!meus.length)h+='<p class="small" style="margin-top:8px">Nenhum ritual ainda.</p>';
   if(!BIB)h+='<p class="small" style="margin-top:10px;color:var(--dim)">Símbolos e textos aparecem com a chave da mesa (aba Habilidades).</p>';
   else if(!SIMB)h+='<p class="small" style="margin-top:10px;color:var(--dim)">Carregando os símbolos…</p>';
   el.innerHTML=h}
 function detalheRit(r,{modo='ficha',fonteSel=false,hab=null}={}){const f=ficha,c=calc(f),el=elDoRit(r),txt=BIB&&(BIB.rituais.find(x=>x.nome===r.nome)||{}).texto,base=custoRit(r);
-  const RH=modo==='ficha'?ritsDeHab(f).res.filter(h=>h.nome===r.nome):[],temBase=(f.rituais||[]).some(x=>x.nome===r.nome);
-  const caixasHab=RH.map(h=>{const t=h.src.txt();const bon=h.bonus&&temBase;return `<div class="rhab ${bon?'rbn':''}"><div class="lbl">${bon?'Bônus de ':'Vem de '}${esc(h.hab)}</div>${t==null?'<p class="small">Texto com a chave da mesa.</p>':`<p>${mdTxt(t)}</p>`}</div>`}).join('');
+  const RH=modo==='ficha'?ritsDeHab(f).res.filter(h=>h.nome===r.nome):[],temBase=(f.rituais||[]).some(x=>x.nome===r.nome&&(!r._el||(x.el||'')===r._el));
+  const caixasHab=RH.map(h=>{const t=h.src.txt();const bon=h.bonus&&(f.rituais||[]).some(x=>x.nome===r.nome);return `<div class="rhab ${bon?'rbn':''}"><div class="lbl">${bon?'Bônus de ':'Vem de '}${esc(h.hab)}</div>${t==null?'<p class="small">Texto com a chave da mesa.</p>':`<p>${mdTxt(t)}</p>`}</div>`}).join('');
   const st=[['Execução',r.execucao],['Alcance',r.alcance],['Alvo',r.alvo],['Área',r.area],['Efeito',r.efeito],['Duração',r.duracao],['Resistência',r.resistencia]].filter(x=>x[1]);
   let bts='';
   if(modo==='ficha'){const formas=[['Conjurar',base,'']];if(r.discente)formas.push(['Discente',base+Number(r.discente),'d']);if(r.verdadeiro)formas.push(['Verdadeiro',base+Number(r.verdadeiro),'v']);
@@ -1100,8 +1116,9 @@ function detalheRit(r,{modo='ficha',fonteSel=false,hab=null}={}){const f=ficha,c
     ${caixasHab}${txt?`<div class="rtx"><p>${mdTxt(txt)}</p></div>`:r.semDados?'<p class="small">Este ritual vem descrito na própria habilidade.</p>':'<p class="small">Texto com a chave da mesa.</p>'}${!txt&&(r.discente||r.verdadeiro)?`<p class="small">${r.discente?'Discente: +'+r.discente+' PD. ':''}${r.verdadeiro?'Verdadeiro: +'+r.verdadeiro+' PD.':''}</p>`:''}
     <p class="small" style="color:var(--dim)">${esc(r.fonte||'')}</p>${bts}</div></div>`}
 function abrirRit(nome,el){const f=ficha;el=el||'';const r=vistaRit(ritObj(nome),el);
-  caixa(nomeRitEl(r.nome,el),detalheRit(r));$('modal').querySelector('.mcaixa,.caixa,#mCaixa')&&0;
-  $('mCorpo').onclick=e=>{const b=e.target.closest('[data-conj]');if(b){const cu=Number(b.dataset.conj);if(!gastarPD(f,cu)){$('rmsg').textContent='Sem PD suficiente.';$('rmsg').className='small err';return}salvar();render();$('rmsg').textContent=`Gastou ${cu} PD. PD agora: ${f.pd.atual}${f.pd.temp?' (+'+f.pd.temp+' temp.)':''}.`;$('rmsg').className='small ok';return}
+  const vers=ELEM_FIXO.includes(nome)?[...new Set([...(f.rituais||[]).filter(x=>x.nome===nome).map(x=>x.el||''),...((f.ritHabEl||{})[nome]&&ritsDeHab(f).res.some(h=>h.nome===nome)?[f.ritHabEl[nome]]:[])])].filter(Boolean):[];
+  caixa(nomeRitEl(r.nome,el),(vers.length>1?`<div class="rvers">${vers.map(v=>`<button class="rel-${ELK(v)} ${v===el?'on':''}" data-rver="${esc(v)}">${esc(v)}</button>`).join('')}</div>`:'')+detalheRit(r));$('modal').querySelector('.mcaixa,.caixa,#mCaixa')&&0;
+  $('mCorpo').onclick=e=>{const rv=e.target.closest('[data-rver]');if(rv){abrirRit(nome,rv.dataset.rver);return}const b=e.target.closest('[data-conj]');if(b){const cu=Number(b.dataset.conj);if(!gastarPD(f,cu)){$('rmsg').textContent='Sem PD suficiente.';$('rmsg').className='small err';return}salvar();render();$('rmsg').textContent=`Gastou ${cu} PD. PD agora: ${f.pd.atual}${f.pd.temp?' (+'+f.pd.temp+' temp.)':''}.`;$('rmsg').className='small ok';return}
     if(e.target.closest('[data-rrm]')){const i=f.rituais.findIndex(x=>x.nome===r.nome&&(x.el||'')===el);if(i>=0)f.rituais.splice(i,1);salvar();render();fecharModal();return}
     if(e.target.closest('[data-rtroca]')){const base=f.rituais.find(x=>x.nome===r.nome&&(x.el||'')===el);
       escolherEl(ritObj(nome),f.rituais.filter(x=>x.nome===nome&&x!==base).map(x=>x.el),v=>{if(base)base.el=v;else{(f.ritHabEl=f.ritHabEl||{})[nome]=v}salvar();render();fecharModal()});return}
