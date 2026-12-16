@@ -345,6 +345,18 @@ details.treino[open] summary{color:var(--txt)}
 .ordbar{justify-content:flex-end}
 .vdiv{display:none}
 @media (min-width:1201px){.sheet .direita{position:relative}.vdiv{display:flex;position:absolute;left:-12px;top:0;bottom:0;width:10px;align-items:center;justify-content:center;cursor:col-resize;touch-action:none;z-index:2}.vdiv i{width:4px;height:54px;border-radius:4px;background:#4a4560}.vdiv:hover i,.vdiv.on i{background:var(--acc)}}
+.oesc{margin-top:12px;border:1px solid var(--line);border-radius:10px;padding:10px;background:var(--in)}.oesc.warn{border-color:#e1a028}
+.oeh{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:11px;letter-spacing:1.3px;text-transform:uppercase;color:var(--mut)}
+.ook{font-size:11px;letter-spacing:0;text-transform:none;color:#5fd38d}.opd{font-size:11px;letter-spacing:0;text-transform:none;color:#ffd27a;border:1px solid #e1a028;border-radius:5px;padding:1px 6px;text-align:right}
+.ost{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--acc2);margin:10px 0 5px}.ocn{color:var(--dim);letter-spacing:0;text-transform:none;margin-left:4px}
+.opw{display:flex;align-items:center;gap:8px;border:1px solid var(--line);border-radius:7px;padding:6px 9px;margin-bottom:5px;font-size:13px;cursor:pointer}.opw.on{border-color:var(--acc);background:#1e1633}
+.opw i{width:14px;height:14px;border-radius:50%;border:2px solid var(--dim);flex-shrink:0}.opw.on i{border-color:var(--acc);background:radial-gradient(var(--acc) 40%,transparent 45%)}.opw b{font-weight:600}
+.opf{font-size:13px;padding:5px 9px;border:1px solid var(--acc);border-radius:7px;margin-bottom:5px;background:#1e1633}
+.otg{font-size:10px;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--dim);margin-left:6px;font-weight:400}
+.opc{display:flex;gap:5px;flex-wrap:wrap}.opc span{border:1px solid var(--line);border-radius:7px;padding:4px 9px;font-size:12.5px;color:var(--mut);cursor:pointer}.opc span.on{border-color:var(--acc);color:#e2d2ff;background:#26183e}
+.opc select{width:auto;max-width:100%;font-size:12.5px;padding:4px 6px;border-radius:7px}.opc select.on{border-color:var(--acc);color:#e2d2ff;background:#26183e}
+.ont{font-size:12px;color:var(--dim);margin:4px 0 0}
+.opend{grid-column:1/-1;font-size:12px;color:#ffd27a;border:1px solid #e1a028;border-radius:6px;padding:3px 8px;justify-self:start}
 </style>
 </head>
 <body>
@@ -420,7 +432,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-16.26';
+const VERSAO='2026-12-16.27';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -537,7 +549,7 @@ function renderPericias(){const el=$('aba-pericias');if(!el||!ficha)return;const
   if(perOrdem==='az')ls.sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
   const lemb=[];if(f.pavor)lemb.push(`Pavor d${f.pavor}: role junto em todo teste e subtraia.`);for(const x of [...(f.lesoes||[]),...(f.traumas||[])])if(LEMB_LT[x.nome])lemb.push(LEMB_LT[x.nome]);
   let cont='';if(E){const base=PER_CLASSE[f.classe];const esp=f.trilha==='Esperto'&&f.nivel>=2?1:0;const int=Math.max(0,Number(f.atrib.int)||0);
-    const orig=(f.origens||[]).filter(Boolean).map(o=>{const x=acharOrigem(o);return x?x.pericias.join(', '):''}).filter(Boolean).join('; ');
+    const OSp=origemEstado(f),orig=OSp.os.length?(OSp.picks.join(', ')+(OSp.picks.length<Math.min(2,OSp.ent.length)?(OSp.picks.length?' · ':'')+'falta escolher no quadro da origem':'')):'';
     cont=`<div class="pcont">Treinadas: <b>${trein}</b>${base!=null?` de ${base+int+2+esp} <span>(classe ${base} + INT ${int} + origem 2${esp?' + Esperto 1':''})</span>`:f.classe==='Transformado'?' <span>(Transformado: perícias da classe de Além da Criatura + INT + origem 2)</span>':''}${orig?`<div><span>Origem: ${esc(orig)}</span></div>`:''}</div>`}
   const tagsHtml=t=>[t.includes('C')?'<i title="Sofre penalidade de carga">C</i>':'',t.includes('K')?'<i title="Exige kit (sem ele, −5)">K</i>':''].join('');
   const sinal=n=>n>=0?'+'+n:'−'+Math.abs(n);
@@ -602,6 +614,58 @@ document.addEventListener('toggle',e=>{if(e.target.classList&&e.target.classList
 let modoFicha=localStorage.getItem(KEY_MODO)||'editar';
 const editando=()=>modoFicha==='editar';
 
+
+// ---------- origens: escolhas (poderes e perícias) ----------
+const PER_NOMES=PERICIAS.map(p=>p[0]);
+function perOpcaoFixa(s){s=String(s||'').trim();if(PER_NOMES.includes(s))return s;
+  const m=s.match(/^Aptidão \((.+)\)$/i);if(m){const r=RAMOS.find(x=>semAcento(x[0])===semAcento(m[1]));if(r)return 'Aptidão ('+r[0]+')';if(/qualquer/i.test(m[1]))return null;return 'Aptidão (Profissão: '+m[1].charAt(0).toUpperCase()+m[1].slice(1)+')'}
+  return null}
+const TODAS_PER=()=>PER_NOMES.filter(n=>n!=='Aptidão').concat(RAMOS.filter(r=>r[0]!=='Profissão').map(r=>'Aptidão ('+r[0]+')')).sort((a,b)=>a.localeCompare(b,'pt'));
+function perEntradas(o){const out=[];(o.pericias||[]).forEach((s,i)=>{const fx=perOpcaoFixa(s);
+    if(fx){out.push({tipo:'fixa',k:'f|'+fx,v:fx});return}
+    const partes=String(s).split(/\s+ou\s+/i).map(perOpcaoFixa);
+    if(partes.length>1&&partes.every(Boolean)){out.push({tipo:'sel',k:o.nome+'|'+i+'|0',ops:partes,txt:s});return}
+    const ent=String(s).match(/^Duas entre (.+)$/i);if(ent){const ops=ent[1].split(/,\s*|\s+e\s+/).map(perOpcaoFixa).filter(Boolean);if(ops.length){[0,1].forEach(j=>out.push({tipo:'sel',k:o.nome+'|'+i+'|'+j,ops,txt:s}));return}}
+    const n=/^(duas|mais duas)\b/i.test(s)?2:1;for(let j=0;j<n;j++)out.push({tipo:'sel',k:o.nome+'|'+i+'|'+j,ops:TODAS_PER(),txt:s})});
+  return out}
+function poderesDe(o){return [].concat(o.poder||[]).concat(o.poder_alt||[]).filter(Boolean).map((p,i,a)=>({nome:p,alt:[].concat(o.poder_alt||[]).includes(p)}))}
+function origemEstado(f){if(!f.origEsc||typeof f.origEsc!=='object')f.origEsc={pod:{},per:{}};const E0=f.origEsc;E0.pod=E0.pod||{};E0.per=E0.per||{};
+  const nomes=[...new Set((f.origens||[]).filter(Boolean))],os=nomes.map(acharOrigem).filter(Boolean);
+  const st={os,modo:os.length,poderes:[],falta:[],ent:[],picks:[]};if(!os.length)return st;
+  if(os.length===1){const o=os[0],ps=poderesDe(o);st.poderes=ps.map(p=>({...p,origem:o.nome}));if(ps.length<2)st.falta.push(o.nome+' tem um poder só. Escolha uma 2ª origem pra ganhar o segundo poder.')}
+  else for(const o of os){const ps=poderesDe(o);let esc=E0.pod[o.nome];if(ps.length===1)esc=ps[0].nome;const p=ps.find(x=>x.nome===esc);if(p)st.poderes.push({...p,origem:o.nome});else st.falta.push('Escolha o poder de '+o.nome+'.')}
+  const vistos=new Set();for(const o of os)for(const e of perEntradas(o)){if(vistos.has(e.k))continue;vistos.add(e.k);st.ent.push({...e,origem:o.nome})}
+  // só 2 fixas no total e nada mais: já vêm marcadas
+  if(st.ent.length===2&&st.ent.every(e=>e.tipo==='fixa'))for(const e of st.ent)E0.per[e.k]=e.v;
+  for(const k of Object.keys(E0.per))if(!vistos.has(k))delete E0.per[k];
+  st.picks=st.ent.filter(e=>E0.per[e.k]).map(e=>E0.per[e.k]);
+  const maxPer=Math.min(2,st.ent.length);if(st.picks.length<maxPer)st.falta.push(maxPer-st.picks.length===1?'Falta escolher 1 perícia.':'Falta escolher '+(maxPer-st.picks.length)+' perícias.');
+  return st}
+function aplicarOrigemPer(f){const st=origemEstado(f),base=new Map();
+  for(const v of st.picks){const m=v.match(/^Aptidão \((.+)\)$/);if(m){base.set('Aptidão',1);const pr=m[1].match(/^Profissão: (.+)$/);const r=pr?'Profissão':m[1];if(pr&&!f.profissao)f.profissao=pr[1];base.set('ramo:'+r,1)}else base.set(v,1)}
+  for(const [n,p] of Object.entries(f.pericias))if(p&&p.o&&!base.has(n)){if(Number(p.g)===1)p.g=0;delete p.o}
+  for(const n of base.keys()){if(n.startsWith('ramo:'))continue;const p=f.pericias[n]||(f.pericias[n]={g:0,x:0});if(!(Number(p.g)>0)){p.g=1;p.o=1}}
+  const ramos=ramosDe(f);f.ramosO=Array.isArray(f.ramosO)?f.ramosO:[];
+  for(const r of f.ramosO.slice())if(!base.has('ramo:'+r)){f.ramos=f.ramos.filter(x=>x!==r);f.ramosO=f.ramosO.filter(x=>x!==r)}
+  for(const n of base.keys())if(n.startsWith('ramo:')){const r=n.slice(5);if(!ramos.includes(r)){f.ramos.push(r);f.ramosO.push(r)}}
+  return st}
+function blocoOrigem(f,st){if(!st.os.length)return '';const E0=f.origEsc,ok=!st.falta.length;
+  let h=`<div class="oesc ${ok?'':'warn'}"><div class="oeh"><span>Escolhas da origem</span>${ok?'<span class="ook">completo</span>':`<span class="opd">${esc(st.falta[0].replace(/\.$/,''))}</span>`}</div>`;
+  if(st.modo===1){const ps=poderesDe(st.os[0]);h+=`<div class="ost">${ps.length>1?'Poderes':'Poder'}</div>`+ps.map(p=>`<div class="opf">${esc(p.nome)}${p.alt?'<span class="otg">alternativo</span>':''}</div>`).join('')
+      +(ps.length>1?'<p class="ont">Com uma origem só, você ganha os dois.</p>':`<p class="ont" style="color:#ffd27a">${esc(st.falta[0])}</p>`)}
+  else for(const o of st.os){const ps=poderesDe(o);h+=`<div class="ost">Poder de ${esc(o.nome)}${ps.length>1?' · escolha 1':''}</div>`;
+    h+=ps.map(p=>{const on=ps.length===1||E0.pod[o.nome]===p.nome;return `<div class="opw ${on?'on':''}" data-oep="${esc(o.nome)}" data-oev="${esc(p.nome)}"><i></i><b>${esc(p.nome)}</b>${p.alt?'<span class="otg">alternativo</span>':''}</div>`}).join('')}
+  if(st.ent.length){const max=Math.min(2,st.ent.length);
+    h+=`<div class="ost">Perícias${st.modo>1?' · escolha 2 entre as das duas origens':st.ent.length>2||st.ent.some(e=>e.tipo!=='fixa')?' · escolha 2':''} <span class="ocn">${st.picks.length} de ${max}</span></div><div class="opc">`;
+    h+=st.ent.map(e=>{const v=E0.per[e.k]||'';if(e.tipo==='fixa')return `<span class="${v?'on':''}" data-oper="${esc(e.k)}" data-ov="${esc(e.v)}">${esc(e.v)}</span>`;
+      return `<select class="${v?'on':''}" data-opsel="${esc(e.k)}" title="${esc(e.txt)}"><option value="">${esc(e.ops.length===2?e.ops.join(' ou '):'Escolher perícia')}</option>${e.ops.map(x=>`<option ${x===v?'selected':''}>${esc(x)}</option>`).join('')}</select>`}).join('')+'</div>'}
+  return h+'</div>'}
+$('identidade').addEventListener('click',e=>{const f=ficha;if(!f)return;
+  const p=e.target.closest('[data-oep]');if(p){f.origEsc.pod[p.dataset.oep]=p.dataset.oev;salvar();render();return}
+  const c=e.target.closest('[data-oper]');if(c){const k=c.dataset.oper,P=f.origEsc.per;if(P[k])delete P[k];else{if(Object.keys(P).length>=2)return;P[k]=c.dataset.ov}salvar();render();renderPericias()}});
+$('identidade').addEventListener('change',e=>{const s=e.target.closest('[data-opsel]');if(!s)return;const f=ficha,P=f.origEsc.per,k=s.dataset.opsel;
+  if(!s.value)delete P[k];else{if(!P[k]&&Object.keys(P).length>=2){s.value='';return}P[k]=s.value}salvar();render();renderPericias()});
+
 // ---------- render do painel ----------
 function render(){
   if(!ficha||tela!=='ficha')return;
@@ -638,7 +702,8 @@ function render(){
   if(ID.length%2)ID.push('<div></div>');
   // nível / nex (vão para o bloco do meio)
   ID.push(`<div class="campo cprog"><div class="lbl">${ehSobrev(f)?'Estágio':'Nível'}</div>${E?`<div class="step"><button data-pg="nivel" data-d="-1">−</button><b>${f.nivel}</b><button data-pg="nivel" data-d="1">+</button></div>`:`<b class="pv2">${f.nivel}</b>`}</div>`,`<div class="campo cprog"><div class="lbl">NEX</div>${E?`<div class="step"><button data-pg="nex" data-d="-1">−</button><b class="nexv">${f.nex}%</b><button data-pg="nex" data-d="1">+</button></div>`:`<b class="pv2 nexv">${f.nex}%</b>`}</div>`);
-  $('identidade').innerHTML=`<div class="card"><div class="ident">${ID.join('')}</div></div>`;
+  const OST=aplicarOrigemPer(f);if(!E&&OST.falta.length&&OST.os.length)ID.push('<div class="opend">Origem: escolhas pendentes</div>');
+  $('identidade').innerHTML=`<div class="card"><div class="ident">${ID.join('')}</div>${E?blocoOrigem(f,OST):''}</div>`;
   // vida / pd / defesa / limite
   const c=aplicarCalc();
   const linhaLT=t=>{const tp=t==='vida'?'lesao':'trauma',L=f[LKEY[tp]]||[];if(!L.length)return '';
@@ -1026,11 +1091,12 @@ function renderHab(){const el=$('aba-hab');if(!el||!ficha)return;const f=ficha,E
       h+=habsTrilha(f,tr).map(x=>{const lv=nivelNex(x.nex),ok=n>=lv;if(x.rota===-1)return itemHab(x.nome,'níveis '+x.falta.map(nivelNex).join(', '),'<p class="small">Esta trilha tem dois caminhos. Escolha um no seletor da trilha (bloco do meio, modo editar).</p>',{off:true});
         const tx=textoHabTrilha(tr,x);return itemHab(x.nome+(x.rnome?' · '+x.rnome:''),ok?'nível '+lv:'libera no nível '+lv,notaRitHab(f,'t|'+tr.arq+'|'+chaveHab(x),tr.arq,chaveHab(x))+(tx==null?SEM_CHAVE:`<p>${mdTxt(tx)}</p>`),{off:!ok})}).join('')}}
   // origem
-  for(const on of (f.origens||[]).filter(Boolean)){const o=acharOrigem(on);if(!o)continue;HABSEC='origem:'+on;
+  {const OS=origemEstado(f);for(const o of OS.os){const on=o.nome;HABSEC='origem:'+on;
     h+=`<div class="hsec"><span>Origem · ${esc(on)}</span></div>`;
-    const pods=[].concat(o.poder||[]),alt=[].concat(o.poder_alt||[]);
-    h+=pods.map(p=>{const tx=textoBib('origem',p,on);return itemHab(p,'origem',tx==null?SEM_CHAVE:`<p>${mdTxt(tx)}</p>`)}).join('');
-    h+=alt.map(p=>{const tx=textoBib('origem',p,on);return itemHab(p,'alternativo',`<p class="small">Pode ser escolhido no lugar do poder da origem.</p>`+(tx==null?SEM_CHAVE:`<p>${mdTxt(tx)}</p>`),{off:true})}).join('')}
+    const meus=OS.poderes.filter(p=>p.origem===on);
+    h+=meus.map(p=>{const tx=textoBib('origem',p.nome,on);return itemHab(p.nome,p.alt?'alternativo':'origem',tx==null?SEM_CHAVE:`<p>${mdTxt(tx)}</p>`)}).join('');
+    if(!meus.length)h+=itemHab('Poder a escolher','pendente','<p class="small">Escolha o poder desta origem no quadro "Escolhas da origem" (bloco do meio, modo editar).</p>',{off:true});
+    else if(OS.modo===1&&meus.length<2)h+=itemHab('Segundo poder','pendente','<p class="small">Esta origem tem um poder só. Escolha uma 2ª origem pra ganhar o segundo poder.</p>',{off:true})}}
   // poderes
   const slots=sob?0:NIV_PODER.filter(x=>x<=n).length,usados=(f.poderes||[]).filter(p=>p.tipo==='classe'&&!(PODERES.find(q=>q.nome===p.nome)||{classe:[]}).classe.includes('Geral')).length;
   const nomeCl=f.classe?f.classe.toLowerCase():'classe';HABSEC='poder';
