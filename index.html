@@ -28,7 +28,7 @@ main{max-width:1100px;margin:0 auto;padding:14px}
 /* layout ficha */
 .sheet{display:grid;grid-template-columns:330px minmax(0,1.15fr) minmax(0,.85fr);grid-template-areas:'painel centro direita';gap:14px;align-items:start}
 #painel{grid-area:painel}.sheet .centro{grid-area:centro;min-width:0}.sheet .direita{grid-area:direita;min-width:0}
-main:has(#viewPlayer:not(.hidden)){max-width:1480px}
+main:has(#viewPlayer:not(.hidden)){max-width:none;padding:12px 20px}
 @media (max-width:1200px){.sheet{grid-template-columns:330px minmax(0,1fr);grid-template-areas:'painel centro' 'painel direita'}}
 @media (max-width:760px){.sheet{grid-template-columns:1fr;grid-template-areas:'painel' 'centro' 'direita'}}
 .toolbar{display:flex;gap:6px;justify-content:flex-end;margin-bottom:10px}
@@ -318,7 +318,19 @@ details.treino[open] summary{color:var(--txt)}
 @media (min-width:1201px){
  .sheet{grid-template-columns:330px 360px minmax(0,1fr)}
  .ident{grid-template-columns:repeat(2,minmax(0,1fr))}
- .sheet .direita{position:sticky;top:10px;height:calc(100vh - 20px);display:flex;flex-direction:column}
+ .sheet{height:calc(100vh - var(--topo,120px) - 12px);align-items:stretch}
+ #painel{display:flex;flex-direction:column;overflow-y:auto;min-height:0;padding-right:4px;margin-right:-4px}
+ #painel>*{flex-shrink:0}
+ #painel>.retrato{flex:0 1 330px;aspect-ratio:auto;min-height:96px}
+ #painel>.card:last-child{margin-bottom:0}
+ .sheet .centro{display:flex;flex-direction:column;min-height:0}
+ #identidade{flex-shrink:0}
+ .sheet .centro>.card:last-child{flex:1;min-height:0;display:flex;flex-direction:column;margin-bottom:0}
+ #aba-pericias{overflow-y:auto;min-height:0;flex:1;padding-right:4px;margin-right:-4px}
+ #aba-pericias .ph{position:sticky;top:0;background:var(--card);z-index:1}
+ .centro .pr{padding:3px 8px}.centro .pr select{padding:1px 3px}
+ #painel::-webkit-scrollbar,#aba-pericias::-webkit-scrollbar{width:6px}#painel::-webkit-scrollbar-thumb,#aba-pericias::-webkit-scrollbar-thumb{background:#3a3550;border-radius:6px}
+ .sheet .direita{display:flex;flex-direction:column;min-height:0}
  .pane{display:flex;flex-direction:column;min-height:0;flex:1 1 0;margin:0}
  .pane .abas{flex-shrink:0}
  .pbody{overflow-y:auto;min-height:0;flex:1;padding-right:4px;margin-right:-4px}
@@ -407,7 +419,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-16.22';
+const VERSAO='2026-12-16.23';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -609,7 +621,7 @@ function render(){
   // classe / origens / trilha
   const campo=(lbl,valor,id,opts={})=>{
     if(E){const off=opts.off;return `<div class="campo"><div class="lbl">${lbl}</div><div class="pick ${valor?'':'vazio'} ${off?'off':''}" ${off?'':`data-pick="${id}"`}>${esc(valor||opts.ph||'Escolher')}<span>▾</span></div>${opts.dica?`<div class="dica">${esc(opts.dica)}</div>`:''}</div>`}
-    if(!valor)return `<div class="campo"><div class="lbl">${lbl}</div><div class="val" style="color:var(--dim)">—</div></div>`;
+    if(!valor)return '';
     return `<div class="campo"><div class="lbl">${lbl}</div><div class="val ${opts.info?'link':''}" ${opts.info?`data-info="${id}"`:''}>${esc(valor)}</div></div>`};
   const trilhaTrav=!f.classe||f.nivel<NIVEL_TRILHA;
   const campos=[
@@ -622,6 +634,7 @@ function render(){
       :E?`<div class="campo"><div class="lbl">Afinidade</div><div class="pick off vazio">NEX 50%+<span>▾</span></div></div>`:campo('Afinidade',f.afinidade,'afin'),
   ];
   const ID=[campos[0],campos[1],campos[4],campos[5],campos[2],campos[3]].filter(Boolean);
+  if(ID.length%2)ID.push('<div></div>');
   // nível / nex (vão para o bloco do meio)
   ID.push(`<div class="campo cprog"><div class="lbl">${ehSobrev(f)?'Estágio':'Nível'}</div>${E?`<div class="step"><button data-pg="nivel" data-d="-1">−</button><b>${f.nivel}</b><button data-pg="nivel" data-d="1">+</button></div>`:`<b class="pv2">${f.nivel}</b>`}</div>`,`<div class="campo cprog"><div class="lbl">NEX</div>${E?`<div class="step"><button data-pg="nex" data-d="-1">−</button><b class="nexv">${f.nex}%</b><button data-pg="nex" data-d="1">+</button></div>`:`<b class="pv2 nexv">${f.nex}%</b>`}</div>`);
   $('identidade').innerHTML=`<div class="card"><div class="ident">${ID.join('')}</div></div>`;
@@ -669,7 +682,7 @@ function render(){
         ${f.treino.alvo&&TREINO_REQ[f.treino.alvo]&&!f.prof[TREINO_REQ[f.treino.alvo]]?`<p class="dica" style="color:#ff6b6b">Precisa ter ${PROF_NOME[TREINO_REQ[f.treino.alvo]].toLowerCase()} antes.</p>`:''}
         <p class="dica">Treino no interlúdio: precisa de alguém proficiente ou de um lugar próprio. 1 treino = 2 ações de interlúdio + teste (Luta ou Pontaria para armas, Atletismo para proteções). DT 20 para armas táticas e proteções leves, DT 25 para armas pesadas e proteções pesadas. Em 5/5 a proficiência é marcada sozinha. Uma coisa em treino por vez.</p>`
         :'<p class="dica">O personagem já tem todas as proficiências.</p>'}</div></details>`}</div>`);
-  $('painel').innerHTML=P.join('');
+  $('painel').innerHTML=P.join('');ajTopo();
   renderPericias();renderHab();renderRit();renderInv();renderRel();
 
 }
@@ -915,6 +928,8 @@ function listaConds(){const f=ficha;
 const ABAS=['hab','rit','inv','rel'];let abaA='hab',abaB=null,divA=.5;
 try{const s=JSON.parse(localStorage.getItem('fichaOrdem.abas')||'{}');if(ABAS.includes(s.a))abaA=s.a;if(ABAS.includes(s.b)&&s.b!==abaA)abaB=s.b;if(s.d>=.2&&s.d<=.8)divA=s.d}catch(e){}
 const MQL=matchMedia('(min-width:1201px)');
+function ajTopo(){const s=$('fichaCorpo');if(!s||s.offsetParent===null)return;document.documentElement.style.setProperty('--topo',(s.getBoundingClientRect().top+scrollY)+'px')}
+addEventListener('resize',ajTopo);
 function abaBef(){return MQL.matches?abaB:null}
 function abaVisivel(t){return t===abaA||t===abaBef()}
 function mostrarAbas(){const B=abaBef();abaAtual=abaA;
@@ -1571,7 +1586,7 @@ function renderSessao(){
   }
 }
 document.addEventListener('click',e=>{
-  if(e.target.closest('#salaPill')){$('salaPop').classList.toggle('hidden');renderSessao();return}
+  if(e.target.closest('#salaPill')){$('salaPop').classList.toggle('hidden');renderSessao();ajTopo();return}
   const id=e.target.id;
   if(id==='btnEntrar'){const c=lerCodigo($('codigo').value);if(c.length!==6){stP('Digite o código de 6 letras/números que o mestre passou.','err');return}entrar(c,ficha.id)}
   if(id==='btnSair')sairDaSala();
