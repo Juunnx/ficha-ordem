@@ -149,7 +149,7 @@ details.iaj{margin-top:10px;border:1px solid var(--line);border-radius:8px;paddi
 .arrastando{opacity:.55;outline:1px dashed var(--acc)}
 .drop-a{box-shadow:0 -3px 0 var(--acc)}.drop-d{box-shadow:0 3px 0 var(--acc)}.rgrid .drop-a{box-shadow:-3px 0 0 var(--acc)}.rgrid .drop-d{box-shadow:3px 0 0 var(--acc)}
 .rdsec{margin-top:10px}.rdchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
-.rdc{display:inline-flex;align-items:baseline;gap:5px;font-size:12.5px;background:var(--in);border:1px solid var(--line);border-radius:6px;padding:3px 9px;cursor:pointer}.rdc b{font-size:14px}.rdc i{font-style:normal;font-size:10.5px;color:var(--dim)}.rdc.on{border-color:var(--acc)}
+.rdc{--rdc:#8a84a0;display:inline-flex;align-items:baseline;gap:5px;font-size:12.5px;color:var(--rdc);background:color-mix(in srgb,var(--rdc) 13%,transparent);border:1px solid color-mix(in srgb,var(--rdc) 70%,transparent);border-radius:6px;padding:3px 9px;cursor:pointer}.rdc b{font-size:14px;color:var(--txt)}.rdc i{font-style:normal;font-size:10.5px;color:var(--dim)}.rdc.on{border-color:var(--rdc);box-shadow:0 0 0 1px var(--rdc)}
 .rdorig{margin:6px 0 0;color:var(--mut)}
 .rdrow{display:grid;grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr) 30px;gap:5px;margin-bottom:5px}.rdrow select,.rdrow input{padding:3px 5px;font-size:12px}.rdrow button{padding:0}
 .reltopo{display:flex;justify-content:space-between;align-items:center;gap:8px;background:var(--in);border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin-bottom:10px;font-size:13px;color:var(--mut)}.reltopo b{color:var(--txt)}.reltopo button{font-size:12px;padding:3px 10px}
@@ -374,7 +374,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-16.20';
+const VERSAO='2026-12-16.21';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1404,6 +1404,7 @@ document.addEventListener('pointerup',()=>{if(!arr)return;const {it,box,tab,alvo
 // ---------- resistência a dano ----------
 const RD_TIPOS=['Todos','Balístico','Corte','Impacto','Perfuração','Fogo','Frio','Eletricidade','Químico','Mental','Sangue','Morte','Conhecimento','Energia','Medo','Paranormal'];
 let rdAberto=null;
+const RD_COR={'Balístico':'#d4a373','Corte':'#fb7185','Impacto':'#9ca3af','Perfuração':'#60a5fa','Fogo':'#f97316','Frio':'#67e8f9','Eletricidade':'#fde047','Químico':'#84cc16','Mental':'#f0abfc','Sangue':'#ef4444','Morte':'#94a3b8','Conhecimento':'#eab308','Energia':'#a78bfa','Medo':'#e5e7eb','Paranormal':'#c084fc'};
 function rdLista(f){const out=[];
   for(const x of (f.inv||[])){if(x.estado!=='vestida')continue;const b=itemBase(x);
     if(/pesada/i.test(b.tipo_protecao||b.nome)&&!/escudo/i.test(b.nome))for(const t of ['Balístico','Corte','Impacto','Perfuração'])out.push({tipo:t,v:2,origem:b.nome,auto:true});
@@ -1415,7 +1416,7 @@ function blocoRD(f,E){const L=rdLista(f),tot={};for(const r of L){(tot[r.tipo]=t
   let chips=tipos.map(t=>{const ps=[...tot[t],...todos],v=ps.reduce((a,b)=>a+b.v,0);return [t,v,ps]});if(todos.length&&!tipos.length)chips=[['Todos',todos.reduce((a,b)=>a+b.v,0),todos]];
   if(!chips.length&&!E)return '';
   let h=`<div class="rdsec"><div class="lbl">Resistência a dano</div>`;
-  if(chips.length)h+=`<div class="rdchips">${chips.map(([t,v,ps])=>`<span class="rdc ${rdAberto===t?'on':''}" data-rdchip="${esc(t)}"><b>${v}</b>${esc(t)}${ps.length===1&&!ps[0].auto&&ps[0].origem?`<i>${esc(ps[0].origem)}</i>`:''}</span>`).join('')}</div>`;
+  if(chips.length)h+=`<div class="rdchips">${chips.map(([t,v,ps])=>`<span class="rdc ${rdAberto===t?'on':''}" style="${RD_COR[t]?'--rdc:'+RD_COR[t]:''}" data-rdchip="${esc(t)}"><b>${v}</b>${esc(t)}${ps.length===1&&!ps[0].auto&&ps[0].origem?`<i>${esc(ps[0].origem)}</i>`:''}</span>`).join('')}</div>`;
   const ab=chips.find(c=>c[0]===rdAberto);if(ab)h+=`<p class="small rdorig">${esc(ab[0])}: ${ab[2].map(p=>`${p.v} de ${esc(p.origem||'manual')}${p.tipo==='Todos'&&ab[0]!=='Todos'?' (todos)':''}`).join(' + ')}</p>`;
   if(E){const auto=L.filter(r=>r.auto);
     if(auto.length)h+=`<p class="small" style="color:var(--dim);margin:6px 0">Automático: ${esc([...new Set(auto.map(r=>r.origem))].map(o=>o+' · RD '+auto.filter(r=>r.origem===o).map(r=>r.v+' '+r.tipo.toLowerCase()).join(', ')).join('; '))}</p>`;
