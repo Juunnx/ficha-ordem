@@ -307,6 +307,32 @@ details.treino[open] summary{color:var(--txt)}
 /* mestre */
 .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(260px,1fr));gap:12px}
 .code{font-size:28px;font-weight:700;letter-spacing:3px;color:var(--acc)}
+
+/* layout: perícias estreitas + abas divididas */
+.spill{display:flex;align-items:center;gap:7px;border-radius:999px;font-size:12px;padding:4px 12px;color:var(--mut)}
+.spill .sdot{width:8px;height:8px;border-radius:50%;background:#4a4560}.spill.on .sdot{background:#22c55e}.spill.on{color:var(--txt)}
+#salaPop{max-width:520px;margin-left:0}
+.abas .sp{flex:1;border:0;padding:0;cursor:default}
+.abas .pbtn{font-size:12px;padding:3px 10px;border-color:var(--acc);color:var(--acc2,#c4b5fd)}.abas .pbtn.x{border-color:transparent;color:var(--dim);font-size:15px;padding:2px 8px}
+.divisor{height:14px;display:flex;align-items:center;justify-content:center;cursor:row-resize;touch-action:none}.divisor i{width:54px;height:4px;border-radius:4px;background:#4a4560}.divisor:hover i{background:var(--acc)}
+@media (min-width:1201px){
+ .sheet{grid-template-columns:330px 360px minmax(0,1fr)}
+ .ident{grid-template-columns:repeat(2,minmax(0,1fr))}
+ .sheet .direita{position:sticky;top:10px;height:calc(100vh - 20px);display:flex;flex-direction:column}
+ .pane{display:flex;flex-direction:column;min-height:0;flex:1 1 0;margin:0}
+ .pane .abas{flex-shrink:0}
+ .pbody{overflow-y:auto;min-height:0;flex:1;padding-right:4px;margin-right:-4px}
+ .pbody::-webkit-scrollbar{width:6px}.pbody::-webkit-scrollbar-thumb{background:#3a3550;border-radius:6px}
+ .centro .ph,.centro .pr{grid-template-columns:minmax(0,1fr) 70px 52px 40px 40px;gap:4px}
+ .centro .pr select{padding:3px 3px;font-size:11px}.centro .pr .pn{font-size:12px}.centro .pr .pg{font-size:11px}
+ #aba-pericias.jg .ph,#aba-pericias.jg .pr{grid-template-columns:minmax(0,1fr) 64px 52px 40px}
+ #aba-pericias.jg .px,#aba-pericias.jg .ph span:nth-child(4){display:none}
+}
+@media (max-width:1200px){#btnDividir,#paneB,#divisor{display:none!important}}
+.tool{display:flex;align-items:center;gap:12px;flex-wrap:wrap;background:var(--in);border:1px solid var(--line);border-radius:9px;padding:6px 10px;margin-bottom:8px;font-size:12px;color:var(--mut)}
+.tool b{color:var(--txt);font-size:15px;margin-left:3px}.tool .sp{flex:1}
+.ordsel{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px}.ordsel select{font-size:12px;padding:3px 6px;text-transform:none;letter-spacing:0;width:auto}
+.ordbar{justify-content:flex-end}
 </style>
 </head>
 <body>
@@ -335,24 +361,31 @@ details.treino[open] summary{color:var(--txt)}
   <!-- PLAYER -->
   <section id="viewPlayer" class="hidden">
     <div class="toolbar">
+      <button id="salaPill" class="spill"><span class="sdot"></span><span id="salaTxt">Fora de sala</span></button><span style="flex:1"></span>
       <button id="btnModoEditar">Editar</button>
       <button id="btnModoJogar">Jogar</button>
     </div>
+    <div id="salaPop" class="card hidden"><div id="sessao"></div></div>
     <div class="sheet" id="fichaCorpo">
       <aside id="painel"></aside>
       <section class="centro">
         <div id="identidade"></div>
         <div class="card"><div class="lbl" style="margin-bottom:8px">Perícias</div><div id="aba-pericias"></div></div>
       </section>
-      <section class="direita">
-        <div class="card">
-          <div class="abas" id="abas"><span data-aba="hab" class="on">Habilidades</span><span data-aba="rit">Rituais</span><span data-aba="inv">Inventário</span><span data-aba="rel">Relações</span><span data-aba="sessao">Sessão</span></div>
+      <section class="direita" id="direita">
+        <div class="card pane" id="paneA">
+          <div class="abas" id="abas"><span data-aba="hab">Habilidades</span><span data-aba="rit">Rituais</span><span data-aba="inv">Inventário</span><span data-aba="rel">Relações</span><span class="sp"></span><button id="btnDividir" class="pbtn" title="Ver duas abas ao mesmo tempo">Dividir</button></div>
+          <div class="pbody" id="bodyA">
           <div id="aba-hab"></div>
           <div id="aba-rit" class="hidden"></div>
           <div id="aba-inv" class="hidden"></div>
           <div id="aba-rel" class="hidden"></div>
-          <div id="aba-sessao" class="hidden"><div id="sessao"></div>
-          <p class="small" style="margin-top:14px;color:var(--dim)"></p></div>
+          </div>
+        </div>
+        <div class="divisor hidden" id="divisor"><i></i></div>
+        <div class="card pane hidden" id="paneB">
+          <div class="abas" id="abas2"><span data-aba="hab">Habilidades</span><span data-aba="rit">Rituais</span><span data-aba="inv">Inventário</span><span data-aba="rel">Relações</span><span class="sp"></span><button id="btnFecharB" class="pbtn x" title="Fechar a segunda aba">✕</button></div>
+          <div class="pbody" id="bodyB"></div>
         </div>
       </section>
     </div>
@@ -374,7 +407,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-16.21';
+const VERSAO='2026-12-16.22';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -497,14 +530,14 @@ function renderPericias(){const el=$('aba-pericias');if(!el||!ficha)return;const
   const sinal=n=>n>=0?'+'+n:'−'+Math.abs(n);
   const row=(l,nomeHtml,sub,extra='')=>{const bloq=false;
     return `<div class="pr ${l.g?'':'de'} ${sub?'sub':''}" ${extra}><span class="pn">${nomeHtml}${E?tagsHtml(l.tags):''}${l.pen.map(p=>`<small>${sinal(p[0])} ${esc(p[1])}</small>`).join('')}${l.dd.map(p=>`<small class="${p[0]>0?'bom':''}">${p[0]>0?'+':'−'}${Math.abs(p[0])}d20 ${esc(p[1])}</small>`).join('')}</span>
-      <span class="pg">${E?`<select data-pgsel="${esc(l.nome)}">${GRAUS.map((g,i)=>`<option value="${i}" ${i===l.g?'selected':''}>${g[0]}</option>`).join('')}</select>`:`<span class="gl">${GRAUS[l.g][0]}</span><span class="gs">${GRAUS[l.g][0].slice(0,5)}.</span>`}</span>
+      <span class="pg">${E?`<select data-pgsel="${esc(l.nome)}">${GRAUS.map((g,i)=>`<option value="${i}" ${i===l.g?'selected':''}>${g[0]}</option>`).join('')}</select>`:(l.g?`<span class="gl">${GRAUS[l.g][0]}</span><span class="gs">${GRAUS[l.g][0].slice(0,5)}.</span>`:'—')}</span>
       <span class="pa">${sub?'':`<select data-patr="${esc(l.nome)}" data-base="${l.atr}" class="${l.ef!==l.atr?'mud':''}">${[l.atr,...Object.keys(AT).filter(k=>k!==l.atr)].map(k=>`<option value="${k}" ${k===l.ef?'selected':''}>${AT[k]}${k===l.ef&&k!==l.atr?' *':''}</option>`).join('')}</select>`}</span>
       <span class="px">${E?`<input type="number" data-pextra="${esc(l.nome)}" value="${l.x}">`:(l.x?sinal(l.x):'0')}</span>
       <span class="pt">${bloq?'<em>só treinada</em>':sinal(l.tot)}</span></div>`};
   const html=ls.map(l=>{if(!l.apt)return row(l,esc(l.nome.toUpperCase()),false);const ab=f.aptAberta;
     return row(l,`<span class="seta">${subs.length?(ab?'▾':'▸'):''}</span>APTIDÃO <span class="pcount">${subs.length?subs.length+(subs.length===1?' ramo':' ramos'):'nenhum ramo'}</span>${E?'<button data-pramos>Ramos</button>':''}`,false,'data-papt')
       +(ab&&subs.length?`<div class="pramos">${subs.map(esc).join(' · ')}</div>`:'')}).join('');
-  el.innerHTML=`<div class="ptopo"><button data-pord>${perOrdem==='az'?'Ordem: A–Z':'Ordem: atributo'}</button>${E?'':`<button data-ptrein class="${perSoTrein?'on':''}">Só treinadas</button>`}</div>
+  el.classList.toggle('jg',!E);el.innerHTML=`<div class="ptopo"><button data-pord>${perOrdem==='az'?'Ordem: A–Z':'Ordem: atributo'}</button>${E?'':`<button data-ptrein class="${perSoTrein?'on':''}">Só treinadas</button>`}</div>
     ${lemb.map(t=>`<div class="plemb">${esc(t)}</div>`).join('')}${cont}
     <div class="ph"><span>Perícia</span><span>Treino</span><span>Atrib.</span><span>Extra</span><span>Total</span></div>${html}
     ${E?'<p class="dica" style="margin-top:10px">Treino: Treinado +5, Veterano +10, Expert +15. O atributo pode ser trocado quando o mestre pedir; o primeiro da lista é o normal. Extra: itens e habilidades. C carga, K kit (sem ele, −5). Os ramos de Aptidão usam o treino da Aptidão.</p>':''}`}
@@ -879,9 +912,28 @@ function listaConds(){const f=ficha;
   $('mCorpo').onclick=e=>{const it=e.target.closest('[data-vc]');if(it){abrirCond(it.dataset.vc);return}if(e.target.closest('[data-cond-add2]'))abrirAddCond()}}
 
 // ---------- abas e perícias: eventos ----------
-function mostrarAba(a){abaAtual=a;document.querySelectorAll('#abas [data-aba]').forEach(x=>x.classList.toggle('on',x.dataset.aba===a));
-  $('aba-sessao').classList.toggle('hidden',a!=='sessao');$('aba-hab').classList.toggle('hidden',a!=='hab');$('aba-rit').classList.toggle('hidden',a!=='rit');$('aba-inv').classList.toggle('hidden',a!=='inv');$('aba-rel').classList.toggle('hidden',a!=='rel');if(a==='rit')renderRit();if(a==='inv')renderInv()}
-$('abas').addEventListener('click',e=>{const a=e.target.closest('[data-aba]');if(a)mostrarAba(a.dataset.aba)});
+const ABAS=['hab','rit','inv','rel'];let abaA='hab',abaB=null,divA=.5;
+try{const s=JSON.parse(localStorage.getItem('fichaOrdem.abas')||'{}');if(ABAS.includes(s.a))abaA=s.a;if(ABAS.includes(s.b)&&s.b!==abaA)abaB=s.b;if(s.d>=.2&&s.d<=.8)divA=s.d}catch(e){}
+const MQL=matchMedia('(min-width:1201px)');
+function abaBef(){return MQL.matches?abaB:null}
+function abaVisivel(t){return t===abaA||t===abaBef()}
+function mostrarAbas(){const B=abaBef();abaAtual=abaA;
+  for(const t of ABAS){const c=$('aba-'+t);if(t===abaA)$('bodyA').appendChild(c);else if(t===B)$('bodyB').appendChild(c);c.classList.toggle('hidden',!abaVisivel(t))}
+  document.querySelectorAll('#abas [data-aba]').forEach(x=>x.classList.toggle('on',x.dataset.aba===abaA));
+  document.querySelectorAll('#abas2 [data-aba]').forEach(x=>x.classList.toggle('on',x.dataset.aba===abaB));
+  $('paneB').classList.toggle('hidden',!B);$('divisor').classList.toggle('hidden',!B);$('btnDividir').classList.toggle('hidden',!!B);
+  $('paneA').style.flex=B?`${divA} 1 0`:'';$('paneB').style.flex=B?`${1-divA} 1 0`:'';
+  try{localStorage.setItem('fichaOrdem.abas',JSON.stringify({a:abaA,b:abaB,d:divA}))}catch(e){}
+  if(abaVisivel('rit'))renderRit();if(abaVisivel('inv'))renderInv()}
+function mostrarAba(a,p){if(p==='B'){if(a===abaA)abaA=abaB;abaB=a}else{if(a===abaB)abaB=abaA;abaA=a}mostrarAbas()}
+$('abas').addEventListener('click',e=>{const a=e.target.closest('[data-aba]');if(a)mostrarAba(a.dataset.aba,'A');if(e.target.closest('#btnDividir')){abaB=abaA==='rit'?'hab':'rit';mostrarAbas()}});
+$('abas2').addEventListener('click',e=>{const a=e.target.closest('[data-aba]');if(a)mostrarAba(a.dataset.aba,'B');if(e.target.closest('#btnFecharB')){abaB=null;mostrarAbas()}});
+MQL.addEventListener('change',mostrarAbas);
+$('divisor').addEventListener('pointerdown',e=>{e.preventDefault();const d=$('divisor');d.setPointerCapture(e.pointerId);
+  const ra=$('paneA').getBoundingClientRect(),rb=$('paneB').getBoundingClientRect(),tot=rb.bottom-ra.top;
+  const mv=ev=>{divA=Math.max(.2,Math.min(.8,(ev.clientY-ra.top)/tot));$('paneA').style.flex=`${divA} 1 0`;$('paneB').style.flex=`${1-divA} 1 0`};
+  const up=()=>{d.removeEventListener('pointermove',mv);d.removeEventListener('pointerup',up);mostrarAbas()};
+  d.addEventListener('pointermove',mv);d.addEventListener('pointerup',up)});
 $('aba-pericias').addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-pord]')){perOrdem=perOrdem==='az'?'atr':'az';renderPericias();return}
   if(t.closest('[data-ptrein]')){perSoTrein=!perSoTrein;renderPericias();return}
@@ -891,7 +943,7 @@ $('aba-pericias').addEventListener('change',e=>{const t=e.target;
   if(t.dataset.pgsel){const n=t.dataset.pgsel,p=ficha.pericias[n]||(ficha.pericias[n]={g:0,x:0});p.g=Number(t.value)||0;salvar();renderPericias();return}
   if(t.dataset.patr){const n=t.dataset.patr,p=ficha.pericias[n]||(ficha.pericias[n]={g:0,x:0});if(t.value===t.dataset.base)delete p.a;else p.a=t.value;salvar();renderPericias();return}
   if(t.dataset.pextra){const n=t.dataset.pextra,p=ficha.pericias[n]||(ficha.pericias[n]={g:0,x:0});p.x=parseInt(t.value)||0;salvar();renderPericias()}});
-mostrarAba('hab');
+mostrarAbas();
 
 // ---------- habilidades ----------
 const TXT_VERS='No nível 10, escolha entre um poder da sua classe ou o primeiro poder de outra trilha da sua classe.';
@@ -1125,7 +1177,7 @@ function cartaRit(r,extra='',o={}){const el=elDoRit(r),vs=(o.vers||[]).filter(Bo
   const topo=multi?`<span class="rdots">${vs.map(e=>`<i style="background:${ELCOR[ELK(e)]}" title="${esc(e)}"></i>`).join('')}</span>`:esc(r.elemento||'Ritual');
   return `<div class="rcard rel-${el}" data-rit="${esc(r.nome)}" data-rel="${esc(r._el||'')}" ${extra}>${band}<div class="rhd"><span>${o.alca?ALCA:''}${topo}${extra.includes('fonte')?' · fonte':''}</span><span style="display:flex;gap:3px;align-items:center">${o.bonus?'<span class="rbon" title="Bônus de habilidade"><svg viewBox="0 0 12 12"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>':''}<span class="rci">${circTxt(r.circulo)}</span></span></div>${simbHtml(r.nome,'',r._el)}<div class="rnm">${esc(multi?r.nome:nomeRitEl(r.nome,r._el))}${o.hab?`<small>${esc(o.hab)}</small>`:''}</div></div>`}
 function renderRit(){const el=$('aba-rit');if(!el||!ficha)return;const f=ficha,E=editando(),c=calc(f),vis=ritVista();
-  if(BIB&&!SIMB&&abaAtual==='rit')carregarSimbolos();
+  if(BIB&&!SIMB&&abaVisivel('rit'))carregarSimbolos();
   const dt=10+c.limite+Number(f.atrib.pre||0),cm=circMax(f),n=Number(f.nivel)||1;
   if(!f.ritHabEl)f.ritHabEl={};
   const meus=[];
@@ -1143,8 +1195,7 @@ function renderRit(){const el=$('aba-rit');if(!el||!ficha)return;const f=ficha,E
     else meus.push({x:{nome:h.nome,hab:h.hab},r:ritObj(h.nome),habs:[h]})}
   for(const o of meus)if(ELEM_FIXO.includes(o.r.nome)&&!o.x.hab&&o.vers.includes('')&&!pendEl.includes(o))pendEl.push(o);
   const daCl=(f.rituais||[]).filter(o=>!o.fonte&&RITUAIS.some(r=>r.nome===o.nome)).length,deFo=meus.filter(o=>o.x.fonte).length,limFo=Math.max(0,Number(f.atrib.int)||0)+2;
-  let h=`<div class="rtopo"><div><span>DT dos rituais</span><b>${dt}</b></div><div><span>Círculo máx.</span><b>${cm?cm+'º':'—'}</b></div><div><span>Limite PD</span><b>${c.limite}</b></div></div>
-    ${ordBar('rit')}<div class="rcont"><span>${f.classe==='Ocultista'?`Da classe ${daCl} de ${3+n-1}`:`Da classe ${daCl}`} · De fontes ${deFo} de ${limFo}</span><span class="rvis"><button data-rvis="cartas" class="${vis==='cartas'?'on':''}">Cartas</button><button data-rvis="lista" class="${vis==='lista'?'on':''}">Lista</button></span></div>`;
+  let h=`<div class="tool"><span>DT<b>${dt}</b></span><span>Círc.<b>${cm?cm+'º':'—'}</b></span><span>Lim.<b>${c.limite}</b></span><span class="sp"></span>${ordSel('rit')}<span class="rvis"><button data-rvis="cartas" class="${vis==='cartas'?'on':''}">Cartas</button><button data-rvis="lista" class="${vis==='lista'?'on':''}">Lista</button></span></div><div class="rcont"><span>${f.classe==='Ocultista'?`Da classe ${daCl} de ${3+n-1}`:`Da classe ${daCl}`} · De fontes ${deFo} de ${limFo}</span></div>`;
   meus.sort((a,b)=>(Number(a.r.circulo)||9)-(Number(b.r.circulo)||9)||a.r.nome.localeCompare(b.r.nome,'pt'));
   meus.forEach(o=>{o.k=o.r.nome+'|'+(o.vers?'*':(o.r._el||''))+(o.x.hab?'|h':'');o.nome=o.r.nome});
   const ordenados=ordenar('rit',meus).slice();meus.length=0;meus.push(...ordenados);const DR=podeArrastar('rit');
@@ -1380,12 +1431,14 @@ $('aba-inv').addEventListener('change',e=>{const t=e.target;if(t.dataset.bonus==
 
 // ---------- ordenação (padrão, A–Z, minha ordem) ----------
 function ordemDe(tab){const f=ficha;return (f.ordem&&f.ordem[tab])||'padrao'}
-function ordBar(tab){const o=ordemDe(tab);return `<div class="ordbar"><span>Ordem</span>${[['padrao','Padrão'],['az','A–Z'],['minha','Minha ordem']].map(([k,l])=>`<button data-ordtab="${tab}" data-ordval="${k}" class="${o===k?'on':''}">${l}</button>`).join('')}</div>`}
+function ordSel(tab){const o=ordemDe(tab);return `<label class="ordsel">Ordem <select data-ordsel="${tab}">${[['padrao','Padrão'],['az','A–Z'],['minha','Minha ordem']].map(([k,l])=>`<option value="${k}" ${o===k?'selected':''}>${l}</option>`).join('')}</select></label>`}
+function ordBar(tab){return `<div class="ordbar">${ordSel(tab)}</div>`}
 function ordenar(tab,itens){const o=ordemDe(tab);if(o==='az')return itens.slice().sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
   if(o==='minha'){const L=((ficha.ordemLista||{})[tab])||[];const pos=k=>{const i=L.indexOf(k);return i<0?1e6:i};return itens.map((x,i)=>[x,i]).sort((a,b)=>pos(a[0].k)-pos(b[0].k)||a[1]-b[1]).map(x=>x[0])}
   return itens}
 const podeArrastar=tab=>(editando()||tab==='inv')&&ordemDe(tab)==='minha';
 const ALCA='<span class="dh" title="Arraste para mudar de lugar">⋮⋮</span>';
+document.addEventListener('change',e=>{const s=e.target.closest('[data-ordsel]');if(s){const f=ficha;f.ordem=f.ordem||{};f.ordem[s.dataset.ordsel]=s.value;salvar();render()}});
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ordtab]');if(b){const f=ficha;f.ordem=f.ordem||{};f.ordem[b.dataset.ordtab]=b.dataset.ordval;salvar();render();return}
   if(e.target.closest('.dh')){e.preventDefault();e.stopPropagation()}},true);
 let arr=null;
@@ -1506,6 +1559,7 @@ window.addEventListener('pagehide',()=>{try{conn&&conn.open&&conn.send({tipo:'sa
 
 // aba Sessão dentro da ficha
 function renderSessao(){
+  const pl=$('salaPill');if(pl){const on=!!salaAtual;pl.classList.toggle('on',on);$('salaTxt').textContent=on?'Sala '+fmt(salaAtual):'Fora de sala'}
   const el=$('sessao');if(!el||!ficha)return;
   if(salaAtual&&salaFichaId===ficha.id){
     el.innerHTML=`<div class="lbl">Sala da sessão</div><p class="status ${statusSala.c}" id="stPlayer">${esc(statusSala.t)}</p><button id="btnSair">Sair da sala</button>`;
@@ -1517,6 +1571,7 @@ function renderSessao(){
   }
 }
 document.addEventListener('click',e=>{
+  if(e.target.closest('#salaPill')){$('salaPop').classList.toggle('hidden');renderSessao();return}
   const id=e.target.id;
   if(id==='btnEntrar'){const c=lerCodigo($('codigo').value);if(c.length!==6){stP('Digite o código de 6 letras/números que o mestre passou.','err');return}entrar(c,ficha.id)}
   if(id==='btnSair')sairDaSala();
