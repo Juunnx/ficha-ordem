@@ -93,6 +93,33 @@ details.shb summary span{text-decoration:underline dotted var(--dim);text-underl
 .si .shb small{font-size:11px;color:var(--dim);white-space:nowrap}.si .shb .htx{padding:6px 0 4px;font-size:12px;color:var(--mut);line-height:1.5}
 .si .srt{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--acc2);padding:8px 10px 2px}
 .si .sbt{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px 0}.si .sbt button{flex:1;font-size:12px;min-width:120px}
+.rel-sangue{--rc:#ef4444}.rel-morte{--rc:#94a3b8}.rel-conhecimento{--rc:#eab308}.rel-energia{--rc:#a78bfa}.rel-medo{--rc:#e5e7eb}.rel-variavel{--rc:#9b98ad}
+.rel-contemplacao{--rc:#b07a4f}.rel-transmissao{--rc:#22c55e}.rel-intencao{--rc:#f97316}.rel-assombracao{--rc:#7dd3fc}.rel-melodia{--rc:#2dd4bf}.rel-tinta{--rc:#f472b6}
+.rtopo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}.rtopo div{background:var(--in);border:1px solid var(--line);border-radius:8px;padding:6px;text-align:center}
+.rtopo span{display:block;font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:1px}.rtopo b{font-size:18px}
+.rcont{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-bottom:10px;flex-wrap:wrap}
+.rvis{display:flex;gap:4px}.rvis button{font-size:11px;padding:3px 9px}
+.rgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(112px,1fr));gap:8px}
+.rcard{background:var(--in);border:1px solid var(--line);border-radius:10px;overflow:hidden;cursor:pointer;display:flex;flex-direction:column;transition:transform .12s,border-color .12s}
+.rcard:hover{transform:translateY(-2px);border-color:var(--rc)}.rcard[data-acima]{opacity:.45}
+.rband{height:3px;background:var(--rc)}.rhd{display:flex;justify-content:space-between;align-items:center;padding:5px 7px 0;font-size:10px;color:var(--dim);gap:4px}
+.rci{border:1px solid var(--rc);color:var(--rc);border-radius:50%;min-width:20px;height:20px;display:flex;align-items:center;justify-content:center;font-size:11px}
+.rsym{height:74px;margin:6px 10px;background:var(--rc);-webkit-mask-position:center;mask-position:center;-webkit-mask-size:contain;mask-size:contain;-webkit-mask-repeat:no-repeat;mask-repeat:no-repeat}
+.rsym.vazio{background:none;color:var(--rc);opacity:.45;display:flex;align-items:center;justify-content:center}.rsym.vazio svg{width:44px;height:44px}
+.rnm{padding:5px 6px 8px;text-align:center;font-weight:600;font-size:12px;border-top:1px solid var(--line);line-height:1.25}
+.radd{align-items:center;justify-content:center;font-size:28px;color:var(--dim);border-style:dashed;min-height:140px}
+.rlin{display:flex;align-items:center;gap:10px;border:1px solid var(--line);border-left:3px solid var(--rc);border-radius:0 8px 8px 0;padding:6px 10px;margin-bottom:6px;cursor:pointer;background:var(--in)}
+.rlin b{flex:1;font-size:14px}.rlin span{font-size:11px;color:var(--dim);white-space:nowrap}.rlin .rlc{color:var(--mut)}
+.rsym.p{width:30px;height:30px;margin:0;flex-shrink:0}.rsym.p.vazio svg{width:26px;height:26px}
+.rpop{display:grid;grid-template-columns:150px minmax(0,1fr);gap:16px;border-top:3px solid var(--rc);padding-top:12px}
+.rpl{display:flex;flex-direction:column;align-items:center;gap:8px}.rsym.g{width:140px;height:160px;margin:0}.rsym.g.vazio svg{width:90px;height:90px}
+.rtags{display:flex;flex-wrap:wrap;gap:4px;justify-content:center}.rtags span{font-size:11px;border:1px solid var(--rc);color:var(--rc);border-radius:5px;padding:1px 7px}
+.rst{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px;background:var(--in);border-radius:8px;padding:8px 10px;margin-bottom:10px}.rst b{color:var(--dim);font-weight:500}
+.rtx{font-size:13px;line-height:1.6;color:var(--mut)}.rtx p{margin:0 0 8px}.rtx b{color:var(--rc)}
+.rbts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.rbts button{flex:1;font-size:12px;min-width:110px}.rbts button:disabled{opacity:.4}
+.rchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.rchip{border:1px solid var(--line);border-radius:6px;padding:2px 9px;font-size:12px;color:var(--mut);cursor:pointer}
+.rchip.on{background:var(--txt);color:var(--bg);border-color:var(--txt)}.rchip.on[class*="rel-"]{background:var(--rc);border-color:var(--rc);color:#111}
+@media (max-width:600px){.rpop{grid-template-columns:1fr}.rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .chave{border:1px dashed #4a4560;border-radius:8px;padding:10px;margin-bottom:12px}
 .hsec{display:flex;justify-content:space-between;align-items:baseline;gap:8px;font-size:11px;color:var(--dim);letter-spacing:1px;text-transform:uppercase;margin:14px 0 6px}
 .hsec:first-child{margin-top:0}.hsec span+span{text-transform:none;letter-spacing:0}
@@ -276,8 +303,9 @@ details.treino[open] summary{color:var(--txt)}
       </section>
       <section class="direita">
         <div class="card">
-          <div class="abas" id="abas"><span data-aba="hab" class="on">Habilidades</span><span class="off">Rituais</span><span class="off">Inventário</span><span data-aba="sessao">Sessão</span></div>
+          <div class="abas" id="abas"><span data-aba="hab" class="on">Habilidades</span><span data-aba="rit">Rituais</span><span class="off">Inventário</span><span data-aba="sessao">Sessão</span></div>
           <div id="aba-hab"></div>
+          <div id="aba-rit" class="hidden"></div>
           <div id="aba-sessao" class="hidden"><div id="sessao"></div>
           <p class="small" style="margin-top:14px;color:var(--dim)">Rituais e inventário chegam nas próximas etapas.</p></div>
         </div>
@@ -301,7 +329,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-15.26';
+const VERSAO='2026-12-16.1';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -463,10 +491,10 @@ const acharTrilha=n=>{const ls=TRILHAS.filter(t=>t.nome===n);const fc=(typeof fi
 
 // ---------- ficha ----------
 const novaFicha=()=>({id:crypto.randomUUID(),nome:'',jogador:'',imagem:'',classe:'',origens:['',''],trilha:'',patente:'Recruta',afinidade:'',nivel:1,nex:0,
-  atrib:{agi:1,for:1,int:1,pre:1,vig:1},vida:{atual:0,max:0,temp:0},pd:{atual:0,max:0,temp:0},bonus:{vida:0,pd:0,defesa:0,limite:0,desloc:0},limiteTemp:0,cena:{lesao:0,trauma:0},traumaPendente:false,histTestes:[],condicoes:[],lesoes:[],traumas:[],fim:'',pavor:0,pavorAbr:false,pericias:{},profissao:'',poderes:[],trilhaArq:'',caminho:'',ramos:null,aptAberta:false,prof:{simples:true,taticas:false,pesadas:false,leves:false,ppesadas:false},treino:{alvo:'',n:0},atualizado:Date.now()});
+  atrib:{agi:1,for:1,int:1,pre:1,vig:1},vida:{atual:0,max:0,temp:0},pd:{atual:0,max:0,temp:0},bonus:{vida:0,pd:0,defesa:0,limite:0,desloc:0},limiteTemp:0,cena:{lesao:0,trauma:0},traumaPendente:false,histTestes:[],condicoes:[],lesoes:[],traumas:[],fim:'',pavor:0,pavorAbr:false,pericias:{},profissao:'',poderes:[],rituais:[],trilhaArq:'',caminho:'',ramos:null,aptAberta:false,prof:{simples:true,taticas:false,pesadas:false,leves:false,ppesadas:false},treino:{alvo:'',n:0},atualizado:Date.now()});
 function normalizar(f){const n=novaFicha();f={...n,...f};f.atrib={...n.atrib,...(f.atrib||{})};
   if(!Array.isArray(f.origens))f.origens=['',''];while(f.origens.length<2)f.origens.push('');
-  f.vida={...n.vida,...(f.vida||{})};f.pd={...n.pd,...(f.pd||{})};f.bonus={...n.bonus,...(f.bonus||{})};f.cena={...n.cena,...(f.cena||{})};if(!Array.isArray(f.histTestes))f.histTestes=[];if(!Array.isArray(f.condicoes))f.condicoes=[];if(!Array.isArray(f.lesoes))f.lesoes=[];if(!Array.isArray(f.poderes))f.poderes=[];if(!f.pericias||typeof f.pericias!=='object')f.pericias={};if(!Array.isArray(f.traumas))f.traumas=[];f.prof={...n.prof,...(f.prof||{})};f.treino={...n.treino,...(f.treino||{})};return f}
+  f.vida={...n.vida,...(f.vida||{})};f.pd={...n.pd,...(f.pd||{})};f.bonus={...n.bonus,...(f.bonus||{})};f.cena={...n.cena,...(f.cena||{})};if(!Array.isArray(f.histTestes))f.histTestes=[];if(!Array.isArray(f.condicoes))f.condicoes=[];if(!Array.isArray(f.lesoes))f.lesoes=[];if(!Array.isArray(f.poderes))f.poderes=[];if(!Array.isArray(f.rituais))f.rituais=[];if(!f.pericias||typeof f.pericias!=='object')f.pericias={};if(!Array.isArray(f.traumas))f.traumas=[];f.prof={...n.prof,...(f.prof||{})};f.treino={...n.treino,...(f.treino||{})};return f}
 const KEY_LISTA='fichaOrdem.fichas',KEY_ABERTA='fichaOrdem.aberta';
 let fichas=[];
 try{fichas=(JSON.parse(localStorage.getItem(KEY_LISTA))||[]).map(normalizar)}catch{}
@@ -560,7 +588,7 @@ function render(){
         <p class="dica">Treino no interlúdio: precisa de alguém proficiente ou de um lugar próprio. 1 treino = 2 ações de interlúdio + teste (Luta ou Pontaria para armas, Atletismo para proteções). DT 20 para armas táticas e proteções leves, DT 25 para armas pesadas e proteções pesadas. Em 5/5 a proficiência é marcada sozinha. Uma coisa em treino por vez.</p>`
         :'<p class="dica">O personagem já tem todas as proficiências.</p>'}</div></details>`}</div>`);
   $('painel').innerHTML=P.join('');
-  renderPericias();renderHab();
+  renderPericias();renderHab();renderRit();
 
 }
 
@@ -799,7 +827,7 @@ function listaConds(){const f=ficha;
 
 // ---------- abas e perícias: eventos ----------
 function mostrarAba(a){abaAtual=a;document.querySelectorAll('#abas [data-aba]').forEach(x=>x.classList.toggle('on',x.dataset.aba===a));
-  $('aba-sessao').classList.toggle('hidden',a!=='sessao');$('aba-hab').classList.toggle('hidden',a!=='hab')}
+  $('aba-sessao').classList.toggle('hidden',a!=='sessao');$('aba-hab').classList.toggle('hidden',a!=='hab');$('aba-rit').classList.toggle('hidden',a!=='rit');if(a==='rit')renderRit()}
 $('abas').addEventListener('click',e=>{const a=e.target.closest('[data-aba]');if(a)mostrarAba(a.dataset.aba)});
 $('aba-pericias').addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-pord]')){perOrdem=perOrdem==='az'?'atr':'az';renderPericias();return}
@@ -840,7 +868,7 @@ async function destravar(ch,silencioso){chaveMsg='';
     const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
     const gz=await crypto.subtle.decrypt({name:'AES-GCM',iv},k,ct);
     const txt=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-    BIB=JSON.parse(txt);try{localStorage.setItem(KEY_CHAVE,norm)}catch(e){}
+    BIB=JSON.parse(txt);try{localStorage.setItem(KEY_CHAVE,norm)}catch(e){}setTimeout(()=>{if(typeof renderRit==='function')renderRit()},0);
   }catch(e){if(!silencioso)chaveMsg='Chave errada. Confira com o mestre.';else{try{localStorage.removeItem(KEY_CHAVE)}catch(e){}}}
   renderHab()}
 try{const c=localStorage.getItem(KEY_CHAVE);if(c)destravar(c,true)}catch(e){}
@@ -1002,6 +1030,75 @@ function abrirSelOrigem(idx){const f=ficha;selAberto=null;
   $('mCorpo').onclick=e=>{if(e.target.closest('[data-sonone]')){f.origens[idx]='';salvar();render();fecharModal();return}
     const es=e.target.closest('[data-soesc]');if(es){f.origens[idx]=es.dataset.soesc;salvar();render();fecharModal();return}
     const h=e.target.closest('[data-soab]');if(h){selAberto=selAberto===h.dataset.soab?null:h.dataset.soab;desenhar()}}}
+
+// ---------- rituais ----------
+let RITUAIS=[],SIMB=null,simbCarregando=false,ritFiltro={el:'',c:'',q:''};const simbURL={};
+fetch('dados/rituais.json').then(r=>r.json()).then(r=>{RITUAIS=r;renderRit()}).catch(()=>{});
+const ELK=e=>semAcento(e||'variavel').replace(/[^a-z]/g,'');
+const elDoRit=r=>(r.elementos&&r.elementos.length>1)?'variavel':ELK(r.elemento);
+const circTxt=c=>Number(c)===0?'M':String(c);
+function ritVista(){try{return localStorage.getItem('fichaOrdem.ritVista')||'cartas'}catch(e){return 'cartas'}}
+async function carregarSimbolos(){if(SIMB||simbCarregando||!BIB)return;simbCarregando=true;
+  try{const norm=localStorage.getItem(KEY_CHAVE);const buf=new Uint8Array(await (await fetch('dados/simbolos.enc')).arrayBuffer());
+    const salt=buf.slice(0,16),iv=buf.slice(16,28),ct=buf.slice(28);
+    const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm),'PBKDF2',false,['deriveKey']);
+    const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+    const gz=await crypto.subtle.decrypt({name:'AES-GCM',iv},k,ct);
+    SIMB=JSON.parse(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text());renderRit()}catch(e){}simbCarregando=false}
+function urlSimb(nome){if(!SIMB||!SIMB[nome])return null;if(!simbURL[nome]){const b=atob(SIMB[nome]),u=new Uint8Array(b.length);for(let i=0;i<b.length;i++)u[i]=b.charCodeAt(i);simbURL[nome]=URL.createObjectURL(new Blob([u],{type:'image/webp'}))}return simbURL[nome]}
+function simbHtml(nome,cls=''){const u=urlSimb(nome);return u?`<div class="rsym ${cls}" style="-webkit-mask-image:url(${u});mask-image:url(${u})"></div>`:`<div class="rsym vazio ${cls}"><svg viewBox="0 0 40 40" fill="none" stroke="currentColor" stroke-width="1.5"><circle cx="20" cy="20" r="15"/></svg></div>`}
+function circMax(f){const n=Number(f.nivel)||1;if(f.classe==='Ocultista')return n>=17?4:n>=11?3:n>=5?2:1;if(f.classe==='Sobrevivente')return (f.trilha==='Esotérico'&&n>=4)?1:0;return n>=15?3:n>=9?2:1}
+const CUSTO_C={0:0,1:1,2:3,3:6,4:10};
+function custoRit(r){return Number(r.custo!=null?r.custo:CUSTO_C[r.circulo])||0}
+function cartaRit(r,extra=''){const el=elDoRit(r);
+  return `<div class="rcard rel-${el}" data-rit="${esc(r.nome)}" ${extra}><div class="rband"></div><div class="rhd"><span>${esc(r.elemento||'Variável')}${extra.includes('fonte')?' · fonte':''}</span><span class="rci">${circTxt(r.circulo)}</span></div>${simbHtml(r.nome)}<div class="rnm">${esc(r.nome)}</div></div>`}
+function renderRit(){const el=$('aba-rit');if(!el||!ficha)return;const f=ficha,E=editando(),c=calc(f),vis=ritVista();
+  if(BIB&&!SIMB&&abaAtual==='rit')carregarSimbolos();
+  const dt=10+c.limite+Number(f.atrib.pre||0),cm=circMax(f),n=Number(f.nivel)||1;
+  const meus=(f.rituais||[]).map(x=>({x,r:RITUAIS.find(r=>r.nome===x.nome)})).filter(o=>o.r);
+  const daCl=meus.filter(o=>!o.x.fonte).length,deFo=meus.filter(o=>o.x.fonte).length,limFo=Math.max(0,Number(f.atrib.int)||0)+2;
+  let h=`<div class="rtopo"><div><span>DT dos rituais</span><b>${dt}</b></div><div><span>Círculo máx.</span><b>${cm?cm+'º':'—'}</b></div><div><span>Limite PD</span><b>${c.limite}</b></div></div>
+    <div class="rcont"><span>${f.classe==='Ocultista'?`Da classe ${daCl} de ${3+n-1}`:`Da classe ${daCl}`} · De fontes ${deFo} de ${limFo}</span><span class="rvis"><button data-rvis="cartas" class="${vis==='cartas'?'on':''}">Cartas</button><button data-rvis="lista" class="${vis==='lista'?'on':''}">Lista</button></span></div>`;
+  meus.sort((a,b)=>(Number(a.r.circulo)||9)-(Number(b.r.circulo)||9)||a.r.nome.localeCompare(b.r.nome,'pt'));
+  if(vis==='cartas')h+=`<div class="rgrid">${meus.map(o=>cartaRit(o.r,o.x.fonte?'data-fonte="1"':'')).join('')}<div class="rcard radd" data-radd>+</div></div>`;
+  else h+=meus.map(o=>{const r=o.r,e=elDoRit(r);return `<div class="rlin rel-${e}" data-rit="${esc(r.nome)}">${simbHtml(r.nome,'p')}<b>${esc(r.nome)}</b><span>${esc(r.elemento||'Variável')}${o.x.fonte?' · fonte':''}</span><span class="rlc">${circTxt(r.circulo)}º · ${custoRit(r)} PD</span></div>`}).join('')+`<button class="hadd" data-radd>+ Adicionar ritual</button>`;
+  if(!meus.length)h+='<p class="small" style="margin-top:8px">Nenhum ritual ainda.</p>';
+  if(!BIB)h+='<p class="small" style="margin-top:10px;color:var(--dim)">Símbolos e textos aparecem com a chave da mesa (aba Habilidades).</p>';
+  else if(!SIMB)h+='<p class="small" style="margin-top:10px;color:var(--dim)">Carregando os símbolos…</p>';
+  el.innerHTML=h}
+function detalheRit(r,{modo='ficha',fonteSel=false}={}){const f=ficha,c=calc(f),el=elDoRit(r),txt=BIB&&(BIB.rituais.find(x=>x.nome===r.nome)||{}).texto,base=custoRit(r);
+  const st=[['Execução',r.execucao],['Alcance',r.alcance],['Alvo',r.alvo],['Área',r.area],['Efeito',r.efeito],['Duração',r.duracao],['Resistência',r.resistencia]].filter(x=>x[1]);
+  let bts='';
+  if(modo==='ficha'){const formas=[['Conjurar',base,'']];if(r.discente)formas.push(['Discente',base+Number(r.discente),'d']);if(r.verdadeiro)formas.push(['Verdadeiro',base+Number(r.verdadeiro),'v']);
+    bts=`<div class="rbts">${formas.map(([l,cu,k])=>`<button data-conj="${cu}" ${cu>c.limite?'disabled title="Passa do seu Limite de PD"':''}>${l} · ${cu} PD</button>`).join('')}</div>${editando()?'<button class="hrm" data-rrm style="margin-top:8px">Remover da ficha</button>':''}<p class="small" id="rmsg" style="margin:6px 0 0"></p>`}
+  else{const ja=(f.rituais||[]).some(x=>x.nome===r.nome);bts=ja?'<p class="small ok">Já está na ficha.</p>':`<div class="rbts"><button data-radc="0">Adicionar (da classe)</button><button data-radc="1">Adicionar (de fonte)</button></div><p class="small" style="margin:6px 0 0">Ritual de fonte: ao transcender, perde PD máximo igual ao círculo (${circTxt(r.circulo)}). Ajuste no bônus de PD.</p>`}
+  return `<div class="rpop rel-${el}"><div class="rpl">${simbHtml(r.nome,'g')}<div class="rtags"><span>${esc(r.elemento||'Variável')}</span><span>${Number(r.circulo)===0?'Manifestação':circTxt(r.circulo)+'º círculo'}</span><span>${base} PD</span></div></div>
+    <div class="rpr"><div class="rst">${st.map(([a,b])=>`<b>${a}</b><span>${esc(b)}</span>`).join('')}</div>
+    ${txt?`<div class="rtx"><p>${mdTxt(txt)}</p></div>`:'<p class="small">Texto com a chave da mesa.</p>'}${!txt&&(r.discente||r.verdadeiro)?`<p class="small">${r.discente?'Discente: +'+r.discente+' PD. ':''}${r.verdadeiro?'Verdadeiro: +'+r.verdadeiro+' PD.':''}</p>`:''}
+    <p class="small" style="color:var(--dim)">${esc(r.fonte||'')}</p>${bts}</div></div>`}
+function abrirRit(nome){const r=RITUAIS.find(x=>x.nome===nome);if(!r)return;const f=ficha;
+  caixa(r.nome,detalheRit(r));$('modal').querySelector('.mcaixa,.caixa,#mCaixa')&&0;
+  $('mCorpo').onclick=e=>{const b=e.target.closest('[data-conj]');if(b){const cu=Number(b.dataset.conj);if(!gastarPD(f,cu)){$('rmsg').textContent='Sem PD suficiente.';$('rmsg').className='small err';return}salvar();render();$('rmsg').textContent=`Gastou ${cu} PD. PD agora: ${f.pd.atual}${f.pd.temp?' (+'+f.pd.temp+' temp.)':''}.`;$('rmsg').className='small ok';return}
+    if(e.target.closest('[data-rrm]')){f.rituais=f.rituais.filter(x=>x.nome!==r.nome);salvar();render();fecharModal()}}}
+function abrirAddRit(){const f=ficha;let sel=null;
+  const desenhar=()=>{const q=semAcento(ritFiltro.q);let ls=RITUAIS.filter(r=>(!ritFiltro.el||elDoRit(r)===ritFiltro.el)&&(ritFiltro.c===''||String(r.circulo)===ritFiltro.c)&&(!q||semAcento(r.nome).includes(q)));
+    ls.sort((a,b)=>((Number(a.circulo)||9)-(Number(b.circulo)||9))||a.nome.localeCompare(b.nome,'pt'));const cm=circMax(f);
+    $('raLista').innerHTML=sel?`<button data-ravolta style="margin-bottom:8px">‹ Voltar</button>`+detalheRit(sel,{modo:'add'})
+      :`<div class="rgrid add">${ls.slice(0,120).map(r=>cartaRit(r,(Number(r.circulo)>cm&&Number(r.circulo)!==0)?'data-acima="1"':'')).join('')}</div>${ls.length>120?'<p class="small">Mostrando 120. Use a busca ou os filtros.</p>':''}${ls.length?'':'<p class="small">Nada encontrado.</p>'}`};
+  const ELS=[['','Todos'],['sangue','Sangue'],['morte','Morte'],['conhecimento','Conhecimento'],['energia','Energia'],['medo','Medo'],['variavel','Variável']];
+  caixa('Adicionar ritual',`<input id="raBusca" placeholder="Buscar ritual" value="${esc(ritFiltro.q)}">
+    <div class="rchips">${ELS.map(([k,l])=>`<span class="rchip ${k?'rel-'+k:''} ${ritFiltro.el===k?'on':''}" data-rfel="${k}">${l}</span>`).join('')}</div>
+    <div class="rchips">${[['','Todos'],['1','1º'],['2','2º'],['3','3º'],['4','4º'],['0','M']].map(([k,l])=>`<span class="rchip ${ritFiltro.c===k?'on':''}" data-rfc="${k}">${l}</span>`).join('')}</div>
+    <div id="raLista" style="margin-top:8px"></div>`);
+  $('raBusca').oninput=()=>{ritFiltro.q=$('raBusca').value;sel=null;desenhar()};desenhar();
+  $('mCorpo').onclick=e=>{const t=e.target;const fe=t.closest('[data-rfel]');if(fe){ritFiltro.el=fe.dataset.rfel;abrirAddRit();return}
+    const fc=t.closest('[data-rfc]');if(fc){ritFiltro.c=fc.dataset.rfc;abrirAddRit();return}
+    if(t.closest('[data-ravolta]')){sel=null;desenhar();return}
+    const ad=t.closest('[data-radc]');if(ad&&sel){f.rituais.push({nome:sel.nome,fonte:ad.dataset.radc==='1'});salvar();render();sel=null;desenhar();return}
+    const cd=t.closest('[data-rit]');if(cd){sel=RITUAIS.find(r=>r.nome===cd.dataset.rit);desenhar();$('mCorpo').scrollTop=0}}}
+$('aba-rit').addEventListener('click',e=>{const t=e.target;const v=t.closest('[data-rvis]');if(v){try{localStorage.setItem('fichaOrdem.ritVista',v.dataset.rvis)}catch(x){}renderRit();return}
+  if(t.closest('[data-radd]')){abrirAddRit();return}
+  const c=t.closest('[data-rit]');if(c)abrirRit(c.dataset.rit)});
 // ---------- conexão player ----------
 const KEY_SALA='fichaOrdem.sala';
 let peerP=null,conn=null,salaAtual=null,salaFichaId=null,tentarDeNovo=null,ping=null,statusSala={t:'',c:''};
