@@ -136,7 +136,7 @@ details.iit{border:1px solid var(--line);border-radius:8px;margin-bottom:6px;bac
 .iqtd{display:flex;gap:3px}.iqtd button{padding:0 8px;font-size:13px}
 details.iaj{margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:6px 10px}details.iaj summary{cursor:pointer;font-size:12px;color:var(--mut)}details.iaj label{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:6px}details.iaj input[type=checkbox]{width:auto}
 .rcard.rabert{grid-column:1/-1;cursor:default;border-color:var(--rc)}.rcard.rabert:hover{transform:none}.rfech{cursor:pointer;padding:6px 10px 0}.rcorpo{padding:6px 12px 12px}
-.rabnm{font-size:16px;font-weight:700;margin:2px 0 8px}.rabnm small{display:block;font-size:11px;font-weight:400;color:var(--dim)}
+.rabnm{font-size:16px;font-weight:700;margin:2px 0 8px;cursor:pointer}.rabnm small{display:block;font-size:11px;font-weight:400;color:var(--dim)}
 .rabert .rpop,.rlcorpo .rpop{border-top:none;padding-top:0;grid-template-columns:130px minmax(0,1fr)}.rabert .rsym.g,.rlcorpo .rsym.g{width:120px;height:140px}
 .rlcorpo{border:1px solid var(--line);border-top:none;border-left:3px solid var(--rc);border-radius:0 0 8px 0;padding:10px;margin:-7px 0 8px;background:var(--in)}
 @media (max-width:1300px){.rabert .rpop,.rlcorpo .rpop{grid-template-columns:1fr}}
@@ -357,7 +357,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-16.13';
+const VERSAO='2026-12-16.14';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1120,7 +1120,7 @@ function renderRit(){const el=$('aba-rit');if(!el||!ficha)return;const f=ficha,E
   if(RH.pend.length)h+=RH.pend.map((s,i)=>`<div class="rpend"><span><b>${esc(s.hab)}</b> te dá ${s.m.tipo==='escolha'?'um ritual à escolha':esc(s.m.desc)}.</span><button data-rpend="${i}">Escolher</button></div>`).join('');
   const ehAb=o=>ritAberto&&ritAberto.nome===o.r.nome&&(o.vers?(o.vers.includes(ritAberto.el)||(!ritAberto.el&&o.vers.includes(''))):(ritAberto.el||'')===(o.r._el||''));
   if(ritAberto&&!meus.some(ehAb))ritAberto=null;
-  const aberta=o=>{const r=vistaRit(ritObj(o.r.nome),ritAberto.el),e=elDoRit(r);return `<div class="rcard rabert rel-${e}"><div class="rband"></div><div class="rhd rfech" data-rfechar><span>${esc(r.elemento||'Ritual')} · ${Number(r.circulo)===0?'manifestação':circTxt(r.circulo)+'º círculo'} · ${custoRit(r)} PD</span><span>▾ fechar</span></div><div class="rcorpo"><div class="rabnm">${esc(nomeRitEl(r.nome,r._el))}${o.x.hab?`<small>${esc(o.x.hab)}</small>`:''}</div>${corpoRitAberto(o.r.nome,ritAberto.el)}</div></div>`};
+  const aberta=o=>{const r=vistaRit(ritObj(o.r.nome),ritAberto.el),e=elDoRit(r);return `<div class="rcard rabert rel-${e}"><div class="rband" data-rfechar></div><div class="rhd rfech" data-rfechar><span>${esc(r.elemento||'Ritual')} · ${Number(r.circulo)===0?'manifestação':circTxt(r.circulo)+'º círculo'} · ${custoRit(r)} PD</span></div><div class="rcorpo"><div class="rabnm" data-rfechar>${esc(nomeRitEl(r.nome,r._el))}${o.x.hab?`<small>${esc(o.x.hab)}</small>`:''}</div>${corpoRitAberto(o.r.nome,ritAberto.el)}</div></div>`};
   if(vis==='cartas')h+=`<div class="rgrid">${meus.map(o=>ehAb(o)?aberta(o):cartaRit(o.r,o.x.fonte?'data-fonte="1"':'',{bonus:!!(o.bon&&o.bon.length),hab:o.x.hab?o.x.hab:'',vers:o.vers})).join('')}<div class="rcard radd" data-radd>+</div></div>`;
   else h+=meus.map(o=>{const r=o.r,e=elDoRit(r);return `<div class="rlin rel-${e}" data-rit="${esc(r.nome)}" data-rel="${esc(r._el||'')}">${simbHtml(r.nome,'p',r._el)}<b>${esc(o.vers&&o.vers.filter(Boolean).length>1?r.nome+' ('+o.vers.filter(Boolean).join(', ')+')':nomeRitEl(r.nome,r._el))}${o.bon&&o.bon.length?' <span class="rbon"><svg viewBox="0 0 12 12"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>':''}</b><span>${esc(r.elemento||'Ritual')}${o.x.fonte?' · fonte':''}${o.x.hab?' · '+esc(o.x.hab):''}</span><span class="rlc">${circTxt(r.circulo)}º · ${custoRit(r)} PD</span></div>${ehAb(o)?`<div class="rlcorpo rel-${e}">${corpoRitAberto(o.r.nome,ritAberto.el)}</div>`:''}`}).join('')+`<button class="hadd" data-radd>+ Adicionar ritual</button>`;
   if(!meus.length)h+='<p class="small" style="margin-top:8px">Nenhum ritual ainda.</p>';
