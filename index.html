@@ -117,7 +117,7 @@ details.shb summary span{text-decoration:underline dotted var(--dim);text-underl
 .rst{display:grid;grid-template-columns:auto 1fr;gap:3px 12px;font-size:13px;background:var(--in);border-radius:8px;padding:8px 10px;margin-bottom:10px}.rst b{color:var(--dim);font-weight:500}
 .rtx{font-size:13px;line-height:1.6;color:var(--mut)}.rtx p{margin:0 0 8px}.rtx b{color:var(--rc)}
 .rbts{display:flex;gap:6px;flex-wrap:wrap;margin-top:10px}.rbts button{flex:1;font-size:12px;min-width:110px}.rbts button:disabled{opacity:.4}
-.rbon{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:50%;background:var(--rc,var(--acc));color:#111;font-weight:700;font-size:13px;line-height:1}
+.rbon{display:inline-flex;align-items:center;justify-content:center;width:20px;height:20px;border-radius:50%;background:var(--rc,var(--acc));color:#111;flex-shrink:0;vertical-align:middle}.rbon svg{width:12px;height:12px;display:block}
 .rnm small{display:block;font-weight:400;font-size:10px;color:var(--dim);margin-top:2px}
 .rpend{display:flex;align-items:center;justify-content:space-between;gap:8px;border:1px dashed var(--acc);border-radius:8px;padding:7px 10px;margin-bottom:8px;font-size:12px;color:var(--mut)}.rpend button{font-size:12px;padding:3px 10px}
 .rhab{border:1px solid var(--line);border-radius:8px;padding:8px 10px;margin-bottom:10px;font-size:12px;color:var(--mut);line-height:1.5}.rhab p{margin:4px 0 0}
@@ -335,7 +335,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-16.2';
+const VERSAO='2026-12-16.3';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1057,7 +1057,7 @@ function circMax(f){const n=Number(f.nivel)||1;if(f.classe==='Ocultista')return 
 const CUSTO_C={0:0,1:1,2:3,3:6,4:10};
 function custoRit(r){return Number(r.custo!=null?r.custo:CUSTO_C[r.circulo])||0}
 function cartaRit(r,extra='',o={}){const el=elDoRit(r);
-  return `<div class="rcard rel-${el}" data-rit="${esc(r.nome)}" ${extra}><div class="rband"></div><div class="rhd"><span>${esc(r.elemento||'Ritual')}${extra.includes('fonte')?' · fonte':''}</span><span style="display:flex;gap:3px;align-items:center">${o.bonus?'<span class="rbon" title="Bônus de habilidade">+</span>':''}<span class="rci">${circTxt(r.circulo)}</span></span></div>${simbHtml(r.nome)}<div class="rnm">${esc(r.nome)}${o.hab?`<small>${esc(o.hab)}</small>`:''}</div></div>`}
+  return `<div class="rcard rel-${el}" data-rit="${esc(r.nome)}" ${extra}><div class="rband"></div><div class="rhd"><span>${esc(r.elemento||'Ritual')}${extra.includes('fonte')?' · fonte':''}</span><span style="display:flex;gap:3px;align-items:center">${o.bonus?'<span class="rbon" title="Bônus de habilidade"><svg viewBox="0 0 12 12"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>':''}<span class="rci">${circTxt(r.circulo)}</span></span></div>${simbHtml(r.nome)}<div class="rnm">${esc(r.nome)}${o.hab?`<small>${esc(o.hab)}</small>`:''}</div></div>`}
 function renderRit(){const el=$('aba-rit');if(!el||!ficha)return;const f=ficha,E=editando(),c=calc(f),vis=ritVista();
   if(BIB&&!SIMB&&abaAtual==='rit')carregarSimbolos();
   const dt=10+c.limite+Number(f.atrib.pre||0),cm=circMax(f),n=Number(f.nivel)||1;
@@ -1069,7 +1069,7 @@ function renderRit(){const el=$('aba-rit');if(!el||!ficha)return;const f=ficha,E
   meus.sort((a,b)=>(Number(a.r.circulo)||9)-(Number(b.r.circulo)||9)||a.r.nome.localeCompare(b.r.nome,'pt'));
   if(RH.pend.length)h+=RH.pend.map((s,i)=>`<div class="rpend"><span><b>${esc(s.hab)}</b> te dá ${s.m.tipo==='escolha'?'um ritual à escolha':esc(s.m.desc)}.</span><button data-rpend="${i}">Escolher</button></div>`).join('');
   if(vis==='cartas')h+=`<div class="rgrid">${meus.map(o=>cartaRit(o.r,o.x.fonte?'data-fonte="1"':'',{bonus:!!(o.bon&&o.bon.length),hab:o.x.hab?o.x.hab:''})).join('')}<div class="rcard radd" data-radd>+</div></div>`;
-  else h+=meus.map(o=>{const r=o.r,e=elDoRit(r);return `<div class="rlin rel-${e}" data-rit="${esc(r.nome)}">${simbHtml(r.nome,'p')}<b>${esc(r.nome)}${o.bon&&o.bon.length?' <span class="rbon">+</span>':''}</b><span>${esc(r.elemento||'Ritual')}${o.x.fonte?' · fonte':''}${o.x.hab?' · '+esc(o.x.hab):''}</span><span class="rlc">${circTxt(r.circulo)}º · ${custoRit(r)} PD</span></div>`}).join('')+`<button class="hadd" data-radd>+ Adicionar ritual</button>`;
+  else h+=meus.map(o=>{const r=o.r,e=elDoRit(r);return `<div class="rlin rel-${e}" data-rit="${esc(r.nome)}">${simbHtml(r.nome,'p')}<b>${esc(r.nome)}${o.bon&&o.bon.length?' <span class="rbon"><svg viewBox="0 0 12 12"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>':''}</b><span>${esc(r.elemento||'Ritual')}${o.x.fonte?' · fonte':''}${o.x.hab?' · '+esc(o.x.hab):''}</span><span class="rlc">${circTxt(r.circulo)}º · ${custoRit(r)} PD</span></div>`}).join('')+`<button class="hadd" data-radd>+ Adicionar ritual</button>`;
   if(!meus.length)h+='<p class="small" style="margin-top:8px">Nenhum ritual ainda.</p>';
   if(!BIB)h+='<p class="small" style="margin-top:10px;color:var(--dim)">Símbolos e textos aparecem com a chave da mesa (aba Habilidades).</p>';
   else if(!SIMB)h+='<p class="small" style="margin-top:10px;color:var(--dim)">Carregando os símbolos…</p>';
