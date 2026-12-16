@@ -419,7 +419,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-16.23';
+const VERSAO='2026-12-16.24';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -958,7 +958,7 @@ $('aba-pericias').addEventListener('change',e=>{const t=e.target;
   if(t.dataset.pgsel){const n=t.dataset.pgsel,p=ficha.pericias[n]||(ficha.pericias[n]={g:0,x:0});p.g=Number(t.value)||0;salvar();renderPericias();return}
   if(t.dataset.patr){const n=t.dataset.patr,p=ficha.pericias[n]||(ficha.pericias[n]={g:0,x:0});if(t.value===t.dataset.base)delete p.a;else p.a=t.value;salvar();renderPericias();return}
   if(t.dataset.pextra){const n=t.dataset.pextra,p=ficha.pericias[n]||(ficha.pericias[n]={g:0,x:0});p.x=parseInt(t.value)||0;salvar();renderPericias()}});
-mostrarAbas();
+setTimeout(mostrarAbas);
 
 // ---------- habilidades ----------
 const TXT_VERS='No nível 10, escolha entre um poder da sua classe ou o primeiro poder de outra trilha da sua classe.';
