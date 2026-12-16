@@ -316,7 +316,7 @@ details.treino[open] summary{color:var(--txt)}
 .abas .pbtn{font-size:12px;padding:3px 10px;border-color:var(--acc);color:var(--acc2,#c4b5fd)}.abas .pbtn.x{border-color:transparent;color:var(--dim);font-size:15px;padding:2px 8px}
 .divisor{height:14px;display:flex;align-items:center;justify-content:center;cursor:row-resize;touch-action:none}.divisor i{width:54px;height:4px;border-radius:4px;background:#4a4560}.divisor:hover i{background:var(--acc)}
 @media (min-width:1201px){
- .sheet{grid-template-columns:330px 360px minmax(0,1fr)}
+ .sheet{grid-template-columns:330px var(--wc,360px) minmax(0,1fr)}
  .ident{grid-template-columns:repeat(2,minmax(0,1fr))}
  .sheet{min-height:calc(100vh - var(--topo,120px) - 12px);align-items:stretch}
  #painel>.card:last-child{margin-bottom:0}
@@ -343,6 +343,8 @@ details.treino[open] summary{color:var(--txt)}
 .tool b{color:var(--txt);font-size:15px;margin-left:3px}.tool .sp{flex:1}
 .ordsel{display:inline-flex;align-items:center;gap:6px;font-size:11px;color:var(--dim);text-transform:uppercase;letter-spacing:1px}.ordsel select{font-size:12px;padding:3px 6px;text-transform:none;letter-spacing:0;width:auto}
 .ordbar{justify-content:flex-end}
+.vdiv{display:none}
+@media (min-width:1201px){.sheet .direita{position:relative}.vdiv{display:flex;position:absolute;left:-12px;top:0;bottom:0;width:10px;align-items:center;justify-content:center;cursor:col-resize;touch-action:none;z-index:2}.vdiv i{width:4px;height:54px;border-radius:4px;background:#4a4560}.vdiv:hover i,.vdiv.on i{background:var(--acc)}}
 </style>
 </head>
 <body>
@@ -383,6 +385,7 @@ details.treino[open] summary{color:var(--txt)}
         <div class="card"><div class="lbl" style="margin-bottom:8px">Perícias</div><div id="aba-pericias"></div></div>
       </section>
       <section class="direita" id="direita">
+        <div class="vdiv" id="vdiv" title="Arraste para ajustar a largura"><i></i></div>
         <div class="card pane" id="paneA">
           <div class="abas" id="abas"><span data-aba="hab">Habilidades</span><span data-aba="rit">Rituais</span><span data-aba="inv">Inventário</span><span data-aba="rel">Relações</span><span class="sp"></span><button id="btnDividir" class="pbtn" title="Ver duas abas ao mesmo tempo">Dividir</button></div>
           <div class="pbody" id="bodyA">
@@ -417,7 +420,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-16.25';
+const VERSAO='2026-12-16.26';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -926,8 +929,15 @@ function listaConds(){const f=ficha;
 const ABAS=['hab','rit','inv','rel'];let abaA='hab',abaB=null,divA=.5;
 try{const s=JSON.parse(localStorage.getItem('fichaOrdem.abas')||'{}');if(ABAS.includes(s.a))abaA=s.a;if(ABAS.includes(s.b)&&s.b!==abaA)abaB=s.b;if(s.d>=.2&&s.d<=.8)divA=s.d}catch(e){}
 const MQL=matchMedia('(min-width:1201px)');
-function ajTopo(){const s=$('fichaCorpo');if(!s||s.offsetParent===null)return;document.documentElement.style.setProperty('--topo',(s.getBoundingClientRect().top+scrollY)+'px')}
+function ajTopo(){if(typeof aplLarg==='function')aplLarg();const s=$('fichaCorpo');if(!s||s.offsetParent===null)return;document.documentElement.style.setProperty('--topo',(s.getBoundingClientRect().top+scrollY)+'px')}
 addEventListener('resize',ajTopo);
+let larCentro=360;try{const w=Number(localStorage.getItem('fichaOrdem.wc'));if(w>=300&&w<=900)larCentro=w}catch(e){}
+function aplLarg(){const s=$('fichaCorpo');if(!s||!s.clientWidth){document.documentElement.style.setProperty('--wc',larCentro+'px');return}const max=Math.max(300,Math.min(900,(s?s.clientWidth:1400)-330-28-380));document.documentElement.style.setProperty('--wc',Math.max(300,Math.min(max,larCentro))+'px')}
+aplLarg();addEventListener('resize',aplLarg);
+$('vdiv').addEventListener('pointerdown',e=>{e.preventDefault();const d=$('vdiv');d.setPointerCapture(e.pointerId);d.classList.add('on');const x0=e.clientX,w0=document.querySelector('.sheet .centro').offsetWidth;
+  const mv=ev=>{const s=$('fichaCorpo'),max=Math.max(300,Math.min(900,s.clientWidth-330-28-380));larCentro=Math.max(300,Math.min(max,w0+ev.clientX-x0));aplLarg()};
+  const up=()=>{d.classList.remove('on');d.removeEventListener('pointermove',mv);d.removeEventListener('pointerup',up);try{localStorage.setItem('fichaOrdem.wc',larCentro)}catch(e){}};
+  d.addEventListener('pointermove',mv);d.addEventListener('pointerup',up)});
 function abaBef(){return MQL.matches?abaB:null}
 function abaVisivel(t){return t===abaA||t===abaBef()}
 function mostrarAbas(){const B=abaBef();abaAtual=abaA;
