@@ -135,6 +135,11 @@ details.iit{border:1px solid var(--line);border-radius:8px;margin-bottom:6px;bac
 .iright{display:flex;gap:6px;align-items:center;flex-shrink:0}.iest{font-size:11px;border-radius:5px;padding:1px 7px;background:#2c2050;color:#d8ccff}.iest.off{background:none;color:var(--dim)}
 .iqtd{display:flex;gap:3px}.iqtd button{padding:0 8px;font-size:13px}
 details.iaj{margin-top:10px;border:1px solid var(--line);border-radius:8px;padding:6px 10px}details.iaj summary{cursor:pointer;font-size:12px;color:var(--mut)}details.iaj label{display:flex;align-items:center;gap:8px;font-size:13px;margin-top:6px}details.iaj input[type=checkbox]{width:auto}
+.rcard.rabert{grid-column:1/-1;cursor:default;border-color:var(--rc)}.rcard.rabert:hover{transform:none}.rfech{cursor:pointer;padding:6px 10px 0}.rcorpo{padding:6px 12px 12px}
+.rabnm{font-size:16px;font-weight:700;margin:2px 0 8px}.rabnm small{display:block;font-size:11px;font-weight:400;color:var(--dim)}
+.rabert .rpop,.rlcorpo .rpop{border-top:none;padding-top:0;grid-template-columns:130px minmax(0,1fr)}.rabert .rsym.g,.rlcorpo .rsym.g{width:120px;height:140px}
+.rlcorpo{border:1px solid var(--line);border-top:none;border-left:3px solid var(--rc);border-radius:0 0 8px 0;padding:10px;margin:-7px 0 8px;background:var(--in)}
+@media (max-width:1300px){.rabert .rpop,.rlcorpo .rpop{grid-template-columns:1fr}}
 .rchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.rchip{border:1px solid var(--line);border-radius:6px;padding:2px 9px;font-size:12px;color:var(--mut);cursor:pointer}
 .rchip.on{background:var(--txt);color:var(--bg);border-color:var(--txt)}.rchip.on[class*="rel-"]{background:var(--rc);border-color:var(--rc);color:#111}
 @media (max-width:600px){.rpop{grid-template-columns:1fr}.rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -348,7 +353,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-16.11';
+const VERSAO='2026-12-16.12';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1109,8 +1114,11 @@ function renderRit(){const el=$('aba-rit');if(!el||!ficha)return;const f=ficha,E
   meus.sort((a,b)=>(Number(a.r.circulo)||9)-(Number(b.r.circulo)||9)||a.r.nome.localeCompare(b.r.nome,'pt'));
   h+=pendEl.map(o=>`<div class="rpend"><span>Escolha o elemento de <b>${esc(o.r.nome)}</b>${o.x.hab?' (de '+esc(o.x.hab)+')':''}.</span><button data-rpel="${esc(o.r.nome)}" data-rhb="${o.x.hab?1:''}">Escolher</button></div>`).join('');
   if(RH.pend.length)h+=RH.pend.map((s,i)=>`<div class="rpend"><span><b>${esc(s.hab)}</b> te dá ${s.m.tipo==='escolha'?'um ritual à escolha':esc(s.m.desc)}.</span><button data-rpend="${i}">Escolher</button></div>`).join('');
-  if(vis==='cartas')h+=`<div class="rgrid">${meus.map(o=>cartaRit(o.r,o.x.fonte?'data-fonte="1"':'',{bonus:!!(o.bon&&o.bon.length),hab:o.x.hab?o.x.hab:'',vers:o.vers})).join('')}<div class="rcard radd" data-radd>+</div></div>`;
-  else h+=meus.map(o=>{const r=o.r,e=elDoRit(r);return `<div class="rlin rel-${e}" data-rit="${esc(r.nome)}" data-rel="${esc(r._el||'')}">${simbHtml(r.nome,'p',r._el)}<b>${esc(o.vers&&o.vers.filter(Boolean).length>1?r.nome+' ('+o.vers.filter(Boolean).join(', ')+')':nomeRitEl(r.nome,r._el))}${o.bon&&o.bon.length?' <span class="rbon"><svg viewBox="0 0 12 12"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>':''}</b><span>${esc(r.elemento||'Ritual')}${o.x.fonte?' · fonte':''}${o.x.hab?' · '+esc(o.x.hab):''}</span><span class="rlc">${circTxt(r.circulo)}º · ${custoRit(r)} PD</span></div>`}).join('')+`<button class="hadd" data-radd>+ Adicionar ritual</button>`;
+  const ehAb=o=>ritAberto&&ritAberto.nome===o.r.nome&&(o.vers?(o.vers.includes(ritAberto.el)||(!ritAberto.el&&o.vers.includes(''))):(ritAberto.el||'')===(o.r._el||''));
+  if(ritAberto&&!meus.some(ehAb))ritAberto=null;
+  const aberta=o=>{const r=vistaRit(ritObj(o.r.nome),ritAberto.el),e=elDoRit(r);return `<div class="rcard rabert rel-${e}"><div class="rband"></div><div class="rhd rfech" data-rfechar><span>${esc(r.elemento||'Ritual')} · ${Number(r.circulo)===0?'manifestação':circTxt(r.circulo)+'º círculo'} · ${custoRit(r)} PD</span><span>▾ fechar</span></div><div class="rcorpo"><div class="rabnm">${esc(nomeRitEl(r.nome,r._el))}${o.x.hab?`<small>${esc(o.x.hab)}</small>`:''}</div>${corpoRitAberto(o.r.nome,ritAberto.el)}</div></div>`};
+  if(vis==='cartas')h+=`<div class="rgrid">${meus.map(o=>ehAb(o)?aberta(o):cartaRit(o.r,o.x.fonte?'data-fonte="1"':'',{bonus:!!(o.bon&&o.bon.length),hab:o.x.hab?o.x.hab:'',vers:o.vers})).join('')}<div class="rcard radd" data-radd>+</div></div>`;
+  else h+=meus.map(o=>{const r=o.r,e=elDoRit(r);return `<div class="rlin rel-${e}" data-rit="${esc(r.nome)}" data-rel="${esc(r._el||'')}">${simbHtml(r.nome,'p',r._el)}<b>${esc(o.vers&&o.vers.filter(Boolean).length>1?r.nome+' ('+o.vers.filter(Boolean).join(', ')+')':nomeRitEl(r.nome,r._el))}${o.bon&&o.bon.length?' <span class="rbon"><svg viewBox="0 0 12 12"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>':''}</b><span>${esc(r.elemento||'Ritual')}${o.x.fonte?' · fonte':''}${o.x.hab?' · '+esc(o.x.hab):''}</span><span class="rlc">${circTxt(r.circulo)}º · ${custoRit(r)} PD</span></div>${ehAb(o)?`<div class="rlcorpo rel-${e}">${corpoRitAberto(o.r.nome,ritAberto.el)}</div>`:''}`}).join('')+`<button class="hadd" data-radd>+ Adicionar ritual</button>`;
   if(!meus.length)h+='<p class="small" style="margin-top:8px">Nenhum ritual ainda.</p>';
   if(!BIB)h+='<p class="small" style="margin-top:10px;color:var(--dim)">Símbolos e textos aparecem com a chave da mesa (aba Habilidades).</p>';
   else if(!SIMB)h+='<p class="small" style="margin-top:10px;color:var(--dim)">Carregando os símbolos…</p>';
@@ -1128,14 +1136,11 @@ function detalheRit(r,{modo='ficha',fonteSel=false,hab=null}={}){const f=ficha,c
     <div class="rpr"><div class="rst">${st.map(([a,b])=>`<b>${a}</b><span>${esc(b)}</span>`).join('')}</div>
     ${caixasHab}${txt?`<div class="rtx"><p>${mdTxt(txt)}</p></div>`:r.semDados?'<p class="small">Este ritual vem descrito na própria habilidade.</p>':'<p class="small">Texto com a chave da mesa.</p>'}${!txt&&(r.discente||r.verdadeiro)?`<p class="small">${r.discente?'Discente: +'+r.discente+' PD. ':''}${r.verdadeiro?'Verdadeiro: +'+r.verdadeiro+' PD.':''}</p>`:''}
     <p class="small" style="color:var(--dim)">${esc(r.fonte||'')}</p>${bts}</div></div>`}
-function abrirRit(nome,el){const f=ficha;el=el||'';const r=vistaRit(ritObj(nome),el);
-  const vers=ELEM_FIXO.includes(nome)?[...new Set([...(f.rituais||[]).filter(x=>x.nome===nome).map(x=>x.el||''),...((f.ritHabEl||{})[nome]&&ritsDeHab(f).res.some(h=>h.nome===nome)?[f.ritHabEl[nome]]:[])])].filter(Boolean):[];
-  caixa(nomeRitEl(r.nome,el),(vers.length>1?`<div class="rvers">${vers.map(v=>`<button class="rel-${ELK(v)} ${v===el?'on':''}" data-rver="${esc(v)}">${esc(v)}</button>`).join('')}</div>`:'')+detalheRit(r));$('modal').querySelector('.mcaixa,.caixa,#mCaixa')&&0;
-  $('mCorpo').onclick=e=>{const rv=e.target.closest('[data-rver]');if(rv){abrirRit(nome,rv.dataset.rver);return}const b=e.target.closest('[data-conj]');if(b){const cu=Number(b.dataset.conj);if(!gastarPD(f,cu)){$('rmsg').textContent='Sem PD suficiente.';$('rmsg').className='small err';return}salvar();render();$('rmsg').textContent=`Gastou ${cu} PD. PD agora: ${f.pd.atual}${f.pd.temp?' (+'+f.pd.temp+' temp.)':''}.`;$('rmsg').className='small ok';return}
-    if(e.target.closest('[data-rrm]')){const i=f.rituais.findIndex(x=>x.nome===r.nome&&(x.el||'')===el);if(i>=0)f.rituais.splice(i,1);salvar();render();fecharModal();return}
-    if(e.target.closest('[data-rtroca]')){const base=f.rituais.find(x=>x.nome===r.nome&&(x.el||'')===el);
-      escolherEl(ritObj(nome),f.rituais.filter(x=>x.nome===nome&&x!==base).map(x=>x.el),v=>{if(base)base.el=v;else{(f.ritHabEl=f.ritHabEl||{})[nome]=v}salvar();render();fecharModal()});return}
-    if(e.target.closest('[data-rrmh]')){for(const k in f.ritHab)f.ritHab[k]=f.ritHab[k].filter(n=>n!==r.nome);salvar();render();fecharModal()}}}
+let ritAberto=null;
+function versDe(f,nome){return ELEM_FIXO.includes(nome)?[...new Set([...(f.rituais||[]).filter(x=>x.nome===nome).map(x=>x.el||''),...((f.ritHabEl||{})[nome]&&ritsDeHab(f).res.some(h=>h.nome===nome)?[f.ritHabEl[nome]]:[])])].filter(Boolean):[]}
+function corpoRitAberto(nome,el){const f=ficha,r=vistaRit(ritObj(nome),el),vers=versDe(f,nome);
+  return (vers.length>1?`<div class="rvers">${vers.map(v=>`<button class="rel-${ELK(v)} ${v===el?'on':''}" data-rver="${esc(v)}">${esc(v)}</button>`).join('')}</div>`:'')+detalheRit(r)}
+function abrirRit(nome,el){ritAberto=ritAberto&&ritAberto.nome===nome&&(ritAberto.el||'')===(el||'')?null:{nome,el:el||''};renderRit()}
 function abrirAddRit(op={}){const f=ficha;let sel=null;const hab=op.hab||null;if(hab&&hab.m.el)ritFiltro.el=hab.m.el;
   const desenhar=()=>{const q=semAcento(ritFiltro.q);let ls=RITUAIS.filter(r=>(!ritFiltro.el||elDoRit(r)===ritFiltro.el)&&(ritFiltro.c===''||String(r.circulo)===ritFiltro.c)&&(!q||semAcento(r.nome).includes(q)));
     ls.sort((a,b)=>((Number(a.circulo)||9)-(Number(b.circulo)||9))||a.nome.localeCompare(b.nome,'pt'));const cm=circMax(f);
@@ -1162,6 +1167,16 @@ $('aba-rit').addEventListener('click',e=>{const t=e.target;const v=t.closest('[d
   const pl=t.closest('[data-rpel]');if(pl){const nm=pl.dataset.rpel,f=ficha;
     if(pl.dataset.rhb)escolherEl(ritObj(nm),f.rituais.filter(x=>x.nome===nm).map(x=>x.el),v=>{(f.ritHabEl=f.ritHabEl||{})[nm]=v;salvar();render();fecharModal()});
     else{const b=f.rituais.find(x=>x.nome===nm&&!x.el);escolherEl(ritObj(nm),f.rituais.filter(x=>x.nome===nm&&x.el).map(x=>x.el),v=>{b.el=v;salvar();render();fecharModal()})}return}
+  if(t.closest('[data-rfechar]')){ritAberto=null;renderRit();return}
+  const f=ficha,A=ritAberto;
+  if(A){const nome=A.nome,el=A.el||'',r=vistaRit(ritObj(nome),el);
+    const rv=t.closest('[data-rver]');if(rv){ritAberto={nome,el:rv.dataset.rver};renderRit();return}
+    const b=t.closest('[data-conj]');if(b){const cu=Number(b.dataset.conj);if(!gastarPD(f,cu)){$('rmsg').textContent='Sem PD suficiente.';$('rmsg').className='small err';return}salvar();render();const m=$('rmsg');if(m){m.textContent=`Gastou ${cu} PD. PD agora: ${f.pd.atual}${f.pd.temp?' (+'+f.pd.temp+' temp.)':''}.`;m.className='small ok'}return}
+    if(t.closest('[data-rrm]')){const i=f.rituais.findIndex(x=>x.nome===nome&&(x.el||'')===el);if(i>=0)f.rituais.splice(i,1);ritAberto=null;salvar();render();return}
+    if(t.closest('[data-rtroca]')){const base=f.rituais.find(x=>x.nome===nome&&(x.el||'')===el);
+      escolherEl(ritObj(nome),f.rituais.filter(x=>x.nome===nome&&x!==base).map(x=>x.el),v=>{if(base)base.el=v;else{(f.ritHabEl=f.ritHabEl||{})[nome]=v}ritAberto={nome,el:v};salvar();render();fecharModal()});return}
+    if(t.closest('[data-rrmh]')){for(const k in f.ritHab)f.ritHab[k]=f.ritHab[k].filter(n=>n!==nome);ritAberto=null;salvar();render();return}
+    if(t.closest('.rabert,.rlcorpo'))return}
   const c=t.closest('[data-rit]');if(c)abrirRit(c.dataset.rit,c.dataset.rel)});
 
 // ---------- rituais dados por habilidades ----------
