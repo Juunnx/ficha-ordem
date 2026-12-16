@@ -361,7 +361,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-16.15';
+const VERSAO='2026-12-16.16';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -950,7 +950,7 @@ function renderHab(){const el=$('aba-hab');if(!el||!ficha)return;const f=ficha,E
     const chave=tmp.querySelector('.chave'),add=tmp.querySelector('#btnAddPoder');
     const det=[...tmp.querySelectorAll('details[data-ok]')];
     if(ordemDe('hab')==='padrao'){const ch=chave?chave.outerHTML:'';h=ch&&h.startsWith(ch)?ch+ordBar('hab')+h.slice(ch.length):ordBar('hab')+h}
-    else{const its=det.map(d=>({k:d.dataset.ok,nome:d.querySelector('summary b').textContent,html:d.outerHTML}));
+    else{const its=det.filter(d=>!d.classList.contains('off')).map(d=>({k:d.dataset.ok,nome:d.querySelector('summary b').textContent,html:d.outerHTML}));
       h=(chave?chave.outerHTML:'')+ordBar('hab')+`<div data-ordbox="hab">${ordenar('hab',its).map(x=>x.html).join('')}</div>`+(add?add.outerHTML:'')}}
   if(BIB)h+=`<p class="small" style="margin-top:12px;color:var(--dim)">Textos completos liberados. <a href="#" id="lnkEsquecer" style="color:var(--dim)">Esquecer a chave neste aparelho</a></p>`;
   el.innerHTML=h;
