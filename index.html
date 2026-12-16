@@ -148,6 +148,10 @@ details.iaj{margin-top:10px;border:1px solid var(--line);border-radius:8px;paddi
 .dh{cursor:grab;color:var(--mut);font-size:17px;font-weight:700;letter-spacing:-4px;padding:0 8px 0 0;touch-action:none;user-select:none;-webkit-user-select:none}.dh:active{cursor:grabbing}
 .arrastando{opacity:.55;outline:1px dashed var(--acc)}
 .drop-a{box-shadow:0 -3px 0 var(--acc)}.drop-d{box-shadow:0 3px 0 var(--acc)}.rgrid .drop-a{box-shadow:-3px 0 0 var(--acc)}.rgrid .drop-d{box-shadow:3px 0 0 var(--acc)}
+.rdsec{margin-top:10px}.rdchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:4px}
+.rdc{display:inline-flex;align-items:baseline;gap:5px;font-size:12.5px;background:var(--in);border:1px solid var(--line);border-radius:6px;padding:3px 9px;cursor:pointer}.rdc b{font-size:14px}.rdc i{font-style:normal;font-size:10.5px;color:var(--dim)}.rdc.on{border-color:var(--acc)}
+.rdorig{margin:6px 0 0;color:var(--mut)}
+.rdrow{display:grid;grid-template-columns:minmax(0,1fr) 54px minmax(0,1fr) 30px;gap:5px;margin-bottom:5px}.rdrow select,.rdrow input{padding:3px 5px;font-size:12px}.rdrow button{padding:0}
 .rchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.rchip{border:1px solid var(--line);border-radius:6px;padding:2px 9px;font-size:12px;color:var(--mut);cursor:pointer}
 .rchip.on{background:var(--txt);color:var(--bg);border-color:var(--txt)}.rchip.on[class*="rel-"]{background:var(--rc);border-color:var(--rc);color:#111}
 @media (max-width:600px){.rpop{grid-template-columns:1fr}.rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -361,7 +365,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-16.18';
+const VERSAO='2026-12-16.19';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -526,7 +530,7 @@ const acharTrilha=n=>{const ls=TRILHAS.filter(t=>t.nome===n);const fc=(typeof fi
 
 // ---------- ficha ----------
 const novaFicha=()=>({id:crypto.randomUUID(),nome:'',jogador:'',imagem:'',classe:'',origens:['',''],trilha:'',patente:'Recruta',afinidade:'',nivel:1,nex:0,
-  atrib:{agi:1,for:1,int:1,pre:1,vig:1},vida:{atual:0,max:0,temp:0},pd:{atual:0,max:0,temp:0},bonus:{vida:0,pd:0,defesa:0,limite:0,desloc:0},limiteTemp:0,cena:{lesao:0,trauma:0},traumaPendente:false,histTestes:[],condicoes:[],lesoes:[],traumas:[],fim:'',pavor:0,pavorAbr:false,pericias:{},profissao:'',poderes:[],rituais:[],ritHab:{},inv:[],trilhaArq:'',caminho:'',ramos:null,aptAberta:false,prof:{simples:true,taticas:false,pesadas:false,leves:false,ppesadas:false},treino:{alvo:'',n:0},atualizado:Date.now()});
+  atrib:{agi:1,for:1,int:1,pre:1,vig:1},vida:{atual:0,max:0,temp:0},pd:{atual:0,max:0,temp:0},bonus:{vida:0,pd:0,defesa:0,limite:0,desloc:0},limiteTemp:0,cena:{lesao:0,trauma:0},traumaPendente:false,histTestes:[],condicoes:[],lesoes:[],traumas:[],fim:'',pavor:0,pavorAbr:false,pericias:{},profissao:'',rd:[],poderes:[],rituais:[],ritHab:{},inv:[],trilhaArq:'',caminho:'',ramos:null,aptAberta:false,prof:{simples:true,taticas:false,pesadas:false,leves:false,ppesadas:false},treino:{alvo:'',n:0},atualizado:Date.now()});
 function normalizar(f){const n=novaFicha();f={...n,...f};f.atrib={...n.atrib,...(f.atrib||{})};
   if(!Array.isArray(f.origens))f.origens=['',''];while(f.origens.length<2)f.origens.push('');
   f.vida={...n.vida,...(f.vida||{})};f.pd={...n.pd,...(f.pd||{})};f.bonus={...n.bonus,...(f.bonus||{})};f.cena={...n.cena,...(f.cena||{})};if(!Array.isArray(f.histTestes))f.histTestes=[];if(!Array.isArray(f.condicoes))f.condicoes=[];if(!Array.isArray(f.lesoes))f.lesoes=[];if(!Array.isArray(f.poderes))f.poderes=[];if(!Array.isArray(f.rituais))f.rituais=[];if(!Array.isArray(f.inv))f.inv=[];if(!f.pericias||typeof f.pericias!=='object')f.pericias={};if(!Array.isArray(f.traumas))f.traumas=[];f.prof={...n.prof,...(f.prof||{})};f.treino={...n.treino,...(f.treino||{})};return f}
@@ -596,6 +600,7 @@ function render(){
     ${(()=>{const rf=linhaPer(f,'Reflexos','agi',''),ft=linhaPer(f,'Fortitude','vig','');
       const box=(lbl,ok,val,sub,falta)=>`<div class="${ok?'':'off'}"><span class="lbl">${lbl}</span><b>${ok?val:'—'}</b><small>${ok?sub:'precisa treinar '+falta}</small></div>`;
       return `<div class="mini reac">${box('Esquiva',rf.g>0,c.defesa+rf.tot,'Defesa + Reflexos '+rf.tot,'Reflexos')}${box('Bloqueio',ft.g>0,'RD '+Math.max(0,ft.tot),'bônus de Fortitude','Fortitude')}</div>`})()}
+    ${blocoRD(f,E)}
     ${E?`<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px">${semClasse?'<p class="dica" style="margin:0 0 8px">Escolha a classe para calcular Vida e PD.</p>':''}
       ${comp('Vida máxima',[`Classe ${c.pv.classe}`,`VIG ${c.pv.attr}`,`${nv} ${Math.max(0,f.nivel-1)}×${c.pv.per}`,...(c.pv.les?[`Lesões −${c.pv.les}`]:[])],'vida',c.pv.total)}
       ${comp('PD máximo',[`Classe ${c.pd.classe}`,`PRE ${c.pd.attr}`,`${nv} ${Math.max(0,f.nivel-1)}×${c.pd.per}`,...(c.pd.les?[`Traumas −${c.pd.les}`]:[])],'pd',c.pd.total)}
@@ -630,6 +635,9 @@ function render(){
 // ---------- interações do painel ----------
 $('fichaCorpo').addEventListener('click',e=>{
   const t=e.target;
+  const rc=t.closest('[data-rdchip]');if(rc){rdAberto=rdAberto===rc.dataset.rdchip?null:rc.dataset.rdchip;render();return}
+  if(t.closest('[data-rdadd]')){(ficha.rd=ficha.rd||[]).push({tipo:'Mental',v:1,origem:''});salvar();render();return}
+  const rr=t.closest('[data-rdrm]');if(rr){ficha.rd.splice(Number(rr.dataset.rdrm),1);salvar();render();return}
   const cd=t.closest('[data-cond]');if(cd){abrirCond(cd.dataset.cond);return}
   if(t.closest('[data-cond-add]')){abrirAddCond();return}
   if(t.closest('[data-cond-mais]')){listaConds();return}
@@ -664,6 +672,7 @@ $('fichaCorpo').addEventListener('input',e=>{
 });
 $('fichaCorpo').addEventListener('change',e=>{
   const t=e.target;
+  if(t.dataset.rdi!=null){const r=ficha.rd[Number(t.dataset.rdi)];if(r){const k=t.dataset.rdk;r[k]=k==='v'?(Number(t.value)||0):t.value;salvar();render()}return}
   if(t.id==='selClasse'){const era=ficha.classe;ficha.classe=t.value;if(NEX_MIN[era]&&era!==ficha.classe&&ficha.nex===NEX_MIN[era])ficha.nex=0;if(ficha.nex<(NEX_MIN[ficha.classe]||0))ficha.nex=NEX_MIN[ficha.classe];const tr=acharTrilha(ficha.trilha);if(tr&&!trilhaPermitida(ficha,tr))ficha.trilha='';if(ficha.nivel>nivelMax(ficha))ficha.nivel=nivelMax(ficha);for(const k of (PROF_CLASSE[ficha.classe]||[]))ficha.prof[k]=true;aplicarCalc();if(ficha.vida.atual===0)ficha.vida.atual=ficha.vida.max;if(ficha.pd.atual===0)ficha.pd.atual=ficha.pd.max;salvar();render()}
   if(t.id==='selTreino'){ficha.treino={alvo:t.value,n:0};salvar();render();return}
   if(t.id==='selPatente'){ficha.patente=t.value;salvar()}
@@ -1382,6 +1391,28 @@ document.addEventListener('pointerup',()=>{if(!arr)return;const {it,box,tab,alvo
   if(!alvo)return;if(antes)box.insertBefore(it,alvo);else box.insertBefore(it,alvo.nextSibling);
   const f=ficha;f.ordemLista=f.ordemLista||{};const novos=[...box.querySelectorAll(':scope>[data-ok]')].map(x=>x.dataset.ok);
   const velhos=(f.ordemLista[tab]||[]).filter(k=>!novos.includes(k));f.ordemLista[tab]=[...novos,...velhos];salvar();render()});
+
+// ---------- resistência a dano ----------
+const RD_TIPOS=['Todos','Balístico','Corte','Impacto','Perfuração','Fogo','Frio','Eletricidade','Químico','Mental','Sangue','Morte','Conhecimento','Energia','Medo','Paranormal'];
+let rdAberto=null;
+function rdLista(f){const out=[];
+  for(const x of (f.inv||[])){if(x.estado!=='vestida')continue;const b=itemBase(x);
+    if(/pesada/i.test(b.tipo_protecao||b.nome)&&!/escudo/i.test(b.nome))for(const t of ['Balístico','Corte','Impacto','Perfuração'])out.push({tipo:t,v:2,origem:b.nome,auto:true});
+    for(const e of (b.extras||[])){const m=String(e).match(/^(?:RD|resistência(?: a dano)?)\s*(\d+)(?:\s*(?:a|contra|de)?\s*(.+))?$/i);if(m){const tp=(m[2]||'Todos').trim();out.push({tipo:tp.charAt(0).toUpperCase()+tp.slice(1),v:Number(m[1]),origem:b.nome,auto:true})}}}
+  for(const r of (f.rd||[]))if(Number(r.v))out.push({tipo:r.tipo,v:Number(r.v),origem:r.origem||'',auto:false});
+  return out}
+function blocoRD(f,E){const L=rdLista(f),tot={};for(const r of L){(tot[r.tipo]=tot[r.tipo]||[]).push(r)}
+  const todos=tot['Todos']||[];const tipos=Object.keys(tot).filter(t=>t!=='Todos');
+  let chips=tipos.map(t=>{const ps=[...tot[t],...todos],v=ps.reduce((a,b)=>a+b.v,0);return [t,v,ps]});if(todos.length&&!tipos.length)chips=[['Todos',todos.reduce((a,b)=>a+b.v,0),todos]];
+  if(!chips.length&&!E)return '';
+  let h=`<div class="rdsec"><div class="lbl">Resistência a dano</div>`;
+  if(chips.length)h+=`<div class="rdchips">${chips.map(([t,v,ps])=>`<span class="rdc ${rdAberto===t?'on':''}" data-rdchip="${esc(t)}"><b>${v}</b>${esc(t)}${ps.length===1&&!ps[0].auto&&ps[0].origem?`<i>${esc(ps[0].origem)}</i>`:''}</span>`).join('')}</div>`;
+  const ab=chips.find(c=>c[0]===rdAberto);if(ab)h+=`<p class="small rdorig">${esc(ab[0])}: ${ab[2].map(p=>`${p.v} de ${esc(p.origem||'manual')}${p.tipo==='Todos'&&ab[0]!=='Todos'?' (todos)':''}`).join(' + ')}</p>`;
+  if(E){const auto=L.filter(r=>r.auto);
+    if(auto.length)h+=`<p class="small" style="color:var(--dim);margin:6px 0">Automático: ${esc([...new Set(auto.map(r=>r.origem))].map(o=>o+' · RD '+auto.filter(r=>r.origem===o).map(r=>r.v+' '+r.tipo.toLowerCase()).join(', ')).join('; '))}</p>`;
+    h+=(f.rd||[]).map((r,i)=>`<div class="rdrow"><select data-rdi="${i}" data-rdk="tipo">${RD_TIPOS.map(t=>`<option ${t===r.tipo?'selected':''}>${t}</option>`).join('')}</select><input type="number" data-rdi="${i}" data-rdk="v" value="${Number(r.v)||0}"><input data-rdi="${i}" data-rdk="origem" value="${esc(r.origem||'')}" placeholder="de onde vem"><button data-rdrm="${i}" title="Remover">×</button></div>`).join('');
+    h+=`<button class="hadd" data-rdadd style="margin-top:4px">+ Adicionar resistência</button>`}
+  return h+'</div>'}
 // ---------- conexão player ----------
 const KEY_SALA='fichaOrdem.sala';
 let peerP=null,conn=null,salaAtual=null,salaFichaId=null,tentarDeNovo=null,ping=null,statusSala={t:'',c:''};
