@@ -357,6 +357,10 @@ details.treino[open] summary{color:var(--txt)}
 .opc select{width:auto;max-width:100%;font-size:12.5px;padding:4px 6px;border-radius:7px}.opc select.on{border-color:var(--acc);color:#e2d2ff;background:#26183e}
 .ont{font-size:12px;color:var(--dim);margin:4px 0 0}
 .opend{grid-column:1/-1;font-size:12px;color:#ffd27a;border:1px solid #e1a028;border-radius:6px;padding:3px 8px;justify-self:start}
+.oeh[data-mintog],.calch{cursor:pointer;user-select:none}.mseta{display:inline-block;width:14px;color:var(--mut)}
+.oesc.fech .oeh{margin:0}
+.calcb{border-top:1px solid var(--line);margin-top:12px;padding-top:10px}.calch{font-size:11px;letter-spacing:1.3px;text-transform:uppercase;color:var(--mut);margin-bottom:8px;display:flex;align-items:center;flex-wrap:wrap;gap:4px}
+.calcr{margin-left:auto;font-size:12px;letter-spacing:0;text-transform:none;color:var(--txt)}
 </style>
 </head>
 <body>
@@ -432,7 +436,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-16.28';
+const VERSAO='2026-12-16.29';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -615,6 +619,10 @@ let modoFicha=localStorage.getItem(KEY_MODO)||'editar';
 const editando=()=>modoFicha==='editar';
 
 
+// ---------- quadros minimizáveis no modo editar ----------
+let MINI={};try{MINI=JSON.parse(localStorage.getItem('fichaOrdem.min')||'{}')}catch(e){}
+function minTog(k){MINI[k]=!MINI[k];try{localStorage.setItem('fichaOrdem.min',JSON.stringify(MINI))}catch(e){}render()}
+document.addEventListener('click',e=>{const t=e.target.closest('[data-mintog]');if(t&&!e.target.closest('input,select,button:not([data-mintog])')){minTog(t.dataset.mintog)}});
 // ---------- origens: escolhas (poderes e perícias) ----------
 const PER_NOMES=PERICIAS.map(p=>p[0]);
 function perOpcaoFixa(s){s=String(s||'').trim();if(PER_NOMES.includes(s))return s;
@@ -650,7 +658,8 @@ function aplicarOrigemPer(f){const st=origemEstado(f),base=new Map();
   for(const n of base.keys())if(n.startsWith('ramo:')){const r=n.slice(5);if(!ramos.includes(r)){f.ramos.push(r);f.ramosO.push(r)}}
   return st}
 function blocoOrigem(f,st){if(!st.os.length)return '';const E0=f.origEsc,ok=!st.falta.length;
-  let h=`<div class="oesc ${ok?'':'warn'}"><div class="oeh"><span>Escolhas da origem</span>${ok?'<span class="ook">completo</span>':`<span class="opd">${esc(st.falta[0].replace(/\.$/,''))}</span>`}</div>`;
+  const fe=!!MINI.orig;let h=`<div class="oesc ${ok?'':'warn'} ${fe?'fech':''}"><div class="oeh" data-mintog="orig"><span><span class="mseta">${fe?'▸':'▾'}</span>Escolhas da origem</span>${ok?'<span class="ook">completo</span>':`<span class="opd">${esc(st.falta[0].replace(/\.$/,''))}</span>`}</div>`;
+  if(fe)return h+'</div>';
   if(st.modo===1){const ps=poderesDe(st.os[0]);h+=`<div class="ost">${ps.length>1?'Poderes':'Poder'}</div>`+ps.map(p=>`<div class="opf">${esc(p.nome)}${p.alt?'<span class="otg">alternativo</span>':''}</div>`).join('')
       +(ps.length>1?'<p class="ont">Com uma origem só, você ganha os dois.</p>':`<p class="ont" style="color:#ffd27a">${esc(st.falta[0])}</p>`)}
   else for(const o of st.os){const ps=poderesDe(o);h+=`<div class="ost">Poder de ${esc(o.nome)}${ps.length>1?' · escolha 1':''}</div>`;
@@ -722,12 +731,12 @@ function render(){
       const box=(lbl,ok,val,sub,falta)=>`<div class="${ok?'':'off'}"><span class="lbl">${lbl}</span><b>${ok?val:'—'}</b><small>${ok?sub:'precisa treinar '+falta}</small></div>`;
       return `<div class="mini reac">${box('Esquiva',rf.g>0,c.defesa+rf.tot,'Defesa + Reflexos '+rf.tot,'Reflexos')}${box('Bloqueio',ft.g>0,'RD '+Math.max(0,ft.tot),'bônus de Fortitude','Fortitude')}</div>`})()}
     ${blocoRD(f,E)}
-    ${E?`<div style="border-top:1px solid var(--line);margin-top:12px;padding-top:10px">${semClasse?'<p class="dica" style="margin:0 0 8px">Escolha a classe para calcular Vida e PD.</p>':''}
+    ${E?`<div class="calcb"><div class="calch" data-mintog="calc"><span class="mseta">${MINI.calc?'▸':'▾'}</span>Como os valores são calculados${MINI.calc?`<span class="calcr">Vida ${c.pv.total} · PD ${c.pd.total} · Def ${c.defBase} · Lim ${c.limBase+Number(f.bonus.limite||0)} · ${c.dBase} m</span>`:''}</div>${MINI.calc?'':`<div>${semClasse?'<p class="dica" style="margin:0 0 8px">Escolha a classe para calcular Vida e PD.</p>':''}
       ${comp('Vida máxima',[`Classe ${c.pv.classe}`,`VIG ${c.pv.attr}`,`${nv} ${Math.max(0,f.nivel-1)}×${c.pv.per}`,...(c.pv.les?[`Lesões −${c.pv.les}`]:[])],'vida',c.pv.total)}
       ${comp('PD máximo',[`Classe ${c.pd.classe}`,`PRE ${c.pd.attr}`,`${nv} ${Math.max(0,f.nivel-1)}×${c.pd.per}`,...(c.pd.les?[`Traumas −${c.pd.les}`]:[])],'pd',c.pd.total)}
       ${comp('Defesa',['10',`AGI ${f.atrib.agi}`,...(c.prot.d?[`Proteção ${c.prot.d}`]:[])],'defesa',c.defBase)}
       ${comp('Limite de PD',[ehSobrev(f)?'Sobrevivente 1':`Nível ${f.nivel}`],'limite',c.limBase+Number(f.bonus.limite||0))}
-      ${comp('Deslocamento',['9 m'],'desloc',c.dBase+' m')}</div>`:''}</div>`);
+      ${comp('Deslocamento',['9 m'],'desloc',c.dBase+' m')}</div>`}</div>`:''}</div>`);
   // dado de pavor (só aparece quando tem)
   if(f.pavor){const p=Number(f.pavor);
     P.push(`<div class="card pavor"><div class="lbl">Dado de pavor</div>
