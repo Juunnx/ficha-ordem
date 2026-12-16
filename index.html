@@ -129,7 +129,7 @@ details.shb summary span{text-decoration:underline dotted var(--dim);text-underl
 .ibar{height:20px;background:var(--in);border:1px solid var(--line);border-radius:6px;overflow:hidden;position:relative;margin:4px 0 3px}.ibar div{height:100%;background:var(--acc)}.ibar.sobre div{background:var(--vida)}.ibar span{position:absolute;left:8px;top:1px;font-size:12px;font-weight:600}
 .icomp{font-size:12px;color:var(--mut);margin:6px 0;display:flex;flex-wrap:wrap;gap:4px;align-items:center}
 .ipat{display:grid;grid-template-columns:repeat(4,1fr);gap:6px;margin:10px 0 4px}.ipat div{background:var(--in);border:1px solid var(--line);border-radius:7px;padding:4px;text-align:center;font-size:11px;color:var(--dim)}.ipat b{display:block;font-size:14px;color:var(--txt)}.ipat div.err{border-color:var(--vida)}.ipat div.err b{color:#ff8a8a}
-.iit{display:flex;justify-content:space-between;gap:8px;align-items:center;border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin-bottom:6px;background:var(--in);cursor:pointer}
+details.iit{border:1px solid var(--line);border-radius:8px;margin-bottom:6px;background:var(--in)}details.iit summary{list-style:none;cursor:pointer;display:flex;justify-content:space-between;gap:8px;align-items:center;padding:7px 10px}details.iit summary::-webkit-details-marker{display:none}.icorpo{padding:0 10px 10px}details.iit[open]{border-color:#4a4560}
 .iit b{font-size:14px}.iit small{display:block;font-size:12px;color:var(--mut);margin-top:2px}
 .itg{font-size:10px;border:1px solid var(--line);border-radius:4px;padding:0 5px;color:var(--mut);margin-left:5px;white-space:nowrap}.itg.mud{border-color:var(--acc);color:var(--acc2)}.itg a{color:var(--dim);text-decoration:none;margin-left:3px}
 .iright{display:flex;gap:6px;align-items:center;flex-shrink:0}.iest{font-size:11px;border-radius:5px;padding:1px 7px;background:#2c2050;color:#d8ccff}.iest.off{background:none;color:var(--dim)}
@@ -348,7 +348,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-16.10';
+const VERSAO='2026-12-16.11';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1256,48 +1256,42 @@ function renderInv(){const el=$('aba-inv');if(!el||!ficha)return;const f=ficha,E
   for(const [g,ls] of Object.entries(grupos)){if(!ls.length)continue;h+=`<div class="hsec"><span>${g}</span>${g==='Amaldiçoados'?'':''}</div>`;
     h+=ls.map(({x,i,e})=>{const b=e.b,elc=b.elemento?ELCOR[ELK(b.elemento)]:'';const catTxt=e.cat==null?(b.categoria||'?'):romano(e.cat);
       const estTag=x.estado?`<span class="iest">${x.estado}</span>`:(g==='Armas'||g==='Proteções'?'<span class="iest off">guardada</span>':'');
-      return `<div class="iit" data-inv="${i}" style="${elc?'border-left:3px solid '+elc:''}"><div><b>${esc(b.nome)}</b><span class="itg ${e.cat!==e.cat0?'mud':''}">${catTxt}</span><span class="itg ${e.esp!==e.esp0?'mud':''}">${e.esp==null?'?':fmtEsp(e.esp)} esp.</span>${x.encontrado?'<span class="itg">encontrado</span>':''}<small>${esc(resumoItem(f,x,e))}</small></div>
-        <div class="iright">${(b.pasta==='Munições'||(Number(x.qtd)||1)>1||x.qtdOn)?`<span class="iqtd"><button data-iq="-1" data-i="${i}">−</button><button data-iq="1" data-i="${i}">+</button></span>`:''}${estTag}</div></div>`}).join('')}
+      return `<details class="iit" data-uid="${esc(x.uid||'')}" style="${elc?'border-left:3px solid '+elc:''}"><summary><div><b>${esc(b.nome)}</b><span class="itg ${e.cat!==e.cat0?'mud':''}">${catTxt}</span><span class="itg ${e.esp!==e.esp0?'mud':''}">${e.esp==null?'?':fmtEsp(e.esp)} esp.</span>${x.encontrado?'<span class="itg">encontrado</span>':''}<small>${esc(resumoItem(f,x,e))}</small></div>
+        <div class="iright">${(b.pasta==='Munições'||(Number(x.qtd)||1)>1||x.qtdOn)?`<span class="iqtd"><button data-iq="-1" data-i="${i}">−</button><button data-iq="1" data-i="${i}">+</button></span>`:''}${estTag}</div></summary><div class="icorpo">${corpoItem(i)}</div></details>`}).join('')}
   if(!f.inv.length)h+='<p class="small" style="margin-top:10px">Inventário vazio.</p>';
   h+=`<button class="hadd" data-iadd style="margin-top:8px">+ Adicionar item</button>`;
-  el.innerHTML=h}
-function abrirItem(i){const f=ficha,x=f.inv[i];if(!x)return;const e=itemEf(f,x),b=e.b,pv=BIB&&BIB.itens&&x.id?BIB.itens[x.id]:null;const grp=grupoInv(b);
+  const abertos=new Set([...el.querySelectorAll('details.iit[open]')].map(d=>d.dataset.uid));
+  el.innerHTML=h;el.querySelectorAll('details.iit').forEach(d=>{if(abertos.has(d.dataset.uid))d.open=true})}
+function corpoItem(i){const f=ficha,x=f.inv[i];if(!x)return '';if(!x.uid)x.uid=novoUid();const e=itemEf(f,x),b=e.b,pv=BIB&&BIB.itens&&x.id?BIB.itens[x.id]:null;const grp=grupoInv(b);
   const st=[['Categoria',e.cat==null?(b.categoria||'?'):romano(e.cat)+(e.cat!==e.cat0&&e.cat0!=null?` (base ${romano(e.cat0)})`:'')],['Espaços',(e.esp==null?'?':fmtEsp(e.esp))+(e.esp!==e.esp0&&e.esp0!=null?` (base ${fmtEsp(e.esp0)})`:'')],
     ['Proficiência',b.proficiencia],['Tipo',b.tipo_arma||[b.ataque,b.empunhadura].filter(Boolean).join(' · ')],['Dano',[b.dano,b.tipo_dano].filter(Boolean).join(' ')],['Crítico',b.critico],['Alcance',b.alcance!=='—'?b.alcance:''],
     ['Defesa',b.defesa],['Proteção',b.tipo_protecao],['Elemento',b.elemento],['Extras',(b.extras||[]).join(', ')],['Ajustes',e.notas.join(', ')]].filter(r=>r[1]);
   const est=grp==='Armas'?[['empunhada','Empunhar'],['','Guardar']]:grp==='Proteções'?[['vestida','Vestir'],['','Tirar']]:[['empunhada','Empunhar'],['vestida','Vestir'],['','Guardar']];
-  const lista=(ids,src)=>ids.map(id=>{const m=src.find(q=>q.id===id);return m?`<span class="itg" style="margin:0 4px 4px 0">${esc(m.nome)}${m.categoria&&/^\+/.test(m.categoria)?' · '+m.categoria:''}${m.elemento?' · '+m.elemento:''} <a href="#" data-irm="${esc(id)}">×</a></span>`:''}).join('');
-  caixa(b.nome,`<div class="rst">${st.map(([a,v])=>`<b>${a}</b><span>${esc(v)}</span>`).join('')}</div>
+  const lista=(ids,src)=>ids.map(id=>{const m=src.find(q=>q.id===id);return m?`<span class="itg" style="margin:0 4px 4px 0">${esc(m.nome)}${m.categoria&&/^\+/.test(m.categoria)?' · '+m.categoria:''}${m.elemento?' · '+m.elemento:''} <a href="#" data-irm="${esc(id)}" data-i="${i}">×</a></span>`:''}).join('');
+  return `<div class="rst">${st.map(([a,v])=>`<b>${a}</b><span>${esc(v)}</span>`).join('')}</div>
     ${x.custom?(x.custom.texto?`<div class="rtx"><p>${mdTxt(x.custom.texto)}</p></div>`:''):pv?`<div class="rtx"><p>${mdTxt(pv.texto||pv.desc||'')}</p></div>`:'<p class="small">Texto com a chave da mesa.</p>'}
-    ${grp!=='Amaldiçoados'||true?`<div class="lbl" style="margin-top:10px">Modificações e maldições</div><div>${lista(x.mods||[],ITENS.mods)}${lista(x.mald||[],ITENS.mald)}<a href="#" data-imod style="font-size:12px;color:var(--acc2)">+ adicionar</a></div>`:''}
-    <div class="lbl" style="margin-top:10px">Origem</div><div class="row" style="flex-wrap:nowrap"><button data-iorig="0" class="${x.encontrado?'':'on'}" style="flex:1;font-size:12px">Da Ordem</button><button data-iorig="1" class="${x.encontrado?'on':''}" style="flex:1;font-size:12px">Encontrado</button></div>
+    ${grp!=='Amaldiçoados'||true?`<div class="lbl" style="margin-top:10px">Modificações e maldições</div><div>${lista(x.mods||[],ITENS.mods)}${lista(x.mald||[],ITENS.mald)}<a href="#" data-imod data-i="${i}" style="font-size:12px;color:var(--acc2)">+ adicionar</a></div>`:''}
+    <div class="lbl" style="margin-top:10px">Origem</div><div class="row" style="flex-wrap:nowrap"><button data-iorig="0" data-i="${i}" class="${x.encontrado?'':'on'}" style="flex:1;font-size:12px">Da Ordem</button><button data-iorig="1" data-i="${i}" class="${x.encontrado?'on':''}" style="flex:1;font-size:12px">Encontrado</button></div>
     <details class="iaj"><summary>Ajustes de habilidade</summary>
-      <label><input type="checkbox" data-iflag="semPatente" ${x.semPatente?'checked':''}> Não conta no limite da patente</label>
-      <label><input type="checkbox" data-iflag="catMenos" ${x.catMenos?'checked':''}> Categoria −I</label>
-      <label><input type="checkbox" data-iflag="espMenos" ${x.espMenos?'checked':''}> −1 espaço</label>
-      <label>Espaços (corrigir) <input type="number" step="0.25" data-iesp value="${x.esp??''}" placeholder="${e.esp0??''}" style="width:70px"></label>
-      <label>Quantidade <input type="number" min="1" data-iqtd value="${Number(x.qtd)||1}" style="width:70px"></label>
+      <label><input type="checkbox" data-iflag="semPatente" data-i="${i}" ${x.semPatente?'checked':''}> Não conta no limite da patente</label>
+      <label><input type="checkbox" data-iflag="catMenos" data-i="${i}" ${x.catMenos?'checked':''}> Categoria −I</label>
+      <label><input type="checkbox" data-iflag="espMenos" data-i="${i}" ${x.espMenos?'checked':''}> −1 espaço</label>
+      <label>Espaços (corrigir) <input type="number" step="0.25" data-iesp data-i="${i}" value="${x.esp??''}" placeholder="${e.esp0??''}" style="width:70px"></label>
+      <label>Quantidade <input type="number" min="1" data-iqtd data-i="${i}" value="${Number(x.qtd)||1}" style="width:70px"></label>
       <p class="small" style="margin:4px 0 0">Mochila de Utilidades: marque −I e −1 espaço no item escolhido.</p></details>
-    <div class="rbts">${est.map(([v,l])=>`<button data-iest="${v}" class="${(x.estado||'')===v?'on':''}">${l}</button>`).join('')}</div>
-    <button class="hrm" data-idel style="margin-top:10px">Remover do inventário</button>`);
-  $('mCorpo').onclick=ev=>{const t=ev.target;
-    const es=t.closest('[data-iest]');if(es){x.estado=es.dataset.iest;salvar();render();abrirItem(i);return}
-    const og=t.closest('[data-iorig]');if(og){x.encontrado=og.dataset.iorig==='1';salvar();render();abrirItem(i);return}
-    const rm=t.closest('[data-irm]');if(rm){ev.preventDefault();x.mods=(x.mods||[]).filter(q=>q!==rm.dataset.irm);x.mald=(x.mald||[]).filter(q=>q!==rm.dataset.irm);salvar();render();abrirItem(i);return}
-    if(t.closest('[data-imod]')){ev.preventDefault();abrirModItem(i);return}
-    if(t.closest('[data-idel]')){f.inv.splice(i,1);salvar();render();fecharModal()}};
-  $('mCorpo').onchange=ev=>{const t=ev.target;if(t.dataset.iflag){x[t.dataset.iflag]=t.checked}else if(t.hasAttribute('data-iesp')){x.esp=t.value===''?null:Number(t.value)}else if(t.hasAttribute('data-iqtd')){x.qtd=Math.max(1,parseInt(t.value)||1);x.qtdOn=true}else return;salvar();render()}}
+    <div class="rbts">${est.map(([v,l])=>`<button data-iest="${v}" data-i="${i}" class="${(x.estado||'')===v?'on':''}">${l}</button>`).join('')}</div>
+    <button class="hrm" data-idel data-i="${i}" style="margin-top:10px">Remover do inventário</button>`}
 function abrirModItem(i){const f=ficha,x=f.inv[i],b=itemBase(x);let aba='mods';
   const pastaAlvo=b.kind==='amald'?(b.pasta==='Outros'||b.pasta==='Talismãs'?'Acessórios':b.pasta):b.pasta==='Operacionais'||b.pasta==='Paranormais'?'Qualquer item':b.pasta;
   const desenhar=()=>{const q=semAcento(($('imBusca')||{}).value||'');const src=aba==='mods'?ITENS.mods:ITENS.mald;
     let ls=src.filter(m=>(m.pasta===pastaAlvo||m.pasta==='Qualquer item'||m.pasta===b.pasta)&&(!q||semAcento(m.nome+' '+m.aplica_em+' '+m.elemento).includes(q)));
     $('imLista').innerHTML=ls.slice(0,200).map(m=>{const pv=BIB&&BIB.itens&&BIB.itens[m.id];const ja=(x.mods||[]).includes(m.id)||(x.mald||[]).includes(m.id);
       return `<div class="it ${ja?'ja':''}" data-imadd="${esc(m.id)}"><div>${esc(m.nome)} <span class="f">· ${esc(m.aplica_em||m.pasta)}${m.categoria&&/^\+/.test(m.categoria)?' · '+m.categoria:''}${m.elemento?' · '+m.elemento:''}</span></div>${pv&&(pv.efeito||pv.desc)?`<div class="d">${esc(pv.efeito||pv.desc)}</div>`:''}</div>`}).join('')||'<p class="small">Nada encontrado.</p>'};
-  caixa('Modificar: '+b.nome,`<div class="row" style="flex-wrap:nowrap;margin-bottom:8px"><button data-imaba="mods" class="on" style="flex:1;font-size:12px">Modificações</button><button data-imaba="mald" style="flex:1;font-size:12px">Maldições</button></div><input id="imBusca" placeholder="Buscar"><div id="imLista" class="lista" style="padding:0;margin-top:6px"></div><button data-imvolta style="margin-top:8px">‹ Voltar ao item</button>`);
+  caixa('Modificar: '+b.nome,`<div class="row" style="flex-wrap:nowrap;margin-bottom:8px"><button data-imaba="mods" class="on" style="flex:1;font-size:12px">Modificações</button><button data-imaba="mald" style="flex:1;font-size:12px">Maldições</button></div><input id="imBusca" placeholder="Buscar"><div id="imLista" class="lista" style="padding:0;margin-top:6px"></div><button data-imvolta style="margin-top:8px">Fechar</button>`);
   $('imBusca').oninput=desenhar;desenhar();
   $('mCorpo').onclick=ev=>{const t=ev.target;const ab=t.closest('[data-imaba]');if(ab){aba=ab.dataset.imaba;document.querySelectorAll('[data-imaba]').forEach(z=>z.classList.toggle('on',z===ab));desenhar();return}
-    if(t.closest('[data-imvolta]')){abrirItem(i);return}
-    const it=t.closest('[data-imadd]');if(!it||it.classList.contains('ja'))return;const id=it.dataset.imadd;if(aba==='mods')(x.mods=x.mods||[]).push(id);else (x.mald=x.mald||[]).push(id);salvar();render();abrirItem(i)}}
+    if(t.closest('[data-imvolta]')){fecharModal();return}
+    const it=t.closest('[data-imadd]');if(!it||it.classList.contains('ja'))return;const id=it.dataset.imadd;if(aba==='mods')(x.mods=x.mods||[]).push(id);else (x.mald=x.mald||[]).push(id);salvar();render();fecharModal()}}
 function abrirAddItem(){const f=ficha;let sel=null;
   const ABAS=[['Armas','Armas'],['Proteções','Proteções'],['Acessórios','Acessórios'],['Operacionais','Operacionais'],['Explosivos','Explosivos'],['Munições','Munições'],['Paranormais','Paranormais'],['Amaldiçoados','Amaldiçoados'],['custom','Personalizado']];
   const desenhar=()=>{const a=invFiltro.aba;
@@ -1321,9 +1315,16 @@ function abrirAddItem(){const f=ficha;let sel=null;
     const ok=t.closest('[data-iaok]');if(ok&&sel){f.inv.push({uid:novoUid(),id:sel.id,nome:sel.nome,qtd:1,encontrado:ok.dataset.iaok==='1'});salvar();render();fecharModal();return}
     const s2=t.closest('[data-iasel]');if(s2){sel=acharItem(s2.dataset.iasel);desenhar();$('mCorpo').scrollTop=0}}}
 $('aba-inv').addEventListener('click',e=>{const t=e.target;if(t.closest('[data-iadd]')){abrirAddItem();return}
-  const q=t.closest('[data-iq]');if(q){e.stopPropagation();const x=ficha.inv[Number(q.dataset.i)];x.qtd=Math.max(0,(Number(x.qtd)||1)+Number(q.dataset.iq));x.qtdOn=true;if(x.qtd===0)ficha.inv.splice(Number(q.dataset.i),1);salvar();render();return}
-  const it=t.closest('[data-inv]');if(it)abrirItem(Number(it.dataset.inv))});
-$('aba-inv').addEventListener('change',e=>{const t=e.target;if(t.dataset.bonus==='carga'){ficha.bonus.carga=Number(t.value)||0;salvar();render()}});
+  const q=t.closest('[data-iq]');if(q){e.stopPropagation();e.preventDefault();const x=ficha.inv[Number(q.dataset.i)];x.qtd=Math.max(0,(Number(x.qtd)||1)+Number(q.dataset.iq));x.qtdOn=true;if(x.qtd===0)ficha.inv.splice(Number(q.dataset.i),1);salvar();render();return}
+  const g=n=>t.closest(n);const idx=el=>Number(el.dataset.i),f=ficha;
+  const es=g('[data-iest]');if(es){f.inv[idx(es)].estado=es.dataset.iest;salvar();render();return}
+  const og=g('[data-iorig]');if(og){f.inv[idx(og)].encontrado=og.dataset.iorig==='1';salvar();render();return}
+  const rm=g('[data-irm]');if(rm){e.preventDefault();const x=f.inv[idx(rm)];x.mods=(x.mods||[]).filter(q=>q!==rm.dataset.irm);x.mald=(x.mald||[]).filter(q=>q!==rm.dataset.irm);salvar();render();return}
+  const md=g('[data-imod]');if(md){e.preventDefault();abrirModItem(idx(md));return}
+  const dl=g('[data-idel]');if(dl){f.inv.splice(idx(dl),1);salvar();render();return}});
+$('aba-inv').addEventListener('change',e=>{const t=e.target;if(t.dataset.bonus==='carga'){ficha.bonus.carga=Number(t.value)||0;salvar();render();return}
+  if(t.dataset.i==null)return;const x=ficha.inv[Number(t.dataset.i)];if(!x)return;
+  if(t.dataset.iflag)x[t.dataset.iflag]=t.checked;else if(t.hasAttribute('data-iesp'))x.esp=t.value===''?null:Number(t.value);else if(t.hasAttribute('data-iqtd')){x.qtd=Math.max(1,parseInt(t.value)||1);x.qtdOn=true}else return;salvar();render()});
 // ---------- conexão player ----------
 const KEY_SALA='fichaOrdem.sala';
 let peerP=null,conn=null,salaAtual=null,salaFichaId=null,tentarDeNovo=null,ping=null,statusSala={t:'',c:''};
