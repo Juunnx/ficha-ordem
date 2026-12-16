@@ -140,6 +140,10 @@ details.iaj{margin-top:10px;border:1px solid var(--line);border-radius:8px;paddi
 .rabert .rpop,.rlcorpo .rpop{border-top:none;padding-top:0;grid-template-columns:130px minmax(0,1fr)}.rabert .rsym.g,.rlcorpo .rsym.g{width:120px;height:140px}
 .rlcorpo{border:1px solid var(--line);border-top:none;border-left:3px solid var(--rc);border-radius:0 0 8px 0;padding:10px;margin:-7px 0 8px;background:var(--in)}
 @media (max-width:1300px){.rabert .rpop,.rlcorpo .rpop{grid-template-columns:1fr}}
+.imtag{--mc:#8a84a0;display:inline-flex;align-items:center;gap:6px;font-size:13px;padding:4px 6px 4px 10px;margin:0 6px 6px 0;border:1px solid var(--mc);border-radius:7px;background:color-mix(in srgb,var(--mc) 14%,transparent)}
+.imtag b{font-weight:600;color:var(--txt)}.imtag i{font-style:normal;font-size:11px;color:var(--mc);border-left:1px solid color-mix(in srgb,var(--mc) 50%,transparent);padding-left:6px}
+.imtag a{color:var(--dim);text-decoration:none;font-size:15px;line-height:1;padding:0 3px}.imtag a:hover{color:#ff6b6b}
+.imadd{display:inline-flex;align-items:center;font-size:13px;padding:4px 10px;border:1px dashed #4a4560;border-radius:7px;color:var(--acc2);text-decoration:none;margin:0 0 6px}
 .rchips{display:flex;flex-wrap:wrap;gap:5px;margin-top:8px}.rchip{border:1px solid var(--line);border-radius:6px;padding:2px 9px;font-size:12px;color:var(--mut);cursor:pointer}
 .rchip.on{background:var(--txt);color:var(--bg);border-color:var(--txt)}.rchip.on[class*="rel-"]{background:var(--rc);border-color:var(--rc);color:#111}
 @media (max-width:600px){.rpop{grid-template-columns:1fr}.rgrid{grid-template-columns:repeat(2,minmax(0,1fr))}}
@@ -353,7 +357,7 @@ details.treino[open] summary{color:var(--txt)}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-16.12';
+const VERSAO='2026-12-16.13';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1282,10 +1286,10 @@ function corpoItem(i){const f=ficha,x=f.inv[i];if(!x)return '';if(!x.uid)x.uid=n
     ['Proficiência',b.proficiencia],['Tipo',b.tipo_arma||[b.ataque,b.empunhadura].filter(Boolean).join(' · ')],['Dano',[b.dano,b.tipo_dano].filter(Boolean).join(' ')],['Crítico',b.critico],['Alcance',b.alcance!=='—'?b.alcance:''],
     ['Defesa',b.defesa],['Proteção',b.tipo_protecao],['Elemento',b.elemento],['Extras',(b.extras||[]).join(', ')],['Ajustes',e.notas.join(', ')]].filter(r=>r[1]);
   const est=grp==='Armas'?[['empunhada','Empunhar'],['','Guardar']]:grp==='Proteções'?[['vestida','Vestir'],['','Tirar']]:[['empunhada','Empunhar'],['vestida','Vestir'],['','Guardar']];
-  const lista=(ids,src)=>ids.map(id=>{const m=src.find(q=>q.id===id);return m?`<span class="itg" style="margin:0 4px 4px 0">${esc(m.nome)}${m.categoria&&/^\+/.test(m.categoria)?' · '+m.categoria:''}${m.elemento?' · '+m.elemento:''} <a href="#" data-irm="${esc(id)}" data-i="${i}">×</a></span>`:''}).join('');
+  const lista=(ids,src)=>ids.map(id=>{const m=src.find(q=>q.id===id);const cor=m.elemento?ELCOR[ELK(m.elemento)]:'';return m?`<span class="imtag" style="${cor?`--mc:${cor}`:''}"><b>${esc(m.nome)}</b>${m.categoria&&/^\+/.test(m.categoria)?`<i>${m.categoria}</i>`:''}${m.elemento?`<i>${esc(m.elemento)}</i>`:''}<a href="#" data-irm="${esc(id)}" data-i="${i}" title="Remover">×</a></span>`:''}).join('');
   return `<div class="rst">${st.map(([a,v])=>`<b>${a}</b><span>${esc(v)}</span>`).join('')}</div>
     ${x.custom?(x.custom.texto?`<div class="rtx"><p>${mdTxt(x.custom.texto)}</p></div>`:''):pv?`<div class="rtx"><p>${mdTxt(pv.texto||pv.desc||'')}</p></div>`:'<p class="small">Texto com a chave da mesa.</p>'}
-    ${grp!=='Amaldiçoados'||true?`<div class="lbl" style="margin-top:10px">Modificações e maldições</div><div>${lista(x.mods||[],ITENS.mods)}${lista(x.mald||[],ITENS.mald)}<a href="#" data-imod data-i="${i}" style="font-size:12px;color:var(--acc2)">+ adicionar</a></div>`:''}
+    ${grp!=='Amaldiçoados'||true?`<div class="lbl" style="margin-top:10px">Modificações e maldições</div><div>${lista(x.mods||[],ITENS.mods)}${lista(x.mald||[],ITENS.mald)}<a href="#" class="imadd" data-imod data-i="${i}">+ adicionar</a></div>`:''}
     <div class="lbl" style="margin-top:10px">Origem</div><div class="row" style="flex-wrap:nowrap"><button data-iorig="0" data-i="${i}" class="${x.encontrado?'':'on'}" style="flex:1;font-size:12px">Da Ordem</button><button data-iorig="1" data-i="${i}" class="${x.encontrado?'on':''}" style="flex:1;font-size:12px">Encontrado</button></div>
     <details class="iaj"><summary>Ajustes de habilidade</summary>
       <label><input type="checkbox" data-iflag="semPatente" data-i="${i}" ${x.semPatente?'checked':''}> Não conta no limite da patente</label>
