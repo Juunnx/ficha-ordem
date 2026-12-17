@@ -464,7 +464,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-17.5';
+const VERSAO='2026-12-17.6';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -714,14 +714,15 @@ function golpe(f,o,opt={}){const x=o?o.x:null,b=x?itemBase(x):{nome:'Desarmado',
   const T=testeTxt(f,per,atrTeste,aj,dAj);
   // dano
   let atrD=0,atrNome='';if(corpo||arrem){const k=agil?'agi':'for';atrD=Number(f.atrib[k])||0;if(em.dobroAtr)atrD*=2;atrNome=AT_N[k]}
-  let danoTxt=dano;const toks=String(dano).replace(/\s/g,'').match(/[+-]?[^+-]+/g)||[];
+  let danoTxt=dano,tipoSep=null;const extrasArma=[];const toks=String(dano).replace(/\s/g,'').match(/[+-]?[^+-]+/g)||[];
   if(toks.length&&/^\d+d\d+$/.test(toks[0].replace(/^\+/,''))){const dados=[],fx=[];for(const t of toks){if(/d/.test(t))dados.push(t.replace(/^\+/,''));else fx.push(Number(t)||0)}
-    const m0=dados[0].match(/^(\d+)d(\d+)$/);dados[0]=(Number(m0[1])+em.dado)+'d'+m0[2];const fixo=fx.reduce((a,b)=>a+b,0)+atrD+em.dmg;danoTxt=dados.join('+')+(fixo?(fixo>0?'+':'')+fixo:'')}
+    const m0=dados[0].match(/^(\d+)d(\d+)$/);dados[0]=(Number(m0[1])+em.dado)+'d'+m0[2];const fixo=fx.reduce((a,b)=>a+b,0)+atrD+em.dmg;
+    const tps=String(b.tipo_dano||'').split('/').map(s=>s.trim()).filter(Boolean);if(dados.length>1&&tps.length===dados.length){danoTxt=dados[0]+(fixo?(fixo>0?'+':'')+fixo:'');tipoSep=tps[0];for(let k=1;k<dados.length;k++)extrasArma.push({d:dados[k],t:tps[k],el:tps[k]})}else danoTxt=dados.join('+')+(fixo?(fixo>0?'+':'')+fixo:'')}
   const cr=parseCrit(b.critico);const mg=Math.max(2,cr.mg-em.mg),mu=cr.mu+em.mu;
-  const extras=em.extras.slice();if(ED)extras.push(...ED.extras);
+  const extras=[...extrasArma,...em.extras];if(ED)extras.push(...ED.extras);
   const ra=x&&x.amaldR;if(ra)extras.push({d:ra.d,t:ra.el,el:ra.el,rit:true});
   let alc=b.alcance&&b.alcance!=='—'?b.alcance:(corpo?'Corpo a corpo':'—');
-  return{b,x,desarm,par:!!opt.par,ED,T,danoTxt,tipoDano:b.tipo_dano||'',letal,crit:`${mg<20?mg+' / ':''}x${mu}`,alc,extras,avisos,em,corpo,arrem,agil,H,atrNome}}
+  return{b,x,desarm,par:!!opt.par,ED,T,danoTxt,tipoDano:tipoSep||b.tipo_dano||'',letal,crit:`${mg<20?mg+' / ':''}x${mu}`,alc,extras,avisos,em,corpo,arrem,agil,H,atrNome}}
 function cartaGolpe(f,g,i){const b=g.b,x=g.x;
   const tags=[x?`<span class="tg">${esc(b.categoria||'0')}</span>`:'',`<span class="tg">${esc([b.ataque,(b.empunhadura||'').toLowerCase(),g.agil?'ágil':''].filter(Boolean).join(' · '))}</span>`,
     ...g.em.tags.map(m=>{const c=m.elemento?ELCOR[ELK(m.elemento)]:'';return `<span class="cmt" style="${c?`--mc:${c}`:''}">${esc(m.nome)}</span>`})].join('');
