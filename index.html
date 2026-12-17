@@ -387,6 +387,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 @media (max-width:640px){.cgg{grid-template-columns:1fr 1fr}.amz{margin-left:0}}
 .ravs{margin-top:10px;border:1px solid #e1a028;border-radius:8px;padding:6px 10px;font-size:12.5px;color:#ffd27a;background:#2a210f}.ravs div+div{margin-top:3px}
 .iel{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-bottom:8px}.iel select{width:auto;font-size:13px}
+.cesph{font-size:10.5px;letter-spacing:1.1px;text-transform:uppercase;color:var(--dim);cursor:pointer;user-select:none;margin-bottom:4px}.cesph i{font-style:normal;text-transform:none;letter-spacing:0}.cesp.fech .cesph{margin:0}
 </style>
 </head>
 <body>
@@ -463,7 +464,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-17.3';
+const VERSAO='2026-12-17.4';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -739,7 +740,7 @@ function cartaGolpe(f,g,i){const b=g.b,x=g.x;
    <div class="cgg"><div><span>Teste</span><b>${esc(g.T.per)} ${sinal(g.T.tot)}</b> <small>${g.T.dTxt}${g.agil&&g.corpo?' · AGI':''}</small>${lam?`<em>ou Ocultismo ${sinal(lam.tot)} <small>${lam.dTxt}</small></em>`:''}</div>
    <div><span>Dano</span><b>${esc(g.danoTxt)}</b> <small>${esc((g.tipoDano||'').toLowerCase())}${g.letal?'':' · não letal'}</small>${ext?`<em>${ext}</em>`:''}</div>
    <div><span>Crítico</span><b>${esc(g.crit)}</b></div><div><span>Alcance</span><b>${esc(g.alc)}</b></div></div>
-   ${g.avisos.length?`<div class="cav">${g.avisos.map(esc).join(' · ')}</div>`:''}${esp.length?`<div class="cesp">${esp.join('')}</div>`:''}</div>`}
+   ${g.avisos.length?`<div class="cav">${g.avisos.map(esc).join(' · ')}</div>`:''}${esp.length?(()=>{const k='cg:'+(x?b.nome:'Desarmado');const fe=!!MINI[k];return `<div class="cesp ${fe?'fech':''}"><div class="cesph" data-mintog="${esc(k)}"><span class="mseta">${fe?'▸':'▾'}</span>Efeitos e habilidades da arma${fe?` <i>(${esp.length})</i>`:''}</div>${fe?'':esp.join('')}</div>`})():''}</div>`}
 let PASSIVAS_CMB=[];
 const DESARM_NOMES=['Manopla','Manoplas do Colosso'];
 function textoItem(x){const p=x&&x.id&&BIB&&BIB.itens?BIB.itens[x.id]:null;return p?(p.texto||p.desc||''):''}
