@@ -464,7 +464,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-17.6';
+const VERSAO='2026-12-20.1';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1598,7 +1598,7 @@ function itemEf(f,x){const b=itemBase(x),notas=[];let cat=catNum(b.categoria),es
     if(temHab(f,'Drones Experimentais')&&/controle de drone/i.test(b.nome)){cat-=1;notas.push('Drones Experimentais')}
     cat=Math.max(0,cat)}
   if(x.esp!=null&&x.esp!=='')esp=Number(x.esp);
-  else if(esp!=null){if(esp===0.5&&temHab(f,'Inventário Organizado')){esp=0.25;notas.push('Inventário Organizado')}if(x.espMenos){esp=Math.max(0,esp-1);notas.push('−1 espaço')}}
+  else if(esp!=null){if(esp===1&&temHab(f,'Inventário Organizado')&&b.kind==='item'&&['Operacionais','Acessórios','Paranormais','Munições'].includes(b.pasta)){esp=0.5;notas.push('Inventário Organizado')}if(x.espMenos){esp=Math.max(0,esp-1);notas.push('−1 espaço')}}
   return{b,cat,esp,cat0,esp0,notas}}
 function cargaInfo(f){const a=f.atrib,partes=[];let attr='for';if(temHab(f,'Peso Cósmico')){attr='pre';partes.push('Peso Cósmico: usa PRE')}
   let soma=Number(a[attr])||0;const nomeA={for:'FOR',pre:'PRE'}[attr];const desc=[`${nomeA} ${a[attr]}`];
