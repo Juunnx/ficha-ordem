@@ -464,7 +464,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-20.2';
+const VERSAO='2026-12-21.1';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1688,7 +1688,7 @@ function abrirAddItem(){const f=ficha;let sel=null;
       $('iaLista').innerHTML=`<button data-iavolta style="margin-bottom:8px">‹ Voltar</button><div style="font-size:15px;font-weight:600;margin-bottom:6px">${esc(sel.nome)}</div><div class="small" style="margin-bottom:6px">${esc(resumoItem(f,{},e))} · categoria ${esc(sel.categoria||'?')} · ${esc(sel.espacos||'?')} esp.</div>
         ${pv?`<div class="rtx"><p>${mdTxt(pv.texto||pv.desc||'')}</p></div>`:'<p class="small">Texto com a chave da mesa.</p>'}
         <div class="rbts"><button data-iaok="0">Adicionar (da Ordem)</button><button data-iaok="1">Adicionar (encontrado)</button></div>`;return}
-    const q=semAcento(invFiltro.q);let ls=ITENS.itens.filter(x=>(a==='Amaldiçoados'?x.kind==='amald':x.kind==='item'&&x.pasta===a)&&(!invFiltro.cat||String(x.categoria)===invFiltro.cat)&&(!q||semAcento(x.nome+' '+(x.elemento||'')+' '+(x.pasta||'')).includes(q)));
+    const q=semAcento(invFiltro.q);let ls=ITENS.itens.filter(x=>(a==='Amaldiçoados'?x.kind==='amald':x.kind==='item'&&x.pasta===a&&x.grupo!=='Veículos')&&(!invFiltro.cat||String(x.categoria)===invFiltro.cat)&&(!q||semAcento(x.nome+' '+(x.elemento||'')+' '+(x.pasta||'')).includes(q)));
     ls.sort((p,q2)=>(catNum(p.categoria)??9)-(catNum(q2.categoria)??9)||p.nome.localeCompare(q2.nome,'pt'));
     $('iaLista').innerHTML=ls.slice(0,200).map(x=>`<div class="it" data-iasel="${esc(x.id)}"><div>${esc(x.nome)} <span class="f">· ${esc(x.categoria||'?')} · ${esc(x.espacos||'?')} esp.${a==='Amaldiçoados'?' · '+esc(x.pasta):''}</span></div><div class="d">${esc(resumoItem(f,{},{b:x}))}</div></div>`).join('')+(ls.length>200?'<p class="small">Mostrando 200. Use a busca.</p>':'')||'<p class="small">Nada encontrado.</p>'};
   caixa('Adicionar item',`<div class="rchips" style="margin-top:0">${ABAS.map(([k,l])=>`<span class="rchip ${invFiltro.aba===k?'on':''}" data-iaaba="${k}">${l}</span>`).join('')}</div>
