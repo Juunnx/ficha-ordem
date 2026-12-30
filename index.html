@@ -391,6 +391,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 
 /* inventário em grade (estilo A) */
 #aba-inv{container-type:inline-size}
+.ivbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}.ivbar .ordbar{margin:0}.ivis{display:flex;gap:4px}.ivis button{font-size:12px;padding:3px 10px}.ivis button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 #aba-inv svg.iic,#aba-inv .ihero svg{fill:currentColor}
 .invlay{display:block}
 .igrid{display:grid;gap:7px;margin-top:8px;grid-auto-flow:dense}
@@ -501,7 +502,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-30.1';
+const VERSAO='2026-12-30.2';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1685,7 +1686,29 @@ function invThumb(x,b,cls){const id=x.id;if(b.kind==='amald'&&ARTE_MINI&&ARTE_MI
   const ic=id&&ICON_MAP[id];if(ic)return `<svg class="iic" aria-hidden="true"><use href="#${ic}"/></svg>`;
   return `<span class="iph">${esc((b.nome||'?').trim()[0]||'?')}</span>`}
 let invSel=null;
-function renderInv(){const el=$('aba-inv');if(!el||!ficha)return;const f=ficha,E=editando();if(!Array.isArray(f.inv))f.inv=[];
+function renderInv(){if(ficha&&ficha.invVista==='lista'){const el=$('aba-inv');if(el&&el.querySelector('.invlay'))el.innerHTML='';return renderInvLista()}renderInvGrade()}
+function renderInvLista(){const el=$('aba-inv');if(!el||!ficha)return;const f=ficha,E=editando();if(!Array.isArray(f.inv))f.inv=[];
+  const C=cargaInfo(f),lim=PATENTE_LIM[f.patente]||null,cont=[0,0,0,0,0];
+  for(const x of f.inv){if(x.encontrado||x.semPatente)continue;const e=itemEf(f,x);if(e.cat>=1&&e.cat<=4)cont[e.cat]+=Number(x.qtd)||1}
+  const pct=C.max?Math.min(100,C.usado/C.max*100):100;
+  let h=`<div class="lbl">Carga</div><div class="ibar ${C.sobre?'sobre':''}"><div style="width:${pct}%"></div><span>${fmtEsp(C.usado)} / ${C.max} espaços${C.sobre?' · sobrecarregado':''}</span></div>
+   <div class="small" style="color:var(--dim)">${C.sobre?(C.usado>C.limite2?'Passou do dobro: não dá pra carregar tudo isso.':'−5 na Defesa e em Acrobacia, Crime e Furtividade, −3 m de deslocamento.'):'Até '+C.limite2+' sobrecarregado.'}</div>`;
+  if(E)h+=`<div class="icomp">${esc(C.desc)} = ${C.base}${C.ext.map(e=>` + ${esc(e[0])} ${e[1]}`).join('')} <span class="bon">Bônus <input type="number" data-bonus="carga" value="${C.bon}"></span> = <b>${C.max}</b></div>`;
+  h+=lim?`<div class="ipat">${[1,2,3,4].map(i=>`<div class="${lim[i-1]&&cont[i]>lim[i-1]?'err':''}">Cat. ${romano(i)}<b>${lim[i-1]?cont[i]+' / '+lim[i-1]:(cont[i]?cont[i]+' / 0':'—')}</b></div>`).join('')}</div>`:'<p class="small" style="color:var(--dim)">Escolha a patente pra ver o limite de itens.</p>';
+  const maos=maosUsadas(f);if(maos>2)h+=`<p class="small err">Empunhando itens demais: ${maos} mãos.</p>`;
+  const vistaBar=`<div class="ivis"><button data-ivista="grade" class="${(f.invVista||'grade')==='grade'?'on':''}">Grade</button><button data-ivista="lista" class="${f.invVista==='lista'?'on':''}">Lista</button></div>`;const grupos={Armas:[],'Proteções':[],Geral:[],'Amaldiçoados':[]},DR=podeArrastar('inv');h+=`<div class="ivbar">${vistaBar}${ordBar('inv')}</div>`;
+  f.inv.forEach((x,i)=>{if(!x.uid)x.uid=novoUid();const e=itemEf(f,x);grupos[grupoInv(e.b)].push({x,i,e,k:x.uid,nome:e.b.nome,g:grupoInv(e.b)})});
+  const plano=ordemDe('inv')!=='padrao';const blocos=plano?[['',ordenar('inv',Object.values(grupos).flat())]]:Object.entries(grupos);
+  for(const [g0,ls] of blocos){if(!ls.length)continue;if(!plano)h+=`<div class="hsec"><span>${g0}</span></div>`;h+=`<div ${plano?'data-ordbox="inv"':''}>`;
+    h+=ls.map(({x,i,e,g:gg})=>{const g=gg;const b=e.b,elc=b.elemento?ELCOR[ELK(b.elemento)]:'';const catTxt=e.cat==null?(b.categoria||'?'):romano(e.cat);
+      const estTag=x.estado?`<span class="iest">${x.estado}</span>`:(g==='Armas'||g==='Proteções'?'<span class="iest off">guardada</span>':'');
+      return `<details class="iit" data-ok="${esc(x.uid)}" data-uid="${esc(x.uid||'')}" style="${elc?'border-left:3px solid '+elc:''}"><summary>${DR?ALCA:''}<div style="flex:1;min-width:0"><b>${esc(b.nome)}</b><span class="itg ${e.cat!==e.cat0?'mud':''}">${catTxt}</span><span class="itg ${e.esp!==e.esp0?'mud':''}">${e.esp==null?'?':fmtEsp(e.esp)} esp.</span>${x.encontrado?'<span class="itg">encontrado</span>':''}<small>${esc(resumoItem(f,x,e))}</small></div>
+        <div class="iright">${(b.pasta==='Munições'||(Number(x.qtd)||1)>1||x.qtdOn)?`<span class="iqtd"><button data-iq="-1" data-i="${i}">−</button><button data-iq="1" data-i="${i}">+</button></span>`:''}${estTag}</div></summary><div class="icorpo">${corpoItem(i)}</div></details>`}).join('')+'</div>'}
+  if(!f.inv.length)h+='<p class="small" style="margin-top:10px">Inventário vazio.</p>';
+  h+=`<button class="hadd" data-iadd style="margin-top:8px">+ Adicionar item</button>`;
+  const abertos=new Set([...el.querySelectorAll('details.iit[open]')].map(d=>d.dataset.uid));
+  el.innerHTML=h;el.querySelectorAll('details.iit').forEach(d=>{if(abertos.has(d.dataset.uid))d.open=true})}
+function renderInvGrade(){const el=$('aba-inv');if(!el||!ficha)return;const f=ficha,E=editando();if(!Array.isArray(f.inv))f.inv=[];
   if(BIB&&!ARTE_MINI)carregarArteMini();
   const C=cargaInfo(f),lim=PATENTE_LIM[f.patente]||null,cont=[0,0,0,0,0];
   for(const x of f.inv){if(x.encontrado||x.semPatente)continue;const e=itemEf(f,x);if(e.cat>=1&&e.cat<=4)cont[e.cat]+=Number(x.qtd)||1}
@@ -1695,7 +1718,7 @@ function renderInv(){const el=$('aba-inv');if(!el||!ficha)return;const f=ficha,E
   if(E)h+=`<div class="icomp">${esc(C.desc)} = ${C.base}${C.ext.map(e=>` + ${esc(e[0])} ${e[1]}`).join('')} <span class="bon">Bônus <input type="number" data-bonus="carga" value="${C.bon}"></span> = <b>${C.max}</b></div>`;
   h+=lim?`<div class="ipat">${[1,2,3,4].map(i=>`<div class="${lim[i-1]&&cont[i]>lim[i-1]?'err':''}">Cat. ${romano(i)}<b>${lim[i-1]?cont[i]+' / '+lim[i-1]:(cont[i]?cont[i]+' / 0':'—')}</b></div>`).join('')}</div>`:'<p class="small" style="color:var(--dim)">Escolha a patente pra ver o limite de itens.</p>';
   const maos=maosUsadas(f);if(maos>2)h+=`<p class="small err">Empunhando itens demais: ${maos} mãos.</p>`;
-  const DR=podeArrastar('inv');h+=ordBar('inv');
+  const DR=podeArrastar('inv');const vistaBar=`<div class="ivis"><button data-ivista="grade" class="${(f.invVista||'grade')==='grade'?'on':''}">Grade</button><button data-ivista="lista" class="${f.invVista==='lista'?'on':''}">Lista</button></div>`;h+=`<div class="ivbar">${vistaBar}${ordBar('inv')}</div>`;
   const grupos={Armas:[],'Proteções':[],Geral:[],'Amaldiçoados':[]};
   f.inv.forEach((x,i)=>{if(!x.uid)x.uid=novoUid();const e=itemEf(f,x);grupos[grupoInv(e.b)].push({x,i,e,k:x.uid,nome:e.b.nome})});
   const lista=ordemDe('inv')!=='padrao'?ordenar('inv',Object.values(grupos).flat()):Object.values(grupos).flat();
@@ -1785,6 +1808,7 @@ function abrirAddItem(){const f=ficha;let sel=null;
     const s2=t.closest('[data-iasel]');if(s2){sel=acharItem(s2.dataset.iasel);desenhar();$('mCorpo').scrollTop=0}}}
 $('aba-inv').addEventListener('click',e=>{const t=e.target;if(t.closest('[data-iadd]')){abrirAddItem();return}
   if(t.closest('[data-ifecha]')){invSel=null;renderInv();return}
+  const vv=t.closest('[data-ivista]');if(vv){ficha.invVista=vv.dataset.ivista;invSel=null;salvar();renderInv();return}
   const op=t.closest('[data-iopen]');if(op&&!t.closest('.dh')){invSel=invSel===op.dataset.iopen?null:op.dataset.iopen;renderInv();return}
   const q=t.closest('[data-iq]');if(q){e.stopPropagation();e.preventDefault();const x=ficha.inv[Number(q.dataset.i)];x.qtd=Math.max(0,(Number(x.qtd)||1)+Number(q.dataset.iq));x.qtdOn=true;if(x.qtd===0)ficha.inv.splice(Number(q.dataset.i),1);salvar();render();return}
   const g=n=>t.closest(n);const idx=el=>Number(el.dataset.i),f=ficha;
