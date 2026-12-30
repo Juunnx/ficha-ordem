@@ -422,7 +422,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 .itags span{display:inline-block;background:#2a2838;border-radius:20px;padding:2px 9px;margin:0 4px 5px 0;font-size:12px}
 
 .iefe{background:#2a1a1f;border-left:3px solid #e5484d;border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;margin:8px 0}
-.italh{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--mut)}.italh i{font-style:normal;text-transform:none;letter-spacing:0;color:var(--dim)}.ital{padding:8px;border:1px dashed #6b5a2a;border-radius:12px;background:rgba(241,196,15,.04)}
+.italh{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--mut)}.italh i{font-style:normal;text-transform:none;letter-spacing:0;color:var(--dim)}.icar{padding:8px;border:1px dashed #3d6b4f;border-radius:12px;background:rgba(78,194,122,.04)}.ital{padding:8px;border:1px dashed #6b5a2a;border-radius:12px;background:rgba(241,196,15,.04)}
 .itil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 8px}.itil div{background:var(--in);border:1px solid var(--line);border-radius:8px;padding:5px 6px;text-align:center}.itil small{display:block;color:var(--mut);font-size:11px}.itil b{font-size:14px}
 .itx2 p{font-size:14px;line-height:1.5;color:#d6d3e2;margin:8px 0}.isrc{color:var(--dim);font-size:12px;margin-top:2px}.imods{margin:4px 0}
 .iacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.iacts button{flex:1 1 72px;min-height:42px;font-size:14px;padding:0 6px}.iacts button.on{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -509,7 +509,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-30.8';
+const VERSAO='2026-12-30.9';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1675,6 +1675,7 @@ function resumoItem(f,x,e){const b=e.b,p=[];if(b.dano)p.push(b.dano);if(b.critic
 
 // ---------- ícones e artes dos itens ----------
 const ehTalisma=b=>b&&b.kind==='amald'&&b.pasta==='Talismãs';const limTalisma=f=>(Number(f.nivel)||0)>=10?2:1;const talEquip=f=>(f.inv||[]).filter(x=>x.estado==='equipada'&&ehTalisma(itemBase(x))).length;
+const ehCarga=(x,b)=>!!(CARGA_ITEM[x.id]||(b.extras||[]).some(e=>/^\+\d+ de carga/.test(String(e)))||/Caixa de Reconforto Esquecido|Jaqueta dos Mil Bolsos/.test(b.nome||''));
 let USO={},ICON_MAP={},ARTE_IDX={},ARTE_MINI=null,arteMiniCarregando=false,EFEITOS=null;const ARTE_FULL={},arteKeys={};
 fetch('dados/icones.json?v='+VERSAO).then(r=>r.json()).then(m=>{ICON_MAP=m;renderInv()}).catch(()=>{});
 fetch('dados/uso.json?v='+VERSAO).then(r=>r.json()).then(m=>{USO=m}).catch(()=>{});
@@ -1738,15 +1739,16 @@ function renderInvGrade(){const el=$('aba-inv');if(!el||!ficha)return;const f=fi
   const card=({x,i,e},cp)=>{const b=e.b,cor=invCor(b),esp=e.esp==null?1:e.esp;const sz=(x.estado==='equipada'&&ehTalisma(b))?'':esp<1?'h':esp>=3?'w3':esp>=2?'w2':'';
     const est=x.estado==='empunhada'?'empunhado':x.estado==='vestida'?'vestido':x.estado==='equipada'?'equipado':'';
     const tag=est&&cp===0&&sz!=='h'?`<em>${est}</em>`:'';const catTxt=e.cat==null?(b.categoria||'?'):romano(e.cat);
-    const sub=sz==='h'?'':`<small>Cat. ${catTxt} · ${x.estado==='equipada'&&ehTalisma(b)?'equipado':(e.esp==null?'?':fmtEsp(e.esp))+' esp.'}</small>`;
+    const cg=ehCarga(x,b)?cargaDeItem(f,x):0;const sub=sz==='h'?'':cg?`<small>+${cg} de carga</small>`:`<small>Cat. ${catTxt} · ${x.estado==='equipada'&&ehTalisma(b)?'equipado':(e.esp==null?'?':fmtEsp(e.esp))+' esp.'}</small>`;
     return `<div class="icd ${sz} ${invSel===x.uid?'sel':''}" style="--ic:${cor}" data-iopen="${esc(x.uid)}" ${cp===0?`data-ok="${esc(x.uid)}"`:''} title="${esc(b.nome)}">${DR&&cp===0?ALCA:''}${tag}${invThumb(x,b)}<div class="itx"><b>${esc(b.nome)}</b>${sub}</div></div>`};
-  const talE=lista.filter(it=>it.x.estado==='equipada'&&ehTalisma(it.e.b));const listaG=lista.filter(it=>!talE.includes(it));
+  const talE=lista.filter(it=>it.x.estado==='equipada'&&ehTalisma(it.e.b));const carE=lista.filter(it=>!talE.includes(it)&&ehCarga(it.x,it.e.b));const listaG=lista.filter(it=>!talE.includes(it)&&!carE.includes(it));
   const cel=[];for(const it of listaG){const n=Math.min(30,Math.max(1,Number(it.x.qtd)||1));for(let c=0;c<n;c++)cel.push({it,c,h:(it.e.esp==null?1:it.e.esp)<1})}
   let g='',pend=null;for(const c of cel){const html=card(c.it,c.c);if(c.h&&!DR){if(pend){g+=`<div class="ipar">${pend}${html}</div>`;pend=null}else pend=html}else g+=html}
   if(pend)g+=`<div class="ipar">${pend}</div>`;
   const livres=Math.max(0,Math.floor(C.max-C.usado));g+=`<div class="icd vaga" data-iadd title="Adicionar item"></div>`;
+  const carH=carE.length?`<div class="italh"><span>Mochilas e carga</span><i>+${carE.reduce((s,it)=>s+cargaDeItem(f,it.x),0)} espaços de carga</i></div><div class="igrid icar">${carE.map(it=>card(it,0)).join('')}</div>`:'';
   const talH=talE.length?`<div class="italh"><span>Talismãs equipados</span><i>${talE.length} / ${limTalisma(f)} · não ocupam espaço</i></div><div class="igrid ital">${talE.map(it=>card(it,0)).join('')}</div>`:'';
-  h+=`<div class="invlay ${invSel?'com':''}"><div><div class="igrid" ${DR?'data-ordbox="inv"':''}>${g}</div>${talH}
+  h+=`<div class="invlay ${invSel?'com':''}"><div><div class="igrid" ${DR?'data-ordbox="inv"':''}>${g}</div>${carH}${talH}
     ${f.inv.length?'':'<p class="small" style="margin-top:10px">Inventário vazio.</p>'}<button class="hadd" data-iadd style="margin-top:10px">+ Adicionar item</button></div>
     <div class="idet ${invSel?'on':''}">${invSel?detItem(f.inv.findIndex(x=>x.uid===invSel)):''}</div></div>`;
   const sc=el.querySelector('.idet .ipan')?.scrollTop||0;el.innerHTML=h;const p=el.querySelector('.idet .ipan');if(p)p.scrollTop=sc;invTam();
