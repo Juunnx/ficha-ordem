@@ -388,6 +388,43 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 .ravs{margin-top:10px;border:1px solid #e1a028;border-radius:8px;padding:6px 10px;font-size:12.5px;color:#ffd27a;background:#2a210f}.ravs div+div{margin-top:3px}
 .iel{display:flex;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-bottom:8px}.iel select{width:auto;font-size:13px}
 .cesph{font-size:10.5px;letter-spacing:1.1px;text-transform:uppercase;color:var(--dim);cursor:pointer;user-select:none;margin-bottom:4px}.cesph i{font-style:normal;text-transform:none;letter-spacing:0}.cesp.fech .cesph{margin:0}
+
+/* inventário em grade (estilo A) */
+#aba-inv{container-type:inline-size}
+#aba-inv svg.iic,#aba-inv .ihero svg{fill:currentColor}
+.invlay{display:block}
+.igrid{display:grid;gap:7px;margin-top:8px;grid-auto-flow:dense}
+.icd{position:relative;container-type:size;background:var(--in);border:1px solid var(--line);border-left:4px solid var(--ic);border-radius:10px;padding:7% 8% 6%;display:flex;flex-direction:column;align-items:center;justify-content:space-between;overflow:hidden;text-align:center;cursor:pointer;color:var(--txt);min-width:0}
+.icd:hover{border-color:#4a4560;border-left-color:var(--ic)}.icd.sel{outline:2px solid var(--acc);outline-offset:1px}
+.icd svg.iic,.icd img.iar{width:50cqh;height:50cqh;flex:none;margin-top:3cqh;color:var(--ic);object-fit:contain}
+.icd .itx{width:100%}.icd b{display:block;font-size:clamp(9px,11cqh,16px);line-height:1.1;font-weight:600;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+.icd small{color:var(--mut);font-size:clamp(8px,8.5cqh,12px)}
+.icd em{position:absolute;top:4px;right:5px;font-style:normal;font-size:clamp(8px,7.5cqh,11px);border:1px solid var(--acc);color:#d8ccff;border-radius:6px;padding:0 5px;line-height:1.4;background:rgba(11,10,16,.7)}
+.icd.w2,.icd.w3{flex-direction:row;justify-content:flex-start;gap:6%;text-align:left}.icd.w2{grid-column:span 2}.icd.w3{grid-column:span 3}
+.icd.w2 svg.iic,.icd.w2 img.iar,.icd.w3 svg.iic,.icd.w3 img.iar{width:60cqh;height:60cqh;margin:0}.icd.w2 b,.icd.w3 b{font-size:clamp(11px,13cqh,19px)}.icd.w2 small,.icd.w3 small{font-size:clamp(9px,9.5cqh,13px)}
+.ipar{display:grid;grid-template-rows:1fr 1fr;gap:5px;min-width:0}
+.icd.h{flex-direction:row;justify-content:flex-start;gap:7%;padding:3% 8%;text-align:left}.icd.h svg.iic,.icd.h img.iar{width:56cqh;height:56cqh;margin:0}.icd.h b{font-size:clamp(9px,21cqh,14px);-webkit-line-clamp:2}
+.icd.vaga{border:1.5px dashed #3a3650;background:none;cursor:default}
+.icd .iph{width:50cqh;height:50cqh;border-radius:50%;border:2px dashed var(--ic);display:flex;align-items:center;justify-content:center;color:var(--ic);font-weight:700;font-size:20cqh;margin-top:3cqh;flex:none}
+.icd.h .iph{width:52cqh;height:52cqh;margin:0;font-size:24cqh}
+.icd .dh{position:absolute;left:4px;top:2px;font-size:11px}
+/* ficha do item */
+.idet{display:none}.idet.on{display:block}
+.ifundo{position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:60}
+.idet .ipan{position:fixed;left:0;right:0;bottom:0;max-height:86vh;overflow:auto;background:#17151f;border-top:1px solid var(--line);border-radius:18px 18px 0 0;z-index:61;padding-bottom:env(safe-area-inset-bottom)}
+@media (min-width:761px){.idet .ipan{left:50%;right:auto;bottom:auto;top:50%;transform:translate(-50%,-50%);width:min(460px,94vw);max-height:88vh;border-radius:16px;border:1px solid var(--line)}}
+.ipan .igrab{width:42px;height:5px;background:#3a3650;border-radius:3px;margin:8px auto 0}
+.ipan .ifx{position:absolute;top:8px;right:10px;background:rgba(11,10,16,.7);border:1px solid var(--line);border-radius:8px;padding:2px 10px;font-size:18px;z-index:2}
+.ihero{height:210px;display:flex;align-items:center;justify-content:center;background:radial-gradient(circle,color-mix(in srgb,var(--ic) 18%,#17151f),#111016 70%)}
+.ihero img{max-height:190px;max-width:90%;object-fit:contain}.ihero svg{width:110px;height:110px;color:var(--ic)}.ihero .iph{width:110px;height:110px;border-radius:50%;border:3px dashed var(--ic);display:flex;align-items:center;justify-content:center;color:var(--ic);font-size:44px;font-weight:700}
+.iin{padding:12px 16px 16px}.iin h3{margin:0 0 8px;font-size:21px}
+.itags span{display:inline-block;background:#2a2838;border-radius:20px;padding:2px 9px;margin:0 4px 5px 0;font-size:12px}
+.iqrow{display:flex;align-items:center;gap:8px;margin:4px 0 8px;font-size:13px;color:var(--mut)}.iqrow button{padding:2px 12px}
+@container (min-width:640px){
+ .invlay.com{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}
+ .invlay.com .idet{display:block;position:sticky;top:10px}.invlay.com .ifundo,.invlay.com .igrab{display:none}
+ .invlay.com .idet .ipan{position:static;transform:none;width:auto;max-height:none;border:1px solid var(--line);border-radius:14px}
+}
 </style>
 </head>
 <body>
@@ -464,7 +501,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-21.1';
+const VERSAO='2026-12-30.1';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1247,7 +1284,7 @@ async function destravar(ch,silencioso){chaveMsg='';
     const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
     const gz=await crypto.subtle.decrypt({name:'AES-GCM',iv},k,ct);
     const txt=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-    BIB=JSON.parse(txt);try{localStorage.setItem(KEY_CHAVE,norm)}catch(e){}setTimeout(()=>{if(typeof renderRit==='function')renderRit()},0);
+    BIB=JSON.parse(txt);try{localStorage.setItem(KEY_CHAVE,norm)}catch(e){}setTimeout(()=>{try{carregarArteMini()}catch(e){}},0);setTimeout(()=>{if(typeof renderRit==='function')renderRit()},0);
   }catch(e){if(!silencioso)chaveMsg='Chave errada. Confira com o mestre.';else{try{localStorage.removeItem(KEY_CHAVE)}catch(e){}}}
   renderHab()}
 try{const c=localStorage.getItem(KEY_CHAVE);if(c)destravar(c,true)}catch(e){}
@@ -1626,7 +1663,30 @@ function resumoItem(f,x,e){const b=e.b,p=[];if(b.dano)p.push(b.dano);if(b.critic
   if(b.elemento)p.push(b.elemento);
   const mm=[...(x.mods||[]).map(id=>(ITENS.mods.find(q=>q.id===id)||{}).nome),...(x.mald||[]).map(id=>(ITENS.mald.find(q=>q.id===id)||{}).nome)].filter(Boolean);if(mm.length)p.push(mm.join(', '));
   if((Number(x.qtd)||1)>1)p.push('x'+x.qtd);return p.join(' · ')}
+
+// ---------- ícones e artes dos itens ----------
+let ICON_MAP={},ARTE_IDX={},ARTE_MINI=null,arteMiniCarregando=false;const ARTE_FULL={},arteKeys={};
+fetch('dados/icones.json?v='+VERSAO).then(r=>r.json()).then(m=>{ICON_MAP=m;renderInv()}).catch(()=>{});
+fetch('dados/arte_idx.json?v='+VERSAO).then(r=>r.json()).then(m=>{ARTE_IDX=m}).catch(()=>{});
+fetch('dados/icones.svg?v='+VERSAO).then(r=>r.text()).then(t=>{const d=document.createElement('div');d.style.cssText='position:absolute;width:0;height:0;overflow:hidden';d.setAttribute('aria-hidden','true');d.innerHTML=t;document.body.prepend(d)}).catch(()=>{});
+async function arteChave(salt){const norm=localStorage.getItem(KEY_CHAVE);if(!norm)return null;const hx=[...salt].join(',');if(arteKeys[hx])return arteKeys[hx];
+  const base=await crypto.subtle.importKey('raw',new TextEncoder().encode(norm),'PBKDF2',false,['deriveKey']);
+  arteKeys[hx]=crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);return arteKeys[hx]}
+async function arteDecifra(url){const buf=new Uint8Array(await (await fetch(url)).arrayBuffer());const salt=buf.slice(0,16),iv=buf.slice(16,28),ct=buf.slice(28);
+  const k=await arteChave(salt);if(!k)return null;const gz=await crypto.subtle.decrypt({name:'AES-GCM',iv},await k,ct);
+  return new Uint8Array(await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer())}
+async function carregarArteMini(){if(ARTE_MINI||arteMiniCarregando||!BIB)return;arteMiniCarregando=true;
+  try{const b=await arteDecifra('dados/arte_mini.enc?v='+VERSAO);if(b){ARTE_MINI=JSON.parse(new TextDecoder().decode(b));renderInv()}}catch(e){}arteMiniCarregando=false}
+async function carregarArteFull(id){if(!ARTE_IDX[id]||!BIB)return null;if(ARTE_FULL[id])return ARTE_FULL[id];
+  ARTE_FULL[id]=(async()=>{try{const b=await arteDecifra('dados/arte/'+ARTE_IDX[id]+'.enc?v='+VERSAO);return b?URL.createObjectURL(new Blob([b],{type:'image/webp'})):null}catch(e){return null}})();return ARTE_FULL[id]}
+const INV_COR={Armas:'#58a6ff','Proteções':'#9aa0ab','Munições':'#d6a46c',Explosivos:'#f07b22',Paranormais:'#e5484d'};
+function invCor(b){if(b.kind==='amald')return b.elemento?(ELCOR[ELK(b.elemento)]||'#a777e3'):'#a777e3';if(b.custom)return '#8a84a0';return INV_COR[b.pasta]||'#4ec27a'}
+function invThumb(x,b,cls){const id=x.id;if(b.kind==='amald'&&ARTE_MINI&&ARTE_MINI[id])return `<img class="iar" src="${ARTE_MINI[id]}" alt="">`;
+  const ic=id&&ICON_MAP[id];if(ic)return `<svg class="iic" aria-hidden="true"><use href="#${ic}"/></svg>`;
+  return `<span class="iph">${esc((b.nome||'?').trim()[0]||'?')}</span>`}
+let invSel=null;
 function renderInv(){const el=$('aba-inv');if(!el||!ficha)return;const f=ficha,E=editando();if(!Array.isArray(f.inv))f.inv=[];
+  if(BIB&&!ARTE_MINI)carregarArteMini();
   const C=cargaInfo(f),lim=PATENTE_LIM[f.patente]||null,cont=[0,0,0,0,0];
   for(const x of f.inv){if(x.encontrado||x.semPatente)continue;const e=itemEf(f,x);if(e.cat>=1&&e.cat<=4)cont[e.cat]+=Number(x.qtd)||1}
   const pct=C.max?Math.min(100,C.usado/C.max*100):100;
@@ -1635,18 +1695,41 @@ function renderInv(){const el=$('aba-inv');if(!el||!ficha)return;const f=ficha,E
   if(E)h+=`<div class="icomp">${esc(C.desc)} = ${C.base}${C.ext.map(e=>` + ${esc(e[0])} ${e[1]}`).join('')} <span class="bon">Bônus <input type="number" data-bonus="carga" value="${C.bon}"></span> = <b>${C.max}</b></div>`;
   h+=lim?`<div class="ipat">${[1,2,3,4].map(i=>`<div class="${lim[i-1]&&cont[i]>lim[i-1]?'err':''}">Cat. ${romano(i)}<b>${lim[i-1]?cont[i]+' / '+lim[i-1]:(cont[i]?cont[i]+' / 0':'—')}</b></div>`).join('')}</div>`:'<p class="small" style="color:var(--dim)">Escolha a patente pra ver o limite de itens.</p>';
   const maos=maosUsadas(f);if(maos>2)h+=`<p class="small err">Empunhando itens demais: ${maos} mãos.</p>`;
-  const grupos={Armas:[],'Proteções':[],Geral:[],'Amaldiçoados':[]},DR=podeArrastar('inv');h+=ordBar('inv');
-  f.inv.forEach((x,i)=>{if(!x.uid)x.uid=novoUid();const e=itemEf(f,x);grupos[grupoInv(e.b)].push({x,i,e,k:x.uid,nome:e.b.nome,g:grupoInv(e.b)})});
-  const plano=ordemDe('inv')!=='padrao';const blocos=plano?[['',ordenar('inv',Object.values(grupos).flat())]]:Object.entries(grupos);
-  for(const [g0,ls] of blocos){if(!ls.length)continue;if(!plano)h+=`<div class="hsec"><span>${g0}</span></div>`;h+=`<div ${plano?'data-ordbox="inv"':''}>`;
-    h+=ls.map(({x,i,e,g:gg})=>{const g=gg;const b=e.b,elc=b.elemento?ELCOR[ELK(b.elemento)]:'';const catTxt=e.cat==null?(b.categoria||'?'):romano(e.cat);
-      const estTag=x.estado?`<span class="iest">${x.estado}</span>`:(g==='Armas'||g==='Proteções'?'<span class="iest off">guardada</span>':'');
-      return `<details class="iit" data-ok="${esc(x.uid)}" data-uid="${esc(x.uid||'')}" style="${elc?'border-left:3px solid '+elc:''}"><summary>${DR?ALCA:''}<div style="flex:1;min-width:0"><b>${esc(b.nome)}</b><span class="itg ${e.cat!==e.cat0?'mud':''}">${catTxt}</span><span class="itg ${e.esp!==e.esp0?'mud':''}">${e.esp==null?'?':fmtEsp(e.esp)} esp.</span>${x.encontrado?'<span class="itg">encontrado</span>':''}<small>${esc(resumoItem(f,x,e))}</small></div>
-        <div class="iright">${(b.pasta==='Munições'||(Number(x.qtd)||1)>1||x.qtdOn)?`<span class="iqtd"><button data-iq="-1" data-i="${i}">−</button><button data-iq="1" data-i="${i}">+</button></span>`:''}${estTag}</div></summary><div class="icorpo">${corpoItem(i)}</div></details>`}).join('')+'</div>'}
-  if(!f.inv.length)h+='<p class="small" style="margin-top:10px">Inventário vazio.</p>';
-  h+=`<button class="hadd" data-iadd style="margin-top:8px">+ Adicionar item</button>`;
-  const abertos=new Set([...el.querySelectorAll('details.iit[open]')].map(d=>d.dataset.uid));
-  el.innerHTML=h;el.querySelectorAll('details.iit').forEach(d=>{if(abertos.has(d.dataset.uid))d.open=true})}
+  const DR=podeArrastar('inv');h+=ordBar('inv');
+  const grupos={Armas:[],'Proteções':[],Geral:[],'Amaldiçoados':[]};
+  f.inv.forEach((x,i)=>{if(!x.uid)x.uid=novoUid();const e=itemEf(f,x);grupos[grupoInv(e.b)].push({x,i,e,k:x.uid,nome:e.b.nome})});
+  const lista=ordemDe('inv')!=='padrao'?ordenar('inv',Object.values(grupos).flat()):Object.values(grupos).flat();
+  if(invSel&&!f.inv.some(x=>x.uid===invSel))invSel=null;
+  const card=({x,i,e},cp)=>{const b=e.b,cor=invCor(b),esp=e.esp==null?1:e.esp;const sz=esp<1?'h':esp>=3?'w3':esp>=2?'w2':'';
+    const est=x.estado==='empunhada'?'empunhado':x.estado==='vestida'?'vestido':'';
+    const tag=est&&cp===0&&sz!=='h'?`<em>${est}</em>`:'';const catTxt=e.cat==null?(b.categoria||'?'):romano(e.cat);
+    const sub=sz==='h'?'':`<small>Cat. ${catTxt} · ${e.esp==null?'?':fmtEsp(e.esp)} esp.</small>`;
+    return `<div class="icd ${sz} ${invSel===x.uid?'sel':''}" style="--ic:${cor}" data-iopen="${esc(x.uid)}" ${cp===0?`data-ok="${esc(x.uid)}"`:''} title="${esc(b.nome)}">${DR&&cp===0?ALCA:''}${tag}${invThumb(x,b)}<div class="itx"><b>${esc(b.nome)}</b>${sub}</div></div>`};
+  const cel=[];for(const it of lista){const n=Math.min(30,Math.max(1,Number(it.x.qtd)||1));for(let c=0;c<n;c++)cel.push({it,c,h:(it.e.esp==null?1:it.e.esp)<1})}
+  let g='',pend=null;for(const c of cel){const html=card(c.it,c.c);if(c.h&&!DR){if(pend){g+=`<div class="ipar">${pend}${html}</div>`;pend=null}else pend=html}else g+=html}
+  if(pend)g+=`<div class="ipar">${pend}</div>`;
+  const livres=Math.max(0,Math.floor(C.max-C.usado));g+=`<div class="icd vaga" data-iadd title="Adicionar item"></div>`;
+  h+=`<div class="invlay ${invSel?'com':''}"><div><div class="igrid" ${DR?'data-ordbox="inv"':''}>${g}</div>
+    ${f.inv.length?'':'<p class="small" style="margin-top:10px">Inventário vazio.</p>'}<button class="hadd" data-iadd style="margin-top:10px">+ Adicionar item</button></div>
+    <div class="idet ${invSel?'on':''}">${invSel?detItem(f.inv.findIndex(x=>x.uid===invSel)):''}</div></div>`;
+  const sc=el.querySelector('.idet .ipan')?.scrollTop||0;el.innerHTML=h;const p=el.querySelector('.idet .ipan');if(p)p.scrollTop=sc;invTam();
+  const hero=el.querySelector('.ihero[data-art]');if(hero){carregarArteFull(hero.dataset.art).then(u=>{if(u&&hero.isConnected){hero.innerHTML=`<img src="${u}" alt="">`}})}}
+function invTam(){const el=$('aba-inv');const gr=el&&el.querySelector('.igrid');if(!gr)return;const w=gr.clientWidth;if(!w)return;const gap=7;
+  const cols=Math.max(3,Math.min(8,Math.floor((w+gap)/(112+gap))));const sq=Math.floor((w-gap*(cols-1))/cols);gr.style.gridTemplateColumns=`repeat(${cols},${sq}px)`;gr.style.gridAutoRows=sq+'px'}
+try{new ResizeObserver(()=>invTam()).observe(document.getElementById('aba-inv'))}catch(e){}
+function detItem(i){const f=ficha,x=f.inv[i];if(!x)return '';const e=itemEf(f,x),b=e.b,cor=invCor(b);
+  const catTxt=e.cat==null?(b.categoria||'?'):romano(e.cat);const est=x.estado==='empunhada'?'empunhado':x.estado==='vestida'?'vestido':'';
+  const tipo=b.kind==='amald'?'Amaldiçoado':b.custom?'Item próprio':(b.pasta||'Item');
+  const tags=[tipo,b.kind==='amald'&&b.pasta?b.pasta:'',b.elemento||'','Cat. '+catTxt,(e.esp==null?'?':fmtEsp(e.esp))+' espaço'+(e.esp>1?'s':''),est,x.encontrado?'encontrado':''].filter(Boolean);
+  const temArte=x.id&&ARTE_IDX[x.id]&&BIB;const ic=x.id&&ICON_MAP[x.id];
+  const heroIn=ic?`<svg aria-hidden="true"><use href="#${ic}"/></svg>`:`<span class="iph">${esc((b.nome||'?').trim()[0])}</span>`;
+  const q=Number(x.qtd)||1;
+  return `<div class="ifundo" data-ifecha></div><div class="ipan" style="--ic:${cor}"><div class="igrab"></div><button class="ifx" data-ifecha title="Fechar">×</button>
+    <div class="ihero" ${temArte?`data-art="${esc(x.id)}"`:''}>${heroIn}</div>
+    <div class="iin"><h3>${esc(b.nome)}</h3><div class="itags">${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>
+    <div class="iqrow">Quantidade <button data-iq="-1" data-i="${i}">−</button><b>${q}</b><button data-iq="1" data-i="${i}">+</button></div>
+    ${corpoItem(i)}</div></div>`}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&invSel){invSel=null;renderInv()}});
 function corpoItem(i){const f=ficha,x=f.inv[i];if(!x)return '';if(!x.uid)x.uid=novoUid();const e=itemEf(f,x),b=e.b,pv=BIB&&BIB.itens&&x.id?BIB.itens[x.id]:null;const grp=grupoInv(b);
   const st=[['Categoria',e.cat==null?(b.categoria||'?'):romano(e.cat)+(e.cat!==e.cat0&&e.cat0!=null?` (base ${romano(e.cat0)})`:'')],['Espaços',(e.esp==null?'?':fmtEsp(e.esp))+(e.esp!==e.esp0&&e.esp0!=null?` (base ${fmtEsp(e.esp0)})`:'')],
     ['Proficiência',b.proficiencia],['Tipo',b.tipo_arma||[b.ataque,b.empunhadura].filter(Boolean).join(' · ')],['Dano',[b.dano,b.tipo_dano].filter(Boolean).join(' ')],['Crítico',b.critico],['Alcance',b.alcance!=='—'?b.alcance:''],
@@ -1701,13 +1784,15 @@ function abrirAddItem(){const f=ficha;let sel=null;
     const ok=t.closest('[data-iaok]');if(ok&&sel){f.inv.push({uid:novoUid(),id:sel.id,nome:sel.nome,qtd:1,encontrado:ok.dataset.iaok==='1'});salvar();render();fecharModal();return}
     const s2=t.closest('[data-iasel]');if(s2){sel=acharItem(s2.dataset.iasel);desenhar();$('mCorpo').scrollTop=0}}}
 $('aba-inv').addEventListener('click',e=>{const t=e.target;if(t.closest('[data-iadd]')){abrirAddItem();return}
+  if(t.closest('[data-ifecha]')){invSel=null;renderInv();return}
+  const op=t.closest('[data-iopen]');if(op&&!t.closest('.dh')){invSel=invSel===op.dataset.iopen?null:op.dataset.iopen;renderInv();return}
   const q=t.closest('[data-iq]');if(q){e.stopPropagation();e.preventDefault();const x=ficha.inv[Number(q.dataset.i)];x.qtd=Math.max(0,(Number(x.qtd)||1)+Number(q.dataset.iq));x.qtdOn=true;if(x.qtd===0)ficha.inv.splice(Number(q.dataset.i),1);salvar();render();return}
   const g=n=>t.closest(n);const idx=el=>Number(el.dataset.i),f=ficha;
   const es=g('[data-iest]');if(es){f.inv[idx(es)].estado=es.dataset.iest;salvar();render();return}
   const og=g('[data-iorig]');if(og){f.inv[idx(og)].encontrado=og.dataset.iorig==='1';salvar();render();return}
   const rm=g('[data-irm]');if(rm){e.preventDefault();const x=f.inv[idx(rm)];x.mods=(x.mods||[]).filter(q=>q!==rm.dataset.irm);x.mald=(x.mald||[]).filter(q=>q!==rm.dataset.irm);salvar();render();return}
   const md=g('[data-imod]');if(md){e.preventDefault();abrirModItem(idx(md));return}
-  const dl=g('[data-idel]');if(dl){f.inv.splice(idx(dl),1);salvar();render();return}});
+  const dl=g('[data-idel]');if(dl){f.inv.splice(idx(dl),1);invSel=null;salvar();render();return}});
 $('aba-inv').addEventListener('change',e=>{const t=e.target;if(t.dataset.iel!=null){const x=ficha.inv[Number(t.dataset.iel)];if(x){x.el=t.value||undefined;if(!x.el)delete x.el;salvar();render()}return}if(t.dataset.bonus==='carga'){ficha.bonus.carga=Number(t.value)||0;salvar();render();return}
   if(t.dataset.i==null)return;const x=ficha.inv[Number(t.dataset.i)];if(!x)return;
   if(t.dataset.iflag)x[t.dataset.iflag]=t.checked;else if(t.hasAttribute('data-iesp'))x.esp=t.value===''?null:Number(t.value);else if(t.hasAttribute('data-iqtd')){x.qtd=Math.max(1,parseInt(t.value)||1);x.qtdOn=true}else return;salvar();render()});
