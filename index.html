@@ -403,6 +403,9 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 .icd em{position:absolute;top:4px;right:5px;font-style:normal;font-size:clamp(8px,7.5cqh,11px);border:1px solid var(--acc);color:#d8ccff;border-radius:6px;padding:0 5px;line-height:1.4;background:rgba(11,10,16,.7)}
 .icd.w2,.icd.w3{flex-direction:row;justify-content:flex-start;gap:6%;text-align:left}.icd.w2{grid-column:span 2}.icd.w3{grid-column:span 3}.icd.alto{flex-direction:column;justify-content:center;text-align:center;gap:4%}.icd.alto .itx{width:auto}
 .icd.w2 svg.iic,.icd.w2 img.iar,.icd.w3 svg.iic,.icd.w3 img.iar{width:60cqh;height:60cqh;margin:0}.icd.w2 b,.icd.w3 b{font-size:clamp(11px,13cqh,19px)}.icd.w2 small,.icd.w3 small{font-size:clamp(9px,9.5cqh,13px)}
+.icd.ifil{z-index:1;padding:0}.icd.ifil:hover{border-color:var(--line)}
+.igir{position:absolute;top:4px;right:4px;width:24px;height:24px;border-radius:50%;border:none;background:var(--acc);color:#fff;font-size:14px;line-height:1;padding:0;display:grid;place-items:center;cursor:pointer;z-index:3}
+.icd .igir~em,.icd:has(.igir) em{right:32px}
 .ipar{display:grid;grid-template-rows:1fr 1fr;gap:5px;min-width:0}
 .icd.h{flex-direction:row;justify-content:flex-start;gap:7%;padding:3% 8%;text-align:left}.icd.h svg.iic,.icd.h img.iar{width:56cqh;height:56cqh;margin:0}.icd.h b{font-size:clamp(9px,21cqh,14px);-webkit-line-clamp:2}
 .icd.vaga{border:1.5px dashed #2f2b42;background:rgba(255,255,255,.012);cursor:pointer}.icd.vaga:hover{border-color:var(--acc)}
@@ -517,7 +520,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-30.16';
+const VERSAO='2026-12-30.17';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1748,7 +1751,7 @@ function renderInvGrade(){const el=$('aba-inv');if(!el||!ficha)return;const f=fi
     const est=x.estado==='empunhada'?'empunhado':x.estado==='vestida'?'vestido':x.estado==='equipada'?'equipado':'';
     const tag=est&&cp===0&&sz!=='h'?`<em>${est}</em>`:'';const catTxt=e.cat==null?(b.categoria||'?'):romano(e.cat);
     const cg=ehCarga(x,b)?cargaDeItem(f,x):0;const sub=sz==='h'?'':cg?`<small>+${cg} de carga</small>`:`<small>Cat. ${catTxt} · ${x.estado==='equipada'&&ehTalisma(b)?'equipado':(e.esp==null?'?':fmtEsp(e.esp))+' esp.'}</small>`;
-    return `<div class="icd ${sz} ${invSel===x.uid?'sel':''}" style="--ic:${cor}" ${sz==='w2'||sz==='w3'?`data-esp="${Math.round(esp)}"`:''} data-iopen="${esc(x.uid)}" ${cp===0?`data-ok="${esc(x.uid)}"`:''} title="${esc(b.nome)}">${DR&&cp===0?ALCA:''}${tag}${invThumb(x,b)}<div class="itx"><b>${esc(b.nome)}</b>${sub}</div></div>`};
+    return `<div class="icd ${sz} ${invSel===x.uid?'sel':''}" style="--ic:${cor}" ${sz==='w2'||sz==='w3'?`data-n="${Math.max(2,Math.round(esp))}"`:''} data-cp="${cp}" data-iopen="${esc(x.uid)}" ${cp===0?`data-ok="${esc(x.uid)}"`:''} title="${esc(b.nome)}">${DR&&cp===0?ALCA:''}${tag}${invThumb(x,b)}<div class="itx"><b>${esc(b.nome)}</b>${sub}</div></div>`};
   const talE=lista.filter(it=>it.x.estado==='equipada'&&ehTalisma(it.e.b));const carE=lista.filter(it=>!talE.includes(it)&&ehCarga(it.x,it.e.b));const listaG=lista.filter(it=>!talE.includes(it)&&!carE.includes(it));
   const cel=[];for(const it of listaG){const n=Math.min(30,Math.max(1,Number(it.x.qtd)||1));for(let c=0;c<n;c++)cel.push({it,c,h:(it.e.esp==null?1:it.e.esp)<1})}
   let g='',pend=null;for(const c of cel){const html=card(c.it,c.c);if(c.h){if(pend){g+=`<div class="ipar">${pend}${html}</div>`;pend=null}else pend=html}else g+=html}
@@ -1772,14 +1775,46 @@ function renderInvGrade(){const el=$('aba-inv');if(!el||!ficha)return;const f=fi
     carH=`<div class="iarcs">${blk.join('')}</div>`;
   }
   carH=azBar+carH;
-  h+=`<div class="invlay ${invSel?'com':''}"><div><div class="igrid" ${DR?'data-ordbox="inv"':''}>${g}</div>${carH}${talH}
+  h+=`<div class="invlay ${invSel?'com':''}"><div><div class="igrid igr" data-modo="${ordemDe('inv')==='minha'?'manual':'auto'}" ${DR?'data-ordbox="inv"':''}>${g}</div>${carH}${talH}
     ${f.inv.length?'':'<p class="small" style="margin-top:10px">Inventário vazio.</p>'}<button class="hadd" data-iadd style="margin-top:10px">+ Adicionar item</button></div>
     <div class="idet ${invSel?'on':''}">${invSel?detItem(f.inv.findIndex(x=>x.uid===invSel)):''}</div></div>`;
   const sc=el.querySelector('.idet .ipan')?.scrollTop||0;el.innerHTML=h;const p=el.querySelector('.idet .ipan');if(p)p.scrollTop=sc;invTam();
   const hero=el.querySelector('.ihero[data-art]');if(hero){carregarArteFull(hero.dataset.art).then(u=>{if(u&&hero.isConnected){hero.innerHTML=`<img src="${u}" alt="">`}})}}
+function formaBase(n){if(n<=3)return Array.from({length:n},(_,c)=>[0,c]);const h=n<=6?2:Math.ceil(n/3),w=Math.ceil(n/h),out=[];for(let k=0;k<n;k++)out.push([Math.floor(k/w),k%w]);return out}
+function formaNorm(c){const mr=Math.min(...c.map(p=>p[0])),mc=Math.min(...c.map(p=>p[1]));return c.map(p=>[p[0]-mr,p[1]-mc]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])}
+const FORMAS={};function formasDe(n){if(FORMAS[n])return FORMAS[n];const out=[];let cur=formaBase(n);for(let k=0;k<4;k++){const key=JSON.stringify(cur);if(!out.some(o=>JSON.stringify(o)===key))out.push(cur);cur=formaNorm(cur.map(p=>[p[1],-p[0]]))}return FORMAS[n]=out}
+function formaRets(sh){const rest=new Set(sh.map(p=>p[0]+','+p[1])),rets=[];while(rest.size){let best=null;const cs=[...rest].map(k=>k.split(',').map(Number));
+  for(const [r0,c0] of cs)for(const [r1,c1] of cs){if(r1<r0||c1<c0)continue;let ok=true;for(let r=r0;r<=r1&&ok;r++)for(let c=c0;c<=c1;c++)if(!rest.has(r+','+c)){ok=false;break}
+    if(ok){const a=(r1-r0+1)*(c1-c0+1);if(!best||a>best.a||(a===best.a&&(c1-c0)>(best.c1-best.c0)))best={r0,c0,r1,c1,a}}}
+  for(let r=best.r0;r<=best.r1;r++)for(let c=best.c0;c<=best.c1;c++)rest.delete(r+','+c);rets.push(best)}return rets}
 function invTam(){const el=$('aba-inv');if(!el)return;el.querySelectorAll('.igrid').forEach(gr=>{const w=gr.clientWidth;if(!w)return;const gap=7;
   const cols=Math.max(3,Math.min(8,Math.floor((w+gap)/(112+gap))));const sq=Math.floor((w-gap*(cols-1))/cols);gr.style.gridTemplateColumns=`repeat(${cols},${sq}px)`;gr.style.gridAutoRows=sq+'px';
-  gr.querySelectorAll('[data-esp]').forEach(c=>{const n=Number(c.dataset.esp)||1;const w=Math.min(n,cols),r=Math.ceil(n/cols);c.style.gridColumn='span '+w;c.style.gridRow='span '+r;c.classList.toggle('alto',r>1)})})}
+  if(!gr.classList.contains('igr'))return;
+  gr.querySelectorAll('.ifil,.igir').forEach(x=>x.remove());const manual=gr.dataset.modo==='manual',f=ficha;
+  const ocup=new Set(),livre=(r,c)=>c>=0&&c<cols&&!ocup.has(r+','+c);
+  const encaixa=sh=>{for(let r=0;r<400;r++)for(let c=0;c<cols;c++)if(sh.every(p=>livre(r+p[0],c+p[1])))return [r,c];return [0,0]};
+  const pecas=[...gr.children].filter(x=>!x.classList.contains('vaga')&&!x.classList.contains('ifil')&&!(x.classList.contains('ipar')&&x.querySelector('.vaga')&&!x.querySelector('[data-ok]')));
+  const vagas=[...gr.children].filter(x=>!pecas.includes(x));
+  for(const pc of pecas){const n=Number(pc.dataset.n)||1,fs=formasDe(n);let sh=fs[0],pos;
+    if(n<2){sh=[[0,0]];pos=encaixa(sh)}
+    else if(manual){const it=f&&f.inv.find(x=>x.uid===pc.dataset.iopen),cp=Number(pc.dataset.cp)||0;const gi=it&&Array.isArray(it.giros)?(Number(it.giros[cp])||0):0;sh=fs[gi%fs.length];pos=encaixa(sh)}
+    else{let best=null;for(const cand of fs){const p=encaixa(cand),hh=Math.max(...cand.map(q=>q[0]))+1;const k=[p[0],p[1],hh];if(!best||k[0]<best.k[0]||(k[0]===best.k[0]&&(k[1]<best.k[1]||(k[1]===best.k[1]&&k[2]<best.k[2]))))best={k,cand,p}}sh=best.cand;pos=best.p}
+    const [R,C]=pos;const set=new Set(sh.map(q=>(R+q[0])+','+(C+q[1])));set.forEach(k=>ocup.add(k));
+    const rets=formaRets(sh),m=rets[0];const place=(e,t)=>{e.style.gridRow=`${R+t.r0+1} / span ${t.r1-t.r0+1}`;e.style.gridColumn=`${C+t.c0+1} / span ${t.c1-t.c0+1}`};
+    place(pc,m);pc.style.borderRadius='';pc.style.borderLeft='';const mw=m.c1-m.c0+1,mh=m.r1-m.r0+1;
+    if(pc.classList.contains('icd')){pc.classList.toggle('w2',mw>=2&&mh===1);pc.classList.remove('w3');pc.classList.toggle('alto',mh>1)}
+    if(rets.length>1){const tem=(r,c)=>set.has((R+r)+','+(C+c));
+      const cn=[[m.r0-1,m.c0,m.r0,m.c0-1],[m.r0-1,m.c1,m.r0,m.c1+1],[m.r1+1,m.c1,m.r1,m.c1+1],[m.r1+1,m.c0,m.r1,m.c0-1]];
+      pc.style.borderLeft=[...Array(m.r1-m.r0+1)].some((_,i)=>tem(m.r0+i,m.c0-1))?'1px solid var(--line)':'';
+      pc.style.borderRadius=cn.map(([a,b,c2,d])=>tem(a,b)||tem(c2,d)?'0':'10px').join(' ');
+      for(const t of rets.slice(1)){const d=document.createElement('div');d.className='icd ifil'+(pc.classList.contains('sel')?' sel':'');d.style.cssText=pc.style.cssText.replace(/grid-[^;]+;?/g,'');d.style.setProperty('--ic',pc.style.getPropertyValue('--ic'));d.dataset.iopen=pc.dataset.iopen;d.dataset.pof=pc.dataset.ok||'';place(d,t);
+        const viz={top:[...Array(t.c1-t.c0+1)].some((_,i)=>tem(t.r0-1,t.c0+i)),bottom:[...Array(t.c1-t.c0+1)].some((_,i)=>tem(t.r1+1,t.c0+i)),left:[...Array(t.r1-t.r0+1)].some((_,i)=>tem(t.r0+i,t.c0-1)),right:[...Array(t.r1-t.r0+1)].some((_,i)=>tem(t.r0+i,t.c1+1))};
+        for(const sd of ['top','bottom','left','right'])if(viz[sd]){d.style['margin'+sd[0].toUpperCase()+sd.slice(1)]=(-gap-2)+'px';d.style['border'+sd[0].toUpperCase()+sd.slice(1)]='none'}
+        d.style.borderLeft=viz.left?'none':'4px solid var(--ic)';
+        d.style.borderRadius=[viz.top||viz.left,viz.top||viz.right,viz.bottom||viz.right,viz.bottom||viz.left].map(z=>z?'0':'10px').join(' ');gr.appendChild(d)}}
+    if(manual&&n>=2&&fs.length>1&&pc.classList.contains('icd')){const bt=document.createElement('button');bt.className='igir';bt.dataset.igir=pc.dataset.iopen;bt.dataset.cp=pc.dataset.cp||'0';bt.title='Girar';bt.innerHTML='&#8635;';pc.appendChild(bt)}}
+  for(const v of vagas){let pos=null;for(let r=0;r<400&&!pos;r++)for(let c=0;c<cols;c++)if(livre(r,c)){pos=[r,c];break}ocup.add(pos[0]+','+pos[1]);v.style.gridRow=String(pos[0]+1);v.style.gridColumn=String(pos[1]+1)}
+})}
 try{new ResizeObserver(()=>invTam()).observe(document.getElementById('aba-inv'))}catch(e){}
 function detItem(i){const f=ficha,x=f.inv[i];if(!x)return '';const e=itemEf(f,x),b=e.b,cor=invCor(b),grp=grupoInv(b);
   const catTxt=e.cat==null?(b.categoria||'?'):romano(e.cat);const est=x.estado==='empunhada'?'empunhado':x.estado==='vestida'?'vestido':x.estado==='equipada'?'equipado':'';
@@ -1808,7 +1843,7 @@ function detItem(i){const f=ficha,x=f.inv[i];if(!x)return '';const e=itemEf(f,x)
     ${EFEITOS&&x.id&&EFEITOS[x.id]?`<div class="iefe"><b>Efeito:</b> ${esc(EFEITOS[x.id])}</div>`:''}
     <div class="itx2">${txt}</div>${ajustes}${b.fonte?`<div class="isrc">${esc(b.fonte)}</div>`:''}
     ${qtdOn?`<div class="iqrow">Quantidade <button data-iq="-1" data-i="${i}">−</button><b>${q}</b><button data-iq="1" data-i="${i}">+</button></div>`:''}
-    ${talCheio?`<p class="small" style="color:var(--dim)">Você já está com ${limTalisma(f)} talismã${limTalisma(f)>1?'s':''} equipado${limTalisma(f)>1?'s':''}${limTalisma(f)<2?' (2 a partir do nível 10)':''}.</p>`:''}<div class="iacts">${ests.map(([v,l])=>`<button data-iest="${v}" data-itog data-i="${i}" class="${(x.estado||'')===v?'on':''}" ${talCheio?'disabled':''} title="${(x.estado||'')===v?'Toque de novo pra guardar':''}">${l}</button>`).join('')}<button data-idel data-i="${i}">Descartar</button></div>
+    ${talCheio?`<p class="small" style="color:var(--dim)">Você já está com ${limTalisma(f)} talismã${limTalisma(f)>1?'s':''} equipado${limTalisma(f)>1?'s':''}${limTalisma(f)<2?' (2 a partir do nível 10)':''}.</p>`:''}<div class="iacts">${ests.map(([v,l])=>`<button data-iest="${v}" data-itog data-i="${i}" class="${(x.estado||'')===v?'on':''}" ${talCheio?'disabled':''} title="${(x.estado||'')===v?'Toque de novo pra guardar':''}">${l}</button>`).join('')}${(ordemDe('inv')==='minha'&&!(x.estado==='equipada'&&ehTalisma(b))&&!ehCarga(x,b)&&e.esp>=2&&formasDe(Math.round(e.esp)).length>1)?`<button data-igir="${esc(x.uid)}">&#8635; Girar</button>`:''}<button data-idel data-i="${i}">Descartar</button></div>
     <details class="imais"><summary>Mais opções</summary>
       <div class="lbl">Modificações e maldições</div><div>${lista(x.mods||[],ITENS.mods)}${lista(x.mald||[],ITENS.mald)}<a href="#" class="imadd" data-imod data-i="${i}">+ adicionar</a></div>
       <div class="lbl" style="margin-top:10px">Origem</div><div class="row" style="flex-wrap:nowrap"><button data-iorig="0" data-i="${i}" class="${x.encontrado?'':'on'}" style="flex:1;font-size:12px">Da Ordem</button><button data-iorig="1" data-i="${i}" class="${x.encontrado?'on':''}" style="flex:1;font-size:12px">Encontrado</button></div>
@@ -1876,6 +1911,8 @@ function abrirAddItem(){const f=ficha;let sel=null;
     const s2=t.closest('[data-iasel]');if(s2){sel=acharItem(s2.dataset.iasel);desenhar();$('mCorpo').scrollTop=0}}}
 $('aba-inv').addEventListener('click',e=>{const t=e.target;if(t.closest('[data-iadd]')){abrirAddItem();return}
   if(t.closest('[data-ifecha]')){invSel=null;renderInv();return}
+  const gb=t.closest('[data-igir]');if(gb){const it=ficha.inv.find(x=>x.uid===gb.dataset.igir);if(it){const n=Math.max(2,Math.round(itemEf(ficha,it).esp||2)),L=formasDe(n).length,q=Math.min(30,Math.max(1,Number(it.qtd)||1));if(!Array.isArray(it.giros))it.giros=[];
+    if(gb.dataset.cp!=null&&gb.dataset.cp!==''){const c=Number(gb.dataset.cp);it.giros[c]=((Number(it.giros[c])||0)+1)%L}else{const g0=((Number(it.giros[0])||0)+1)%L;for(let c=0;c<q;c++)it.giros[c]=g0}salvar();renderInv()}return}
   const az=t.closest('[data-iareas]');if(az){ficha.invAreas=az.dataset.iareas;salvar();renderInv();return}
   const vv=t.closest('[data-ivista]');if(vv){ficha.invVista=vv.dataset.ivista;invSel=null;salvar();renderInv();return}
   const op=t.closest('[data-iopen]');if(op&&!t.closest('.dh')){invSel=invSel===op.dataset.iopen?null:op.dataset.iopen;renderInv();return}
@@ -1905,7 +1942,7 @@ document.addEventListener('click',e=>{const b=e.target.closest('[data-ordtab]');
 let arr=null;
 document.addEventListener('pointerdown',e=>{const h=e.target.closest('.dh');if(!h)return;const it=h.closest('[data-ok]');if(!it)return;const box=it.closest('[data-ordbox]')||it.parentElement;
   e.preventDefault();arr={it,box,tab:box.closest('[data-ordbox]').dataset.ordbox,alvo:null,antes:true};it.classList.add('arrastando');try{h.setPointerCapture(e.pointerId)}catch(x){}});
-document.addEventListener('pointermove',e=>{if(!arr)return;const el=document.elementFromPoint(e.clientX,e.clientY);const t=el&&el.closest('[data-ok]');
+document.addEventListener('pointermove',e=>{if(!arr)return;const el=document.elementFromPoint(e.clientX,e.clientY);let t=el&&el.closest('[data-ok]');if(!t&&el){const fl=el.closest('.ifil');if(fl&&fl.dataset.pof)t=fl.parentElement.querySelector(`[data-ok="${CSS.escape(fl.dataset.pof)}"]`)}
   arr.box.querySelectorAll('.drop-a,.drop-d').forEach(x=>x.classList.remove('drop-a','drop-d'));
   if(!t||t===arr.it||(t.closest('[data-ordbox]')||t.parentElement)!==arr.box){arr.alvo=null;return}
   const r=t.getBoundingClientRect(),grade=getComputedStyle(arr.box).display==='grid'||!!t.closest('.igrid');
