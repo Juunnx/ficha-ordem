@@ -405,7 +405,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 .icd.w2 svg.iic,.icd.w2 img.iar,.icd.w3 svg.iic,.icd.w3 img.iar{width:60cqh;height:60cqh;margin:0}.icd.w2 b,.icd.w3 b{font-size:clamp(11px,13cqh,19px)}.icd.w2 small,.icd.w3 small{font-size:clamp(9px,9.5cqh,13px)}
 .ipar{display:grid;grid-template-rows:1fr 1fr;gap:5px;min-width:0}
 .icd.h{flex-direction:row;justify-content:flex-start;gap:7%;padding:3% 8%;text-align:left}.icd.h svg.iic,.icd.h img.iar{width:56cqh;height:56cqh;margin:0}.icd.h b{font-size:clamp(9px,21cqh,14px);-webkit-line-clamp:2}
-.icd.vaga{border:1.5px dashed #3a3650;background:none;cursor:default}
+.icd.vaga{border:1.5px dashed #2f2b42;background:rgba(255,255,255,.012);cursor:pointer}.icd.vaga:hover{border-color:var(--acc)}
 .icd .iph{width:50cqh;height:50cqh;border-radius:50%;border:2px dashed var(--ic);display:flex;align-items:center;justify-content:center;color:var(--ic);font-weight:700;font-size:20cqh;margin-top:3cqh;flex:none}
 .icd.h .iph{width:52cqh;height:52cqh;margin:0;font-size:24cqh}
 .icd .dh{position:absolute;left:4px;top:2px;font-size:11px}
@@ -509,7 +509,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-30.14';
+const VERSAO='2026-12-30.15';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1744,8 +1744,11 @@ function renderInvGrade(){const el=$('aba-inv');if(!el||!ficha)return;const f=fi
   const talE=lista.filter(it=>it.x.estado==='equipada'&&ehTalisma(it.e.b));const carE=lista.filter(it=>!talE.includes(it)&&ehCarga(it.x,it.e.b));const listaG=lista.filter(it=>!talE.includes(it)&&!carE.includes(it));
   const cel=[];for(const it of listaG){const n=Math.min(30,Math.max(1,Number(it.x.qtd)||1));for(let c=0;c<n;c++)cel.push({it,c,h:(it.e.esp==null?1:it.e.esp)<1})}
   let g='',pend=null;for(const c of cel){const html=card(c.it,c.c);if(c.h){if(pend){g+=`<div class="ipar">${pend}${html}</div>`;pend=null}else pend=html}else g+=html}
-  if(pend)g+=`<div class="ipar">${pend}</div>`;
-  const livres=Math.max(0,Math.floor(C.max-C.usado));g+=`<div class="icd vaga" data-iadd title="Adicionar item"></div>`;
+  const livre=Math.max(0,C.max-C.usado),nV=Math.min(80,Math.floor(livre)),meia=livre-Math.floor(livre)>=0.5;
+  const vagaH='<div class="icd h vaga" data-iadd title="Adicionar item"></div>';
+  if(pend)g+=`<div class="ipar">${pend}${meia?vagaH:''}</div>`;else if(meia)g+=`<div class="ipar">${vagaH}</div>`;
+  for(let k=0;k<nV;k++)g+=`<div class="icd vaga" data-iadd title="Adicionar item"></div>`;
+  if(!nV&&!meia&&!C.sobre)g+='';
   const carH=carE.length?`<div class="italh"><span>Mochilas e carga</span><i>+${carE.reduce((s,it)=>s+cargaDeItem(f,it.x),0)} espaços de carga</i></div><div class="igrid icar">${carE.map(it=>card(it,0)).join('')}</div>`:'';
   const talH=talE.length?`<div class="italh"><span>Talismãs equipados</span><i>${talE.length} / ${limTalisma(f)} · não ocupam espaço</i></div><div class="igrid ital">${talE.map(it=>card(it,0)).join('')}</div>`:'';
   h+=`<div class="invlay ${invSel?'com':''}"><div><div class="igrid" ${DR?'data-ordbox="inv"':''}>${g}</div>${carH}${talH}
