@@ -422,7 +422,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 .itags span{display:inline-block;background:#2a2838;border-radius:20px;padding:2px 9px;margin:0 4px 5px 0;font-size:12px}
 
 .iefe{background:#2a1a1f;border-left:3px solid #e5484d;border-radius:6px;padding:8px 10px;font-size:14px;line-height:1.4;margin:8px 0}
-.italh{display:flex;justify-content:space-between;align-items:baseline;margin:12px 0 0;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--mut)}.italh i{font-style:normal;text-transform:none;letter-spacing:0;color:var(--dim)}.ital{padding:8px;border:1px dashed #6b5a2a;border-radius:12px;background:rgba(241,196,15,.04)}
+.italh{display:flex;justify-content:space-between;align-items:baseline;margin:16px 0 6px;font-size:12px;text-transform:uppercase;letter-spacing:1px;color:var(--mut)}.italh i{font-style:normal;text-transform:none;letter-spacing:0;color:var(--dim)}.ital{padding:8px;border:1px dashed #6b5a2a;border-radius:12px;background:rgba(241,196,15,.04)}
 .itil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 8px}.itil div{background:var(--in);border:1px solid var(--line);border-radius:8px;padding:5px 6px;text-align:center}.itil small{display:block;color:var(--mut);font-size:11px}.itil b{font-size:14px}
 .itx2 p{font-size:14px;line-height:1.5;color:#d6d3e2;margin:8px 0}.isrc{color:var(--dim);font-size:12px;margin-top:2px}.imods{margin:4px 0}
 .iacts{display:flex;flex-wrap:wrap;gap:8px;margin-top:12px}.iacts button{flex:1 1 72px;min-height:42px;font-size:14px;padding:0 6px}.iacts button.on{background:var(--acc);border-color:var(--acc);color:#fff}
@@ -509,7 +509,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-30.7';
+const VERSAO='2026-12-30.8';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1745,8 +1745,8 @@ function renderInvGrade(){const el=$('aba-inv');if(!el||!ficha)return;const f=fi
   let g='',pend=null;for(const c of cel){const html=card(c.it,c.c);if(c.h&&!DR){if(pend){g+=`<div class="ipar">${pend}${html}</div>`;pend=null}else pend=html}else g+=html}
   if(pend)g+=`<div class="ipar">${pend}</div>`;
   const livres=Math.max(0,Math.floor(C.max-C.usado));g+=`<div class="icd vaga" data-iadd title="Adicionar item"></div>`;
-  const talH=talE.length?`<div class="italh"><span>Talismãs equipados</span><i>${talE.length} / ${limTalisma(f)} · não ocupam espaço</i></div><div class="igrid ital">${talE.map(it=>card(it,0)).join('')}</div><div class="italh"><span>Inventário</span></div>`:'';
-  h+=`<div class="invlay ${invSel?'com':''}"><div>${talH}<div class="igrid" ${DR?'data-ordbox="inv"':''}>${g}</div>
+  const talH=talE.length?`<div class="italh"><span>Talismãs equipados</span><i>${talE.length} / ${limTalisma(f)} · não ocupam espaço</i></div><div class="igrid ital">${talE.map(it=>card(it,0)).join('')}</div>`:'';
+  h+=`<div class="invlay ${invSel?'com':''}"><div><div class="igrid" ${DR?'data-ordbox="inv"':''}>${g}</div>${talH}
     ${f.inv.length?'':'<p class="small" style="margin-top:10px">Inventário vazio.</p>'}<button class="hadd" data-iadd style="margin-top:10px">+ Adicionar item</button></div>
     <div class="idet ${invSel?'on':''}">${invSel?detItem(f.inv.findIndex(x=>x.uid===invSel)):''}</div></div>`;
   const sc=el.querySelector('.idet .ipan')?.scrollTop||0;el.innerHTML=h;const p=el.querySelector('.idet .ipan');if(p)p.scrollTop=sc;invTam();
