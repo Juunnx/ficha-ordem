@@ -401,7 +401,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 .icd .itx{width:100%}.icd b{display:block;font-size:clamp(9px,11cqh,16px);line-height:1.1;font-weight:600;overflow-wrap:anywhere;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .icd small{color:var(--mut);font-size:clamp(8px,8.5cqh,12px)}
 .icd em{position:absolute;top:4px;right:5px;font-style:normal;font-size:clamp(8px,7.5cqh,11px);border:1px solid var(--acc);color:#d8ccff;border-radius:6px;padding:0 5px;line-height:1.4;background:rgba(11,10,16,.7)}
-.icd.w2,.icd.w3{flex-direction:row;justify-content:flex-start;gap:6%;text-align:left}.icd.w2{grid-column:span 2}.icd.w3{grid-column:span 3}
+.icd.w2,.icd.w3{flex-direction:row;justify-content:flex-start;gap:6%;text-align:left}.icd.w2{grid-column:span 2}.icd.w3{grid-column:span 3}.icd.alto{flex-direction:column;justify-content:center;text-align:center;gap:4%}.icd.alto .itx{width:auto}
 .icd.w2 svg.iic,.icd.w2 img.iar,.icd.w3 svg.iic,.icd.w3 img.iar{width:60cqh;height:60cqh;margin:0}.icd.w2 b,.icd.w3 b{font-size:clamp(11px,13cqh,19px)}.icd.w2 small,.icd.w3 small{font-size:clamp(9px,9.5cqh,13px)}
 .ipar{display:grid;grid-template-rows:1fr 1fr;gap:5px;min-width:0}
 .icd.h{flex-direction:row;justify-content:flex-start;gap:7%;padding:3% 8%;text-align:left}.icd.h svg.iic,.icd.h img.iar{width:56cqh;height:56cqh;margin:0}.icd.h b{font-size:clamp(9px,21cqh,14px);-webkit-line-clamp:2}
@@ -509,7 +509,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-30.12';
+const VERSAO='2026-12-30.14';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1740,10 +1740,10 @@ function renderInvGrade(){const el=$('aba-inv');if(!el||!ficha)return;const f=fi
     const est=x.estado==='empunhada'?'empunhado':x.estado==='vestida'?'vestido':x.estado==='equipada'?'equipado':'';
     const tag=est&&cp===0&&sz!=='h'?`<em>${est}</em>`:'';const catTxt=e.cat==null?(b.categoria||'?'):romano(e.cat);
     const cg=ehCarga(x,b)?cargaDeItem(f,x):0;const sub=sz==='h'?'':cg?`<small>+${cg} de carga</small>`:`<small>Cat. ${catTxt} · ${x.estado==='equipada'&&ehTalisma(b)?'equipado':(e.esp==null?'?':fmtEsp(e.esp))+' esp.'}</small>`;
-    return `<div class="icd ${sz} ${invSel===x.uid?'sel':''}" style="--ic:${cor}" data-iopen="${esc(x.uid)}" ${cp===0?`data-ok="${esc(x.uid)}"`:''} title="${esc(b.nome)}">${DR&&cp===0?ALCA:''}${tag}${invThumb(x,b)}<div class="itx"><b>${esc(b.nome)}</b>${sub}</div></div>`};
+    return `<div class="icd ${sz} ${invSel===x.uid?'sel':''}" style="--ic:${cor}" ${sz==='w2'||sz==='w3'?`data-esp="${Math.round(esp)}"`:''} data-iopen="${esc(x.uid)}" ${cp===0?`data-ok="${esc(x.uid)}"`:''} title="${esc(b.nome)}">${DR&&cp===0?ALCA:''}${tag}${invThumb(x,b)}<div class="itx"><b>${esc(b.nome)}</b>${sub}</div></div>`};
   const talE=lista.filter(it=>it.x.estado==='equipada'&&ehTalisma(it.e.b));const carE=lista.filter(it=>!talE.includes(it)&&ehCarga(it.x,it.e.b));const listaG=lista.filter(it=>!talE.includes(it)&&!carE.includes(it));
   const cel=[];for(const it of listaG){const n=Math.min(30,Math.max(1,Number(it.x.qtd)||1));for(let c=0;c<n;c++)cel.push({it,c,h:(it.e.esp==null?1:it.e.esp)<1})}
-  let g='',pend=null;for(const c of cel){const html=card(c.it,c.c);if(c.h&&!DR){if(pend){g+=`<div class="ipar">${pend}${html}</div>`;pend=null}else pend=html}else g+=html}
+  let g='',pend=null;for(const c of cel){const html=card(c.it,c.c);if(c.h){if(pend){g+=`<div class="ipar">${pend}${html}</div>`;pend=null}else pend=html}else g+=html}
   if(pend)g+=`<div class="ipar">${pend}</div>`;
   const livres=Math.max(0,Math.floor(C.max-C.usado));g+=`<div class="icd vaga" data-iadd title="Adicionar item"></div>`;
   const carH=carE.length?`<div class="italh"><span>Mochilas e carga</span><i>+${carE.reduce((s,it)=>s+cargaDeItem(f,it.x),0)} espaços de carga</i></div><div class="igrid icar">${carE.map(it=>card(it,0)).join('')}</div>`:'';
@@ -1754,7 +1754,8 @@ function renderInvGrade(){const el=$('aba-inv');if(!el||!ficha)return;const f=fi
   const sc=el.querySelector('.idet .ipan')?.scrollTop||0;el.innerHTML=h;const p=el.querySelector('.idet .ipan');if(p)p.scrollTop=sc;invTam();
   const hero=el.querySelector('.ihero[data-art]');if(hero){carregarArteFull(hero.dataset.art).then(u=>{if(u&&hero.isConnected){hero.innerHTML=`<img src="${u}" alt="">`}})}}
 function invTam(){const el=$('aba-inv');if(!el)return;el.querySelectorAll('.igrid').forEach(gr=>{const w=gr.clientWidth;if(!w)return;const gap=7;
-  const cols=Math.max(3,Math.min(8,Math.floor((w+gap)/(112+gap))));const sq=Math.floor((w-gap*(cols-1))/cols);gr.style.gridTemplateColumns=`repeat(${cols},${sq}px)`;gr.style.gridAutoRows=sq+'px'})}
+  const cols=Math.max(3,Math.min(8,Math.floor((w+gap)/(112+gap))));const sq=Math.floor((w-gap*(cols-1))/cols);gr.style.gridTemplateColumns=`repeat(${cols},${sq}px)`;gr.style.gridAutoRows=sq+'px';
+  gr.querySelectorAll('[data-esp]').forEach(c=>{const n=Number(c.dataset.esp)||1;const w=Math.min(n,cols),r=Math.ceil(n/cols);c.style.gridColumn='span '+w;c.style.gridRow='span '+r;c.classList.toggle('alto',r>1)})})}
 try{new ResizeObserver(()=>invTam()).observe(document.getElementById('aba-inv'))}catch(e){}
 function detItem(i){const f=ficha,x=f.inv[i];if(!x)return '';const e=itemEf(f,x),b=e.b,cor=invCor(b),grp=grupoInv(b);
   const catTxt=e.cat==null?(b.categoria||'?'):romano(e.cat);const est=x.estado==='empunhada'?'empunhado':x.estado==='vestida'?'vestido':x.estado==='equipada'?'equipado':'';
@@ -1877,16 +1878,16 @@ document.addEventListener('change',e=>{const s=e.target.closest('[data-ordsel]')
 document.addEventListener('click',e=>{const b=e.target.closest('[data-ordtab]');if(b){const f=ficha;f.ordem=f.ordem||{};f.ordem[b.dataset.ordtab]=b.dataset.ordval;salvar();render();return}
   if(e.target.closest('.dh')){e.preventDefault();e.stopPropagation()}},true);
 let arr=null;
-document.addEventListener('pointerdown',e=>{const h=e.target.closest('.dh');if(!h)return;const it=h.closest('[data-ok]');if(!it)return;const box=it.parentElement;
+document.addEventListener('pointerdown',e=>{const h=e.target.closest('.dh');if(!h)return;const it=h.closest('[data-ok]');if(!it)return;const box=it.closest('[data-ordbox]')||it.parentElement;
   e.preventDefault();arr={it,box,tab:box.closest('[data-ordbox]').dataset.ordbox,alvo:null,antes:true};it.classList.add('arrastando');try{h.setPointerCapture(e.pointerId)}catch(x){}});
 document.addEventListener('pointermove',e=>{if(!arr)return;const el=document.elementFromPoint(e.clientX,e.clientY);const t=el&&el.closest('[data-ok]');
   arr.box.querySelectorAll('.drop-a,.drop-d').forEach(x=>x.classList.remove('drop-a','drop-d'));
-  if(!t||t===arr.it||t.parentElement!==arr.box){arr.alvo=null;return}
-  const r=t.getBoundingClientRect(),grade=getComputedStyle(arr.box).display==='grid';
+  if(!t||t===arr.it||(t.closest('[data-ordbox]')||t.parentElement)!==arr.box){arr.alvo=null;return}
+  const r=t.getBoundingClientRect(),grade=getComputedStyle(arr.box).display==='grid'||!!t.closest('.igrid');
   arr.antes=grade?(e.clientX<r.left+r.width/2):(e.clientY<r.top+r.height/2);arr.alvo=t;t.classList.add(arr.antes?'drop-a':'drop-d')});
 document.addEventListener('pointerup',()=>{if(!arr)return;const {it,box,tab,alvo,antes}=arr;arr=null;it.classList.remove('arrastando');box.querySelectorAll('.drop-a,.drop-d').forEach(x=>x.classList.remove('drop-a','drop-d'));
-  if(!alvo)return;if(antes)box.insertBefore(it,alvo);else box.insertBefore(it,alvo.nextSibling);
-  const f=ficha;f.ordemLista=f.ordemLista||{};const novos=[...box.querySelectorAll(':scope>[data-ok]')].map(x=>x.dataset.ok);
+  if(!alvo)return;const tw=alvo.parentElement===box?alvo:alvo.closest('.ipar')||alvo;if(antes)box.insertBefore(it,tw);else box.insertBefore(it,tw.nextSibling);
+  const f=ficha;f.ordemLista=f.ordemLista||{};const novos=[...box.querySelectorAll(box.classList.contains('igrid')?'[data-ok]':':scope>[data-ok]')].map(x=>x.dataset.ok);
   const velhos=(f.ordemLista[tab]||[]).filter(k=>!novos.includes(k));f.ordemLista[tab]=[...novos,...velhos];salvar();render()});
 
 // ---------- resistência a dano ----------
