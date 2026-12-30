@@ -420,6 +420,11 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 .ihero img{max-height:190px;max-width:90%;object-fit:contain}.ihero svg{width:110px;height:110px;color:var(--ic)}.ihero .iph{width:110px;height:110px;border-radius:50%;border:3px dashed var(--ic);display:flex;align-items:center;justify-content:center;color:var(--ic);font-size:44px;font-weight:700}
 .iin{padding:12px 16px 16px}.iin h3{margin:0 0 8px;font-size:21px}
 .itags span{display:inline-block;background:#2a2838;border-radius:20px;padding:2px 9px;margin:0 4px 5px 0;font-size:12px}
+
+.itil{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px;margin:6px 0 8px}.itil div{background:var(--in);border:1px solid var(--line);border-radius:8px;padding:5px 6px;text-align:center}.itil small{display:block;color:var(--mut);font-size:11px}.itil b{font-size:14px}
+.itx2 p{font-size:14px;line-height:1.5;color:#d6d3e2;margin:8px 0}.isrc{color:var(--dim);font-size:12px;margin-top:2px}.imods{margin:4px 0}
+.iacts{display:flex;gap:8px;margin-top:12px}.iacts button{flex:1;min-height:42px;font-size:14px}.iacts button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.imais{margin-top:12px;border:1px solid var(--line);border-radius:8px;padding:6px 10px}.imais summary{cursor:pointer;font-size:13px;color:var(--mut)}.imais label{display:flex;align-items:center;gap:6px;font-size:13px;margin-top:6px}
 .iqrow{display:flex;align-items:center;gap:8px;margin:4px 0 8px;font-size:13px;color:var(--mut)}.iqrow button{padding:2px 12px}
 @container (min-width:640px){
  .invlay.com{display:grid;grid-template-columns:minmax(0,1fr) 300px;gap:12px;align-items:start}
@@ -502,7 +507,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-30.2';
+const VERSAO='2026-12-30.3';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1740,18 +1745,42 @@ function renderInvGrade(){const el=$('aba-inv');if(!el||!ficha)return;const f=fi
 function invTam(){const el=$('aba-inv');const gr=el&&el.querySelector('.igrid');if(!gr)return;const w=gr.clientWidth;if(!w)return;const gap=7;
   const cols=Math.max(3,Math.min(8,Math.floor((w+gap)/(112+gap))));const sq=Math.floor((w-gap*(cols-1))/cols);gr.style.gridTemplateColumns=`repeat(${cols},${sq}px)`;gr.style.gridAutoRows=sq+'px'}
 try{new ResizeObserver(()=>invTam()).observe(document.getElementById('aba-inv'))}catch(e){}
-function detItem(i){const f=ficha,x=f.inv[i];if(!x)return '';const e=itemEf(f,x),b=e.b,cor=invCor(b);
+function detItem(i){const f=ficha,x=f.inv[i];if(!x)return '';const e=itemEf(f,x),b=e.b,cor=invCor(b),grp=grupoInv(b);
   const catTxt=e.cat==null?(b.categoria||'?'):romano(e.cat);const est=x.estado==='empunhada'?'empunhado':x.estado==='vestida'?'vestido':'';
   const tipo=b.kind==='amald'?'Amaldiçoado':b.custom?'Item próprio':(b.pasta||'Item');
-  const tags=[tipo,b.kind==='amald'&&b.pasta?b.pasta:'',b.elemento||'','Cat. '+catTxt,(e.esp==null?'?':fmtEsp(e.esp))+' espaço'+(e.esp>1?'s':''),est,x.encontrado?'encontrado':''].filter(Boolean);
+  const espT=(e.esp==null?'?':fmtEsp(e.esp))+' espaço'+(e.esp>1?'s':'')+(e.esp!==e.esp0&&e.esp0!=null?` (base ${fmtEsp(e.esp0)})`:'');
+  const tags=[tipo,b.kind==='amald'&&b.pasta?b.pasta:'',b.elemento||'','Cat. '+catTxt+(e.cat!==e.cat0&&e.cat0!=null?` (base ${romano(e.cat0)})`:''),espT,est,x.encontrado?'encontrado':''].filter(Boolean);
   const temArte=x.id&&ARTE_IDX[x.id]&&BIB;const ic=x.id&&ICON_MAP[x.id];
   const heroIn=ic?`<svg aria-hidden="true"><use href="#${ic}"/></svg>`:`<span class="iph">${esc((b.nome||'?').trim()[0])}</span>`;
-  const q=Number(x.qtd)||1;
+  const tiles=[['Dano',[b.dano,b.tipo_dano&&String(b.tipo_dano).toLowerCase()].filter(Boolean).join(' ')],['Crítico',b.critico],['Alcance',b.alcance!=='—'?b.alcance:''],['Defesa',b.defesa],['Proteção',b.tipo_protecao],['Empunhadura',b.empunhadura],['Proficiência',b.proficiencia]].filter(r=>r[1]).slice(0,6);
+  const pv=BIB&&BIB.itens&&x.id?BIB.itens[x.id]:null;
+  const txt=x.custom?(x.custom.texto?`<p>${mdTxt(x.custom.texto)}</p>`:''):pv?`<p>${mdTxt(pv.texto||pv.desc||'')}</p>`:'<p class="small">O texto aparece com a chave da mesa.</p>';
+  const ajustes=e.notas&&e.notas.length?`<p class="small">Ajustes: ${esc(e.notas.join(', '))}</p>`:'';
+  const ests=grp==='Armas'?[['empunhada','Empunhar'],['','Guardar']]:grp==='Proteções'?[['vestida','Vestir'],['','Tirar']]:[['empunhada','Empunhar'],['vestida','Vestir'],['','Guardar']];
+  const q=Number(x.qtd)||1,qtdOn=b.pasta==='Munições'||q>1||x.qtdOn;
+  const lista=(ids,src)=>ids.map(id=>{const m=src.find(z=>z.id===id);if(!m)return '';const c=m.elemento?ELCOR[ELK(m.elemento)]:'';return `<span class="imtag" style="${c?`--mc:${c}`:''}"><b>${esc(m.nome)}</b>${m.categoria&&/^\+/.test(m.categoria)?`<i>${m.categoria}</i>`:''}<a href="#" data-irm="${esc(id)}" data-i="${i}" title="Remover">×</a></span>`}).join('');
+  const selEl=x.id&&/\(Elemento\)/.test((acharItem(x.id)||{}).nome||'')?`<label class="iel">Elemento <select data-iel="${i}"><option value="">escolher</option>${['Sangue','Morte','Conhecimento','Energia'].map(z=>`<option ${x.el===z?'selected':''}>${z}</option>`).join('')}</select></label>`:'';
+  const mm=(x.mods||[]).length+(x.mald||[]).length;
   return `<div class="ifundo" data-ifecha></div><div class="ipan" style="--ic:${cor}"><div class="igrab"></div><button class="ifx" data-ifecha title="Fechar">×</button>
     <div class="ihero" ${temArte?`data-art="${esc(x.id)}"`:''}>${heroIn}</div>
     <div class="iin"><h3>${esc(b.nome)}</h3><div class="itags">${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>
-    <div class="iqrow">Quantidade <button data-iq="-1" data-i="${i}">−</button><b>${q}</b><button data-iq="1" data-i="${i}">+</button></div>
-    ${corpoItem(i)}</div></div>`}
+    ${selEl}
+    ${tiles.length?`<div class="itil">${tiles.map(([a,v])=>`<div><small>${a}</small><b>${esc(v)}</b></div>`).join('')}</div>`:''}
+    ${mm?`<div class="imods">${lista(x.mods||[],ITENS.mods)}${lista(x.mald||[],ITENS.mald)}</div>`:''}
+    <div class="itx2">${txt}</div>${ajustes}${b.fonte?`<div class="isrc">${esc(b.fonte)}</div>`:''}
+    ${qtdOn?`<div class="iqrow">Quantidade <button data-iq="-1" data-i="${i}">−</button><b>${q}</b><button data-iq="1" data-i="${i}">+</button></div>`:''}
+    <div class="iacts">${ests.map(([v,l])=>`<button data-iest="${v}" data-i="${i}" class="${(x.estado||'')===v?'on':''}">${l}</button>`).join('')}<button data-idel data-i="${i}">Descartar</button></div>
+    <details class="imais"><summary>Mais opções</summary>
+      <div class="lbl">Modificações e maldições</div><div>${lista(x.mods||[],ITENS.mods)}${lista(x.mald||[],ITENS.mald)}<a href="#" class="imadd" data-imod data-i="${i}">+ adicionar</a></div>
+      <div class="lbl" style="margin-top:10px">Origem</div><div class="row" style="flex-wrap:nowrap"><button data-iorig="0" data-i="${i}" class="${x.encontrado?'':'on'}" style="flex:1;font-size:12px">Da Ordem</button><button data-iorig="1" data-i="${i}" class="${x.encontrado?'on':''}" style="flex:1;font-size:12px">Encontrado</button></div>
+      <div class="lbl" style="margin-top:10px">Ajustes de habilidade</div>
+      <label><input type="checkbox" data-iflag="semPatente" data-i="${i}" ${x.semPatente?'checked':''}> Não conta no limite da patente</label>
+      <label><input type="checkbox" data-iflag="catMenos" data-i="${i}" ${x.catMenos?'checked':''}> Categoria −I</label>
+      <label><input type="checkbox" data-iflag="espMenos" data-i="${i}" ${x.espMenos?'checked':''}> −1 espaço</label>
+      <label>Espaços (corrigir) <input type="number" step="0.25" data-iesp data-i="${i}" value="${x.esp??''}" placeholder="${e.esp0??''}" style="width:70px"></label>
+      <label>Quantidade <input type="number" min="1" data-iqtd data-i="${i}" value="${q}" style="width:70px"></label>
+      <p class="small" style="margin:4px 0 0">Mochila de Utilidades: marque −I e −1 espaço no item escolhido.</p>
+    </details></div></div>`}
 document.addEventListener('keydown',e=>{if(e.key==='Escape'&&invSel){invSel=null;renderInv()}});
 function corpoItem(i){const f=ficha,x=f.inv[i];if(!x)return '';if(!x.uid)x.uid=novoUid();const e=itemEf(f,x),b=e.b,pv=BIB&&BIB.itens&&x.id?BIB.itens[x.id]:null;const grp=grupoInv(b);
   const st=[['Categoria',e.cat==null?(b.categoria||'?'):romano(e.cat)+(e.cat!==e.cat0&&e.cat0!=null?` (base ${romano(e.cat0)})`:'')],['Espaços',(e.esp==null?'?':fmtEsp(e.esp))+(e.esp!==e.esp0&&e.esp0!=null?` (base ${fmtEsp(e.esp0)})`:'')],
