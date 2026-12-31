@@ -391,7 +391,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 
 /* inventário em grade (estilo A) */
 #aba-inv{container-type:inline-size}
-.ivbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px}.ivbar .ordbar{margin:0}.ivis{display:flex;gap:4px}.ivis button{font-size:12px;padding:3px 10px}.ivis button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.ivbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}.ivbar .iorg{margin-right:auto}.ivbar .ordbar{margin:0}.ivis{display:flex;gap:4px}.ivis button{font-size:12px;padding:3px 10px}.ivis button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 #aba-inv svg.iic,#aba-inv .ihero svg{fill:currentColor}
 .invlay{display:block}
 .igrid{display:grid;gap:7px;margin-top:8px;grid-auto-flow:dense}
@@ -479,6 +479,14 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 .igr .ibate{animation:ibate .4s}@keyframes ibate{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .igr .ipar .itx b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
 .igr .icd.vaga.fz{border-color:#5a2a33;pointer-events:none}
+.iorg{border:1px solid var(--acc);border-radius:8px;background:none;color:#c9b8ff;font:inherit;font-size:13px;padding:4px 11px;cursor:pointer}
+.iorg.on{background:var(--acc);color:#fff}
+.igr[data-org]{outline:1.5px dashed var(--acc);outline-offset:4px;border-radius:10px}
+.igr[data-org] > .icd:not(.vaga),.igr[data-org] > .ipar,.igr[data-org] .ifil{touch-action:none;cursor:grab;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+.igr[data-org] > .icd:not(.vaga):not(.iarrasta),.igr[data-org] > .ipar{animation:itreme 1.4s ease-in-out infinite}
+.igr[data-org] > :nth-child(odd){animation-delay:.35s}
+@keyframes itreme{0%,100%{transform:rotate(0)}50%{transform:rotate(.7deg)}}
+.iorgav{font-size:12px;color:#c9b8ff;margin:10px 0 0}
 </style>
 </head>
 <body>
@@ -558,7 +566,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-31.7';
+const VERSAO='2026-12-31.8';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1792,7 +1800,7 @@ function renderInvGrade(){const el=$('aba-inv');if(!el||!ficha)return;const f=fi
   h+=lim?`<div class="ipat">${[1,2,3,4].map(i=>`<div class="${lim[i-1]&&cont[i]>lim[i-1]?'err':''}">Cat. ${romano(i)}<b>${lim[i-1]?cont[i]+' / '+lim[i-1]:(cont[i]?cont[i]+' / 0':'—')}</b></div>`).join('')}</div>`:'<p class="small" style="color:var(--dim)">Escolha a patente pra ver o limite de itens.</p>';
   const maos=maosUsadas(f);if(maos>2)h+=`<p class="small err">Empunhando itens demais: ${maos} mãos.</p>`;
   {const nt=talEquip(f),lt=limTalisma(f);if(nt>lt)h+=`<p class="small err">Talismãs equipados demais: ${nt} de ${lt}.</p>`}
-  const DR=podeArrastar('inv');const vistaBar=`<div class="ivis"><button data-ivista="grade" class="${(f.invVista||'grade')==='grade'?'on':''}">Grade</button><button data-ivista="lista" class="${f.invVista==='lista'?'on':''}">Lista</button></div>`;h+=`<div class="ivbar">${vistaBar}${ordBar('inv')}</div>`;
+  const DR=podeArrastar('inv');const vistaBar=`<div class="ivis"><button data-ivista="grade" class="${(f.invVista||'grade')==='grade'?'on':''}">Grade</button><button data-ivista="lista" class="${f.invVista==='lista'?'on':''}">Lista</button></div>`;h+=`<div class="ivbar">${vistaBar}<button class="iorg ${invOrg?'on':''}" data-iorg>${invOrg?'Concluir':'Organizar'}</button>${ordBar('inv')}</div>`;
   const grupos={Armas:[],'Proteções':[],Geral:[],'Amaldiçoados':[]};
   f.inv.forEach((x,i)=>{if(!x.uid)x.uid=novoUid();const e=itemEf(f,x);grupos[grupoInv(e.b)].push({x,i,e,k:x.uid,nome:e.b.nome})});
   const lista=ordemDe('inv')!=='padrao'?ordenar('inv',Object.values(grupos).flat()):Object.values(grupos).flat();
@@ -1825,7 +1833,7 @@ function renderInvGrade(){const el=$('aba-inv');if(!el||!ficha)return;const f=fi
     carH=`<div class="iarcs">${blk.join('')}</div>`;
   }
   carH=azBar+carH;
-  h+=`<div class="invlay ${invSel?'com':''}"><div><div class="igrid igr" data-modo="${ordemDe('inv')==='minha'?'manual':'auto'}" data-cap="${Math.max(1,Math.ceil(C.max))}">${g}</div>${carH}${talH}
+  h+=`<div class="invlay ${invSel?'com':''}"><div><div class="igrid igr" data-modo="${ordemDe('inv')==='minha'?'manual':'auto'}" ${invOrg?'data-org="1"':''} data-cap="${Math.max(1,Math.ceil(C.max))}">${g}</div>${invOrg?'<p class="iorgav">Arraste os itens. Toque em Concluir quando terminar.</p>':''}${carH}${talH}
     ${f.inv.length?'':'<p class="small" style="margin-top:10px">Inventário vazio.</p>'}<button class="hadd" data-iadd style="margin-top:10px">+ Adicionar item</button></div>
     <div class="idet ${invSel?'on':''}">${invSel?'<button class="ivolta" data-ifecha>&#8249; Inventário</button>'+detItem(f.inv.findIndex(x=>x.uid===invSel)):''}</div></div>`;
   const sc=el.querySelector('.idet .ipan')?.scrollTop||0;const pagAntes=el.classList.contains('ipag');el.innerHTML=h;const pagM=!!invSel&&matchMedia('(max-width:760px)').matches;el.classList.toggle('ipag',pagM);if(pagM&&!pagAntes){const d=$('direita');if(d)d.scrollTop=0}const p=el.querySelector('.idet .ipan');if(p)p.scrollTop=sc;invTam();
@@ -1883,13 +1891,13 @@ function invTam(){const el=$('aba-inv');if(!el)return;el.querySelectorAll('.igri
         for(const sd of ['top','bottom','left','right'])if(viz[sd]){d.style['margin'+sd[0].toUpperCase()+sd.slice(1)]=(-gap-2)+'px';d.style['border'+sd[0].toUpperCase()+sd.slice(1)]='none'}
         d.style.borderLeft=viz.left?'none':'4px solid var(--ic)';
         d.style.borderRadius=[viz.top||viz.left,viz.top||viz.right,viz.bottom||viz.right,viz.bottom||viz.left].map(z=>z?'0':'10px').join(' ');gr.appendChild(d)}}
-    if(manual&&n>=2&&o.fs.length>1&&pc.classList.contains('icd')){const bt=document.createElement('button');bt.className='igir';bt.dataset.igir=pc.dataset.iopen;bt.dataset.cp=pc.dataset.cp||'0';bt.title='Girar';bt.innerHTML='&#8635;';pc.appendChild(bt)}}
+    if(manual&&gr.dataset.org&&n>=2&&o.fs.length>1&&pc.classList.contains('icd')){const bt=document.createElement('button');bt.className='igir';bt.dataset.igir=pc.dataset.iopen;bt.dataset.cp=pc.dataset.cp||'0';bt.title='Girar';bt.innerHTML='&#8635;';pc.appendChild(bt)}}
   for(let k=0;k<cap;k++){const r=Math.floor(k/cols),c=k%cols;if(ocup.has(r+','+c))continue;const v=document.createElement('div');v.className='icd vaga gerada';v.dataset.iadd='';v.title='Adicionar item';v.style.gridRow=String(r+1);v.style.gridColumn=String(c+1);gr.appendChild(v)}
   gr._occ=ocup;
   if(mudou)try{salvar()}catch(e){}
 })}
 // arrastar livre (grade, Minha ordem)
-let ivArr=null,ivSupClick=false;
+let ivArr=null,ivSupClick=false,invOrg=false;
 function ivCelula(gr,x,y){const r=gr.getBoundingClientRect(),st=gr._sq+gr._gap;return [Math.floor((y-r.top)/st),Math.floor((x-r.left)/st)]}
 function ivCabe(gr,pc,sh,R,C){const emF=R>=gr._f0;return sh.every(p=>{const r=R+p[0],c=C+p[1];if(c<0||c>=gr._cols||r<0)return false;if(emF){if(r<gr._f0)return false}else if((r*gr._cols+c)>=gr._cap)return false;const o=gr._occ.get(r+','+c);return !o||o===pc})}
 function ivIniciar(){const a=ivArr;a.on=true;const pc=a.pc;a.gr._drag=true;a.gr._dragH=Math.max(...pc._sh.map(q=>q[0]))+1;try{invTam()}catch(e){}pc.classList.add('iarrasta');gr_fils(a.gr,pc).forEach(x=>x.classList.add('iarrasta'));
@@ -1902,19 +1910,19 @@ function ivMover(x,y){const a=ivArr;if(!a||!a.on)return;a.ghost.style.left=(x-a.
 function ivFim(cancel){const a=ivArr;ivArr=null;if(!a)return;clearTimeout(a.t);if(!a.on)return;ivSupClick=true;setTimeout(()=>ivSupClick=false,350);
   a.ghost&&a.ghost.remove();a.gr.querySelectorAll('.ihl').forEach(e=>e.remove());a.pc.classList.remove('iarrasta');gr_fils(a.gr,a.pc).forEach(x=>x.classList.remove('iarrasta'));
   a.gr._drag=false;if(!cancel&&a.ok&&a.alvo&&a.pc._k){const it=ficha.inv.find(x=>x.uid===a.pc._k.uid);if(it){if(!Array.isArray(it.pos))it.pos=[];it.pos[a.pc._k.cp]=a.alvo[0]>=a.gr._f0?[a.alvo[0]-a.gr._f0,a.alvo[1],1]:a.alvo;salvar();renderInv();return}}try{invTam()}catch(e){}}
-document.addEventListener('pointerdown',e=>{if(e.button>0)return;const gr=e.target.closest('.igr[data-modo="manual"]');if(!gr||e.target.closest('.igir'))return;
+document.addEventListener('pointerdown',e=>{if(e.button>0)return;const gr=e.target.closest('.igr[data-org]');if(!gr||e.target.closest('.igir'))return;
   let pc=e.target.closest('.ifil');pc=pc?pc._main:e.target.closest('.igr > .icd:not(.vaga), .igr > .ipar');if(!pc||!pc._sh||!pc._k)return;
   const [r,c]=ivCelula(gr,e.clientX,e.clientY);let gc=[r-pc._pos[0],c-pc._pos[1]];if(!pc._sh.some(p=>p[0]===gc[0]&&p[1]===gc[1]))gc=pc._sh[0];
   ivArr={gr,pc,gc,x0:e.clientX,y0:e.clientY,on:false,toque:e.pointerType!=='mouse',id:e.pointerId};
-  if(ivArr.toque)ivArr.t=setTimeout(()=>{if(ivArr&&!ivArr.on){ivIniciar();ivMover(ivArr.x0,ivArr.y0)}},280)});
+});
 document.addEventListener('pointermove',e=>{const a=ivArr;if(!a||e.pointerId!==a.id)return;const d=Math.hypot(e.clientX-a.x0,e.clientY-a.y0);
-  if(!a.on){if(a.toque){if(d>8){clearTimeout(a.t);ivArr=null}return}if(d>5)ivIniciar();else return}ivMover(e.clientX,e.clientY)});
+  if(!a.on){if(d>5)ivIniciar();else return}ivMover(e.clientX,e.clientY)});
 document.addEventListener('pointerup',e=>{if(ivArr&&e.pointerId===ivArr.id)ivFim(false)});
 document.addEventListener('pointercancel',e=>{if(ivArr&&e.pointerId===ivArr.id&&!ivArr.on){clearTimeout(ivArr.t);ivArr=null}});
 document.addEventListener('touchmove',e=>{if(ivArr&&ivArr.on){e.preventDefault();const t=e.touches[0];if(t)ivMover(t.clientX,t.clientY)}},{passive:false});
 document.addEventListener('touchend',e=>{if(ivArr&&ivArr.on){const t=e.changedTouches[0];if(t)ivMover(t.clientX,t.clientY);ivFim(false)}},{passive:true});
 document.addEventListener('click',e=>{if(ivSupClick&&e.target.closest('.igr')){e.stopPropagation();e.preventDefault()}},true);
-document.addEventListener('contextmenu',e=>{if(e.target.closest('.igr[data-modo="manual"]'))e.preventDefault()});
+document.addEventListener('contextmenu',e=>{if(e.target.closest('.igr[data-org]'))e.preventDefault()});
 try{new ResizeObserver(()=>invTam()).observe(document.getElementById('aba-inv'))}catch(e){}
 function detItem(i){const f=ficha,x=f.inv[i];if(!x)return '';const e=itemEf(f,x),b=e.b,cor=invCor(b),grp=grupoInv(b);
   const catTxt=e.cat==null?(b.categoria||'?'):romano(e.cat);const est=x.estado==='empunhada'?'empunhado':x.estado==='vestida'?'vestido':x.estado==='equipada'?'equipado':'';
@@ -2015,6 +2023,8 @@ $('aba-inv').addEventListener('click',e=>{const t=e.target;if(t.closest('[data-i
     if(gb.dataset.cp!=null&&gb.dataset.cp!==''){const c=Number(gb.dataset.cp);const nv=((Number(it.giros[c])||0)+1)%L;const pc=gb.closest('.icd'),gr=gb.closest('.igr');if(pc&&gr&&pc._pos&&!ivCabe(gr,pc,formasDe(n)[nv],pc._pos[0],pc._pos[1])){pc.classList.add('ibate');setTimeout(()=>pc.classList.remove('ibate'),450);return}it.giros[c]=nv}else{const g0=((Number(it.giros[0])||0)+1)%L;for(let c=0;c<q;c++)it.giros[c]=g0}salvar();renderInv()}return}
   const az=t.closest('[data-iareas]');if(az){ficha.invAreas=az.dataset.iareas;salvar();renderInv();return}
   const vv=t.closest('[data-ivista]');if(vv){ficha.invVista=vv.dataset.ivista;invSel=null;salvar();renderInv();return}
+  const iog=t.closest('[data-iorg]');if(iog){invOrg=!invOrg;if(invOrg){invSel=null;if(ordemDe('inv')!=='minha'){ficha.ordem=ficha.ordem||{};ficha.ordem.inv='minha';salvar()}}renderInv();return}
+  if(t.closest('.igr[data-org]')&&t.closest('[data-iopen]'))return;
   const op=t.closest('[data-iopen]');if(op&&!t.closest('.dh')){invSel=invSel===op.dataset.iopen?null:op.dataset.iopen;renderInv();return}
   const q=t.closest('[data-iq]');if(q){e.stopPropagation();e.preventDefault();const x=ficha.inv[Number(q.dataset.i)];x.qtd=Math.max(0,(Number(x.qtd)||1)+Number(q.dataset.iq));x.qtdOn=true;if(x.qtd===0)ficha.inv.splice(Number(q.dataset.i),1);salvar();render();return}
   const g=n=>t.closest(n);const idx=el=>Number(el.dataset.i),f=ficha;
