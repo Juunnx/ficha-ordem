@@ -294,7 +294,7 @@ details.treino[open] summary{color:var(--txt)}
 .fcard.nova span{font-size:32px}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 /* modal */
-.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:50;padding:14px}
+.modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:70;padding:14px}
 .modal .box{background:var(--card);border:1px solid var(--line);border-radius:12px;width:min(520px,100%);max-height:85vh;display:flex;flex-direction:column}
 .modal .hd{display:flex;align-items:center;gap:8px;padding:12px;border-bottom:1px solid var(--line)}
 .modal .hd b{flex:1}
@@ -365,7 +365,7 @@ details.treino[open] summary{color:var(--txt)}
 .maos{display:grid;grid-template-columns:1fr 1fr;gap:8px}.maos.dois{grid-template-columns:1fr}
 .mao{position:relative;border:1px solid var(--line);border-radius:9px;padding:7px 11px;cursor:pointer;background:var(--in)}.mao.on,.mao:hover{border-color:var(--acc)}
 .mao .ml{display:flex;justify-content:space-between;font-size:11px;color:var(--dim)}.mao .ml i{font-style:normal}.mao b{font-size:14px;font-weight:600}.mao .vz{color:var(--dim);font-weight:400}
-.mpop{position:absolute;left:0;top:100%;margin-top:6px;min-width:260px;max-width:340px;max-height:320px;overflow:auto;background:#1b1826;border:1px solid var(--acc);border-radius:10px;padding:6px;z-index:20;box-shadow:0 10px 30px #000a;cursor:default}
+.mpop{position:absolute;left:0;top:100%;margin-top:6px;min-width:260px;max-width:340px;max-height:320px;overflow:auto;background:#1b1826;border:1px solid var(--acc);border-radius:10px;padding:6px;z-index:66;box-shadow:0 10px 30px #000a;cursor:default}
 .mpt{font-size:10.5px;letter-spacing:1.2px;text-transform:uppercase;color:var(--dim);padding:4px 8px}
 .mpo{padding:6px 8px;border-radius:7px;font-size:13px;cursor:pointer}.mpo:hover{background:#231d33}.mpo small{color:var(--dim);margin-left:6px}.mpo.sel{background:#26183e}.mpo.vz{color:var(--mut);border-top:1px solid var(--line);border-radius:0;margin-top:4px}
 .cdual{font-size:12.5px;color:var(--mut);border:1px solid var(--line);border-radius:8px;padding:7px 10px;margin-bottom:8px;line-height:1.5}.cdual b{color:var(--txt)}.cdual span{color:#ffd27a}
@@ -539,7 +539,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-31.1';
+const VERSAO='2026-12-31.2';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
