@@ -592,7 +592,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-31.11';
+const VERSAO='2026-12-31.12';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1791,9 +1791,12 @@ async function carregarArteMini(){if(ARTE_MINI||arteMiniCarregando||!BIB)return;
 async function carregarArteFull(id){if(!ARTE_IDX[id]||!BIB)return null;if(ARTE_FULL[id])return ARTE_FULL[id];
   ARTE_FULL[id]=(async()=>{try{const b=await arteDecifra('dados/arte/'+ARTE_IDX[id]+'.enc?v='+VERSAO);return b?URL.createObjectURL(new Blob([b],{type:'image/webp'})):null}catch(e){return null}})();return ARTE_FULL[id]}
 const INV_COR={Armas:'#58a6ff','Proteções':'#9aa0ab','Munições':'#d6a46c',Explosivos:'#f07b22',Paranormais:'#e5484d'};
+const ICON_EL={'I/Paranormais/Componentes Ritualísticos de (Elemento)':{Sangue:'ic_comp_sangue',Morte:'ic_comp_morte',Conhecimento:'ic_comp_conhecimento',Energia:'ic_comp_energia'}};
+function icoDe(x){return x&&x.id&&((x.el&&ICON_EL[x.id]&&ICON_EL[x.id][x.el])||ICON_MAP[x.id])}
+function corDe(x,b){return x&&x.el&&ICON_EL[x.id]?(ELCOR[ELK(x.el)]||invCor(b)):invCor(b)}
 function invCor(b){if(b.kind==='amald')return b.elemento?(ELCOR[ELK(b.elemento)]||'#a777e3'):'#a777e3';if(b.custom)return '#8a84a0';return INV_COR[b.pasta]||'#4ec27a'}
 function invThumb(x,b,cls){const id=x.id;if(b.kind==='amald'&&ARTE_MINI&&ARTE_MINI[id])return `<img class="iar" src="${ARTE_MINI[id]}" alt="">`;
-  const ic=id&&ICON_MAP[id];if(ic)return `<svg class="iic" aria-hidden="true"><use href="#${ic}"/></svg>`;
+  const ic=icoDe(x);if(ic)return `<svg class="iic" aria-hidden="true"><use href="#${ic}"/></svg>`;
   return `<span class="iph">${esc((b.nome||'?').trim()[0]||'?')}</span>`}
 let invSel=null;
 function renderInv(){if(ficha&&ficha.invVista==='lista'){const el=$('aba-inv');if(el&&el.querySelector('.invlay'))el.innerHTML='';return renderInvLista()}renderInvGrade()}
@@ -1834,7 +1837,7 @@ function renderInvGrade(){if(ficha&&ordemDe('inv')!=='minha')invOrg=false;const 
   f.inv.forEach((x,i)=>{if(!x.uid)x.uid=novoUid();const e=itemEf(f,x);grupos[grupoInv(e.b)].push({x,i,e,k:x.uid,nome:e.b.nome})});
   const lista=ordemDe('inv')!=='padrao'?ordenar('inv',Object.values(grupos).flat()):Object.values(grupos).flat();
   if(invSel&&!f.inv.some(x=>x.uid===invSel))invSel=null;
-  const card=({x,i,e},cp)=>{const b=e.b,cor=invCor(b),esp=e.esp==null?1:e.esp;const sz=(x.estado==='equipada'&&ehTalisma(b))?'':esp<1?'h':esp>=3?'w3':esp>=2?'w2':'';
+  const card=({x,i,e},cp)=>{const b=e.b,cor=corDe(x,b),esp=e.esp==null?1:e.esp;const sz=(x.estado==='equipada'&&ehTalisma(b))?'':esp<1?'h':esp>=3?'w3':esp>=2?'w2':'';
     const est=x.estado==='empunhada'?'empunhado':x.estado==='vestida'?'vestido':x.estado==='equipada'?'equipado':'';
     const tag=est&&cp===0&&sz!=='h'?`<em>${est}</em>`:'';const catTxt=e.cat==null?(b.categoria||'?'):romano(e.cat);
     const cg=ehCarga(x,b)?cargaDeItem(f,x):0;const sub=sz==='h'?'':cg?`<small>+${cg} de carga</small>`:`<small>Cat. ${catTxt} · ${x.estado==='equipada'&&ehTalisma(b)?'equipado':(e.esp==null?'?':fmtEsp(e.esp))+' esp.'}</small>`;
@@ -1850,8 +1853,8 @@ function renderInvGrade(){if(ficha&&ordemDe('inv')!=='minha')invOrg=false;const 
   const AZ=f.invAreas==='c'?'c':'a';const azBar=(carE.length||talE.length)?`<div class="iazb"><span>Mochilas e talismãs</span><div class="ivis"><button data-iareas="a" class="${AZ==='a'?'on':''}">Etiquetas</button><button data-iareas="c" class="${AZ==='c'?'on':''}">Miniaturas</button></div></div>`:'';
   const totC=carE.reduce((s,it)=>s+cargaDeItem(f,it.x),0);
   const subA=it=>ehTalisma(it.e.b)&&it.x.estado==='equipada'?'equipado':'+'+cargaDeItem(f,it.x);
-  const chip=it=>{const b=it.e.b;return `<button class="ichip ${invSel===it.x.uid?'sel':''}" style="--ic:${invCor(b)}" data-iopen="${esc(it.x.uid)}" title="${esc(b.nome)}">${invThumb(it.x,b)}<span>${esc(b.nome)}</span>${ehTalisma(b)?'':`<i>${subA(it)}</i>`}</button>`};
-  const mini=it=>{const b=it.e.b;return `<button class="imini ${invSel===it.x.uid?'sel':''}" style="--ic:${invCor(b)}" data-iopen="${esc(it.x.uid)}" title="${esc(b.nome)}">${invThumb(it.x,b)}<b>${esc(b.nome)}</b><i>${subA(it)}</i></button>`};
+  const chip=it=>{const b=it.e.b;return `<button class="ichip ${invSel===it.x.uid?'sel':''}" style="--ic:${corDe(it.x,b)}" data-iopen="${esc(it.x.uid)}" title="${esc(b.nome)}">${invThumb(it.x,b)}<span>${esc(b.nome)}</span>${ehTalisma(b)?'':`<i>${subA(it)}</i>`}</button>`};
+  const mini=it=>{const b=it.e.b;return `<button class="imini ${invSel===it.x.uid?'sel':''}" style="--ic:${corDe(it.x,b)}" data-iopen="${esc(it.x.uid)}" title="${esc(b.nome)}">${invThumb(it.x,b)}<b>${esc(b.nome)}</b><i>${subA(it)}</i></button>`};
   let carH='',talH='';
   if(AZ==='a'){
     if(carE.length)carH=`<div class="italh"><span>Mochilas e carga</span><i>+${totC} espaços</i></div><div class="ichips car">${carE.map(chip).join('')}</div>`;
@@ -1963,12 +1966,12 @@ document.addEventListener('touchend',e=>{if(ivArr&&ivArr.on){const t=e.changedTo
 document.addEventListener('click',e=>{if(ivSupClick&&e.target.closest('.igr')){e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.igr[data-org]'))e.preventDefault()});
 try{new ResizeObserver(()=>invTam()).observe(document.getElementById('aba-inv'))}catch(e){}
-function detItem(i){const f=ficha,x=f.inv[i];if(!x)return '';const e=itemEf(f,x),b=e.b,cor=invCor(b),grp=grupoInv(b);
+function detItem(i){const f=ficha,x=f.inv[i];if(!x)return '';const e=itemEf(f,x),b=e.b,cor=corDe(x,b),grp=grupoInv(b);
   const catTxt=e.cat==null?(b.categoria||'?'):romano(e.cat);const est=x.estado==='empunhada'?'empunhado':x.estado==='vestida'?'vestido':x.estado==='equipada'?'equipado':'';
   const tipo=b.kind==='amald'?'Amaldiçoado':b.custom?'Item próprio':(b.pasta||'Item');
   const espT=(e.esp==null?'?':fmtEsp(e.esp))+' espaço'+(e.esp>1?'s':'')+(e.esp!==e.esp0&&e.esp0!=null?` (base ${fmtEsp(e.esp0)})`:'');
   const tags=[tipo,b.kind==='amald'&&b.pasta?b.pasta:'',b.elemento||'','Cat. '+catTxt+(e.cat!==e.cat0&&e.cat0!=null?` (base ${romano(e.cat0)})`:''),espT,est,x.encontrado?'encontrado':''].filter(Boolean);
-  const temArte=x.id&&ARTE_IDX[x.id]&&BIB;const ic=x.id&&ICON_MAP[x.id];
+  const temArte=x.id&&ARTE_IDX[x.id]&&BIB;const ic=icoDe(x);
   const heroIn=ic?`<svg aria-hidden="true"><use href="#${ic}"/></svg>`:`<span class="iph">${esc((b.nome||'?').trim()[0])}</span>`;
   const tiles=[['Dano',[b.dano,b.tipo_dano&&String(b.tipo_dano).toLowerCase()].filter(Boolean).join(' ')],['Crítico',b.critico],['Alcance',b.alcance!=='—'?b.alcance:''],['Defesa',b.defesa],['Proteção',b.tipo_protecao],['Empunhadura',b.empunhadura],['Proficiência',b.proficiencia]].filter(r=>r[1]).slice(0,6);
   const pv=BIB&&BIB.itens&&x.id?BIB.itens[x.id]:null;
