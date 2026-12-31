@@ -2,7 +2,11 @@
 <html lang="pt-BR">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta id="mvp" name="viewport" content="width=device-width, initial-scale=1">
+<script>(function(){var m=document.getElementById('mvp');function aj(){var tab=matchMedia('(pointer:coarse)').matches&&Math.min(screen.width,screen.height)>=700&&Math.min(screen.width,screen.height)<=1100;
+  if(!tab){m.setAttribute('content','width=device-width, initial-scale=1');return}
+  var deitado=matchMedia('(orientation: landscape)').matches;m.setAttribute('content',deitado?'width=1280':'width=760')}
+  aj();matchMedia('(orientation: landscape)').addEventListener('change',aj);addEventListener('orientationchange',function(){setTimeout(aj,60)})})()</script>
 <title>Ficha Ordem — Mesa</title>
 <script src="https://unpkg.com/peerjs@1.5.4/dist/peerjs.min.js"></script>
 <style>
@@ -634,7 +638,7 @@ body:has(#viewPlayer:not(.hidden)){overflow:hidden}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-31.20';
+const VERSAO='2026-12-31.21';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
