@@ -612,7 +612,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-31.17';
+const VERSAO='2026-12-31.18';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1407,7 +1407,7 @@ async function destravar(ch,silencioso){chaveMsg='';
     const k=await crypto.subtle.deriveKey({name:'PBKDF2',salt,iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
     const gz=await crypto.subtle.decrypt({name:'AES-GCM',iv},k,ct);
     const txt=await new Response(new Blob([gz]).stream().pipeThrough(new DecompressionStream('gzip'))).text();
-    BIB=JSON.parse(txt);try{localStorage.setItem(KEY_CHAVE,norm)}catch(e){}setTimeout(()=>{try{carregarArteMini()}catch(e){}},0);setTimeout(()=>{if(typeof renderRit==='function')renderRit()},0);
+    BIB=JSON.parse(txt);try{localStorage.setItem(KEY_CHAVE,norm)}catch(e){}nvGuardarChave(norm);setTimeout(()=>{try{carregarArteMini()}catch(e){}},0);setTimeout(()=>{if(typeof renderRit==='function')renderRit()},0);
   }catch(e){if(!silencioso)chaveMsg='Chave errada. Confira com o mestre.';else{try{localStorage.removeItem(KEY_CHAVE)}catch(e){}}}
   renderHab()}
 try{const c=localStorage.getItem(KEY_CHAVE);if(c)destravar(c,true)}catch(e){}
@@ -2356,7 +2356,7 @@ $('btnHomeMestre').onclick=()=>{irPara('mestre');if(!codeM)$('btnCriar').click()
 // ---------- contas e nuvem (Firebase) ----------
 const FB_CFG={apiKey:"AIzaSyAtyNTacTd2Nb7qEraIjaV8WFPUWR1DCJM",authDomain:"ficha-ordem-1de4f.firebaseapp.com",projectId:"ficha-ordem-1de4f",storageBucket:"ficha-ordem-1de4f.firebasestorage.app",messagingSenderId:"562681631028",appId:"1:562681631028:web:13763388cb653cd224d561"};
 const FB_V='10.12.2',FB_DOM='@fichaordem.app';
-var nvFoto='',nvFotoUnsub=null,FB=null,nvUser=null,nvStatus='',nvEnviado={},nvIdsNuvem=new Set(),nvUnsub=null,nvTimer=null,nvPrimeiro=false,nvMenuAberto=false;
+var nvChaveNuvem='',nvFoto='',nvFotoUnsub=null,FB=null,nvUser=null,nvStatus='',nvEnviado={},nvIdsNuvem=new Set(),nvUnsub=null,nvTimer=null,nvPrimeiro=false,nvMenuAberto=false;
 const nvNome=()=>nvUser?nvUser.email.replace(FB_DOM,''):'';
 async function nvCarregar(){if(FB)return FB;const b=`https://www.gstatic.com/firebasejs/${FB_V}/`;
   const [ap,au,fs]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-auth.js'),import(b+'firebase-firestore.js')]);
@@ -2398,7 +2398,7 @@ function gravarLocal(){try{localStorage.setItem(KEY_LISTA,JSON.stringify(fichas)
 async function nvIniciar(){try{await nvCarregar()}catch(e){console.warn('Firebase não carregou',e);return}
   FB.au.onAuthStateChanged(FB.auth,u=>{if(nvUnsub){nvUnsub();nvUnsub=null}nvUser=u||null;nvEnviado={};nvIdsNuvem=new Set();
     if(nvFotoUnsub){nvFotoUnsub();nvFotoUnsub=null}nvFoto='';
-    if(nvUser){nvFotoUnsub=FB.fs.onSnapshot(FB.fs.doc(FB.db,'usuarios',nvNome()),d=>{nvFoto=(d.exists()&&d.data().foto)||'';contaRender()},()=>{});nvPrimeiro=true;nvSetStatus('salvando');nvUnsub=FB.fs.onSnapshot(FB.fs.collection(FB.db,'usuarios',nvNome(),'fichas'),{includeMetadataChanges:false},s=>{nvAplicar(s)},err=>{console.warn(err);nvSetStatus('erro')})}
+    if(nvUser){nvFotoUnsub=FB.fs.onSnapshot(FB.fs.doc(FB.db,'usuarios',nvNome()),d=>{const dd=d.exists()?d.data():{};nvFoto=dd.foto||'';nvChaveNuvem=dd.chave||'';if(nvChaveNuvem&&!BIB)destravar(nvChaveNuvem,true);contaRender()},()=>{});nvPrimeiro=true;nvSetStatus('salvando');nvUnsub=FB.fs.onSnapshot(FB.fs.collection(FB.db,'usuarios',nvNome(),'fichas'),{includeMetadataChanges:false},s=>{nvAplicar(s)},err=>{console.warn(err);nvSetStatus('erro')})}
     else nvSetStatus('');renderHomeSeVisivel()})}
 addEventListener('online',()=>{if(nvUser)nvAgendar()});addEventListener('offline',()=>{if(nvUser)nvSetStatus('offline')});
 const NV_ERR={'auth/invalid-credential':'Usuário ou senha errados.','auth/wrong-password':'Usuário ou senha errados.','auth/user-not-found':'Usuário ou senha errados.','auth/invalid-login-credentials':'Usuário ou senha errados.','auth/email-already-in-use':'Esse usuário já existe. Escolha outro nome.','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.','auth/network-request-failed':'Sem internet. Tente de novo.','auth/too-many-requests':'Muitas tentativas. Espere um pouco e tente de novo.','auth/requires-recent-login':'Por segurança, saia e entre de novo antes de trocar a senha.'};
@@ -2431,6 +2431,7 @@ async function nvSair(){if(nvStatus==='salvando'||nvStatus==='offline'){if(!conf
   fichas=fichas.filter(f=>!ids.has(f.id));if(ficha&&ids.has(ficha.id))ficha=null;gravarLocal();
   try{await FB.au.signOut(FB.auth)}catch(e){}irPara('home');renderHome()}
 
+function nvGuardarChave(c){if(!nvUser||!FB||c===nvChaveNuvem)return;nvChaveNuvem=c;FB.fs.setDoc(FB.fs.doc(FB.db,'usuarios',nvNome()),{chave:c},{merge:true}).catch(()=>{nvChaveNuvem=''})}
 function abrirFoto(){let img=null,zoom=1,ox=0,oy=0;const S=240;
   caixa('Foto de perfil',`<p class="small" style="margin-top:0" id="fDica">Escolha uma imagem do seu aparelho.</p><div class="fwrap"><canvas id="fCan" width="${S*2}" height="${S*2}"></canvas></div>
     <div class="fzoom"><span class="small">zoom</span><input id="fZoom" type="range" min="1" max="4" step="0.01" value="1" disabled></div>
