@@ -513,18 +513,34 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
  .rdet .rvolta{display:block}.rdet .rdx{display:none}
 }
 @media (max-width:760px){#direita:has(.ritlay.com) .mhead{display:none}}
+#contaBox{position:relative;display:flex;align-items:center}
+#contaBox>button{font-size:13px}
+.cchip{display:flex;align-items:center;gap:7px;background:none;border:none;color:var(--txt);font:inherit;font-size:13px;padding:2px 2px 2px 8px;cursor:pointer}
+.cchip i{width:28px;height:28px;border-radius:50%;background:var(--acc);display:grid;place-items:center;font-style:normal;font-weight:700;color:#fff}
+.cmenu{position:absolute;right:0;top:calc(100% + 6px);background:#1b1826;border:1px solid var(--line);border-radius:10px;padding:6px;min-width:210px;box-shadow:0 10px 30px #000a;z-index:80;display:flex;flex-direction:column;gap:2px}
+.cmenu button{text-align:left;background:none;border:none;padding:8px 10px;border-radius:7px;font:inherit;font-size:13px;color:var(--txt);cursor:pointer}.cmenu button:hover{background:#262236}.cmenu .sair{color:#e07a7a}
+.cstat{font-size:11.5px;padding:6px 10px;color:var(--dim)}.cstat.salvo{color:#4ec27a}.cstat.salvando{color:#c9b8ff}.cstat.offline{color:#e0b060}.cstat.erro,.cstat.grande{color:#e07a7a}
+.cstat:before{content:"● "}
+.cban{border:1px solid var(--line);background:#16141f;border-radius:10px;padding:9px 12px;font-size:13px;color:var(--mut);margin-bottom:12px;line-height:1.45}.cban b{color:#c9b8ff}.cban a{color:#c9b8ff}
+.ntag{position:absolute;left:8px;bottom:8px;font-size:10.5px;padding:2px 7px;border-radius:999px;background:#0b0a10cc;color:#4ec27a;border:1px solid #2a5a3a}.ntag.loc{color:#e0b060;border-color:#5a4a20}
+.ctabs{display:flex;gap:6px;margin-bottom:6px}.ctabs button{flex:1}.ctabs button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.clbl{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--dim);margin:12px 0 5px}
+.cbtn{width:100%;margin-top:12px}.cmsg{color:#e0a0a0;min-height:1em;margin:8px 0 0}
+.clink{display:block;margin:12px auto 0;background:none;border:none;color:var(--dim);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer}
+.nvck{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.nvck input{width:auto}
 </style>
 </head>
 <body>
 <header>
   <h1>FICHA ORDEM · MESA</h1><span class="sp"></span>
   <button id="btnInicio" class="hidden">Início</button>
+  <span id="contaBox"></span>
 </header>
 <main>
   <!-- INÍCIO -->
   <section id="viewHome">
     <div class="row" style="margin-bottom:10px"><b style="font-size:18px">Minhas fichas</b><span class="sp"></span><button id="btnHomeImport">Importar</button></div>
-    <div class="fgrid" id="homeFichas"></div>
+    <div id="homeConta"></div><div class="fgrid" id="homeFichas"></div>
     <div class="hgrid">
       <div class="card"><div style="font-weight:600;margin-bottom:6px">Entrar numa sala</div>
         <div id="homeSala"></div>
@@ -592,7 +608,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-31.15';
+const VERSAO='2026-12-31.16';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -766,7 +782,7 @@ let fichas=[];
 try{fichas=(JSON.parse(localStorage.getItem(KEY_LISTA))||[]).map(normalizar)}catch{}
 if(!fichas.length){try{const old=JSON.parse(localStorage.getItem(KEY));if(old&&(old.nome||old.classe||old.vida)){fichas.push(normalizar(old));}}catch{}}
 let ficha=fichas.find(f=>f.id===localStorage.getItem(KEY_ABERTA))||null;
-function gravar(){try{localStorage.setItem(KEY_LISTA,JSON.stringify(fichas))}catch(e){alert('Não deu pra salvar: o navegador está sem espaço. Tente imagens menores ou apague fichas que não usa.')}}
+function gravar(){try{localStorage.setItem(KEY_LISTA,JSON.stringify(fichas))}catch(e){alert('Não deu pra salvar: o navegador está sem espaço. Tente imagens menores ou apague fichas que não usa.')}if(typeof nvAgendar==='function')nvAgendar()}
 function salvar(f=ficha){if(!f)return;aplicarCalc(f);f.atualizado=Date.now();const i=fichas.findIndex(x=>x.id===f.id);if(i<0)fichas.push(f);else fichas[i]=f;gravar();if(typeof salaFichaId!=='undefined'&&f.id===salaFichaId)enviar();}
 gravar();
 let treinoAberto=false;
@@ -2301,8 +2317,8 @@ $('btnInicio').onclick=()=>irPara('home');
 function renderHome(){
   const el=$('homeFichas');if(!el)return;
   el.innerHTML=fichas.map(f=>{const img=f.imagem&&f.imagem.startsWith('data:image/')?`<img src="${f.imagem}" alt="">`:'<svg class="sil" viewBox="0 0 64 64" aria-hidden="true"><circle cx="32" cy="24" r="12"/><path d="M10 58c2-13 11-20 22-20s20 7 22 20z"/></svg>';
-    const sala=salaAtual&&salaFichaId===f.id?`<span class="tag"><span class="dot"></span>na sala</span>`:'';
-    return `<div class="fcard" data-abrir="${esc(f.id)}"><div class="fimg">${img}${sala}<button class="fmenu" data-menu="${esc(f.id)}">Opções</button></div><div class="finfo"><b>${esc(f.nome||'Sem nome')}</b><span>${esc(f.classe?f.classe.toUpperCase()+' · '+(ehSobrev(f)?'ESTÁGIO ':'NÍVEL ')+f.nivel:'SEM CLASSE')}</span></div></div>`}).join('')
+    const sala=salaAtual&&salaFichaId===f.id?`<span class="tag"><span class="dot"></span>na sala</span>`:'';const nuv=typeof nvUser!=='undefined'&&nvUser?(f.soLocal?'<span class="ntag loc">só neste aparelho</span>':'<span class="ntag">na nuvem</span>'):'';
+    return `<div class="fcard" data-abrir="${esc(f.id)}"><div class="fimg">${img}${sala}${nuv}<button class="fmenu" data-menu="${esc(f.id)}">Opções</button></div><div class="finfo"><b>${esc(f.nome||'Sem nome')}</b><span>${esc(f.classe?f.classe.toUpperCase()+' · '+(ehSobrev(f)?'ESTÁGIO ':'NÍVEL ')+f.nivel:'SEM CLASSE')}</span></div></div>`}).join('')
     +`<div class="fcard nova" id="btnNova"><span>+</span>Nova ficha</div>`;
   const sel=$('homeSel'),antes=sel.value;
   sel.innerHTML=fichas.length?fichas.map(f=>`<option value="${esc(f.id)}">${esc(f.nome||'Sem nome')}</option>`).join(''):'<option value="">Crie uma ficha primeiro</option>';
@@ -2310,6 +2326,7 @@ function renderHome(){
   $('homeSala').innerHTML=salaAtual?`<p class="status ${statusSala.c}">${esc(fichaDaSala()?.nome||'Ficha')}: ${esc(statusSala.t)}</p><button id="btnSair">Sair da sala</button>`:'';
   $('homeEntrarBox').classList.toggle('hidden',!!salaAtual);
   $('btnHomeMestre').textContent=codeM?'Voltar para a sala '+fmt(codeM):'Criar sala';
+  if(typeof contaRender==='function')contaRender();
 }
 $('homeFichas').addEventListener('click',e=>{
   const m=e.target.closest('[data-menu]');if(m){e.stopPropagation();menuFicha(m.dataset.menu);return}
@@ -2317,11 +2334,12 @@ $('homeFichas').addEventListener('click',e=>{
   const a=e.target.closest('[data-abrir]');if(a)abrirFicha(a.dataset.abrir);
 });
 function menuFicha(id){const f=fichas.find(x=>x.id===id);if(!f)return;
-  caixa(f.nome||'Sem nome',`<div style="display:flex;flex-direction:column;gap:8px"><button data-acao="abrir">Abrir</button><button data-acao="duplicar">Duplicar</button><button data-acao="exportar">Exportar (backup)</button><button data-acao="apagar" style="border-color:#ff6b6b;color:#ff6b6b">Apagar</button></div>`);
+  caixa(f.nome||'Sem nome',`<div style="display:flex;flex-direction:column;gap:8px"><button data-acao="abrir">Abrir</button><button data-acao="duplicar">Duplicar</button>${typeof nvUser!=='undefined'&&nvUser&&f.soLocal?'<button data-acao="nuvem">Enviar pra minha conta</button>':''}<button data-acao="exportar">Exportar (backup)</button><button data-acao="apagar" style="border-color:#ff6b6b;color:#ff6b6b">Apagar</button></div>`);
   $('mCorpo').onclick=e=>{const b=e.target.closest('[data-acao]');if(!b)return;const ac=b.dataset.acao;
     if(ac==='abrir'){fecharModal();abrirFicha(id)}
     if(ac==='duplicar'){const c=normalizar(JSON.parse(JSON.stringify(f)));c.id=crypto.randomUUID();c.nome=(f.nome||'Sem nome')+' (cópia)';fichas.push(c);gravar();fecharModal();renderHome()}
     if(ac==='exportar'){exportar(f)}
+    if(ac==='nuvem'){delete f.soLocal;gravar();fecharModal();renderHome()}
     if(ac==='apagar'){if(!confirm(`Apagar a ficha "${f.nome||'Sem nome'}"? Isso não pode ser desfeito. Se quiser guardar, exporte antes.`))return;
       if(salaFichaId===id)sairDaSala();fichas=fichas.filter(x=>x.id!==id);gravar();if(ficha&&ficha.id===id)ficha=null;fecharModal();renderHome()}
   }}
@@ -2331,6 +2349,93 @@ $('btnHomeEntrar').onclick=()=>{const c=lerCodigo($('homeCodigo').value),id=$('h
   entrar(c,id)};
 $('btnHomeMestre').onclick=()=>{irPara('mestre');if(!codeM)$('btnCriar').click()};
 
+// ---------- contas e nuvem (Firebase) ----------
+const FB_CFG={apiKey:"AIzaSyAtyNTacTd2Nb7qEraIjaV8WFPUWR1DCJM",authDomain:"ficha-ordem-1de4f.firebaseapp.com",projectId:"ficha-ordem-1de4f",storageBucket:"ficha-ordem-1de4f.firebasestorage.app",messagingSenderId:"562681631028",appId:"1:562681631028:web:13763388cb653cd224d561"};
+const FB_V='10.12.2',FB_DOM='@fichaordem.app';
+var FB=null,nvUser=null,nvStatus='',nvEnviado={},nvIdsNuvem=new Set(),nvUnsub=null,nvTimer=null,nvPrimeiro=false,nvMenuAberto=false;
+const nvNome=()=>nvUser?nvUser.email.replace(FB_DOM,''):'';
+async function nvCarregar(){if(FB)return FB;const b=`https://www.gstatic.com/firebasejs/${FB_V}/`;
+  const [ap,au,fs]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-auth.js'),import(b+'firebase-firestore.js')]);
+  const app=ap.initializeApp(FB_CFG);FB={au,fs,auth:au.getAuth(app),db:fs.getFirestore(app)};return FB}
+async function nvZip(txt){try{if(typeof CompressionStream==='undefined')return {t:txt};const s=new Blob([txt]).stream().pipeThrough(new CompressionStream('gzip'));const buf=new Uint8Array(await new Response(s).arrayBuffer());let bin='';for(let i=0;i<buf.length;i+=32768)bin+=String.fromCharCode.apply(null,buf.subarray(i,i+32768));return {z:btoa(bin)}}catch(e){return {t:txt}}}
+async function nvUnzip(d){if(d.t!=null)return d.t;const bin=atob(d.z),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);const s=new Blob([u]).stream().pipeThrough(new DecompressionStream('gzip'));return await new Response(s).text()}
+const nvSincroniza=f=>!!nvUser&&!f.soLocal;
+function nvSetStatus(s){nvStatus=s;const e=document.querySelector('.cstat');if(e){e.className='cstat '+s;e.textContent=nvStatusTxt()}}
+function nvStatusTxt(){return {salvo:'Tudo salvo na nuvem',salvando:'Salvando...',offline:'Sem internet, salva quando voltar',grande:'Uma ficha é grande demais pra nuvem (imagem muito pesada)',erro:'Erro ao salvar na nuvem'}[nvStatus]||''}
+function nvAgendar(){if(!nvUser)return;clearTimeout(nvTimer);nvSetStatus('salvando');nvTimer=setTimeout(nvEnviar,1200)}
+async function nvEnviar(){if(!nvUser||!FB)return;const {fs,db}=FB,u=nvNome();let grande=false,erro=false;
+  if(!navigator.onLine){nvSetStatus('offline');return}
+  for(const f of fichas){if(!nvSincroniza(f))continue;const s=JSON.stringify(f);if(nvEnviado[f.id]===s)continue;
+    if(!f.atualizado)f.atualizado=Date.now();const pk=await nvZip(JSON.stringify(f));const tam=(pk.z||pk.t).length;if(tam>1000000){grande=true;continue}
+    try{await fs.setDoc(fs.doc(db,'usuarios',u,'fichas',f.id),{nome:f.nome||'',atualizado:f.atualizado,...pk});nvEnviado[f.id]=JSON.stringify(f);nvIdsNuvem.add(f.id)}catch(e){console.warn('nuvem',e);erro=true}}
+  for(const id of [...nvIdsNuvem]){if(fichas.some(f=>f.id===id&&nvSincroniza(f)))continue;if(!(id in nvEnviado))continue;
+    try{await fs.deleteDoc(fs.doc(db,'usuarios',u,'fichas',id));nvIdsNuvem.delete(id);delete nvEnviado[id]}catch(e){erro=true}}
+  nvSetStatus(grande?'grande':erro?(navigator.onLine?'erro':'offline'):'salvo');renderHomeSeVisivel()}
+function renderHomeSeVisivel(){const h=$('viewHome');if(h&&!h.classList.contains('hidden'))renderHome();else contaRender()}
+async function nvAplicar(snap){const novos=[];let mudouAberta=false;
+  for(const ch of snap.docChanges()){const id=ch.doc.id;
+    if(ch.type==='removed'){nvIdsNuvem.delete(id);if(ch.doc.metadata.hasPendingWrites)continue;const i=fichas.findIndex(f=>f.id===id&&!f.soLocal);if(i>=0&&nvEnviado[id]!=null){fichas.splice(i,1);delete nvEnviado[id];if(ficha&&ficha.id===id){ficha=null;mudouAberta=true}}continue}
+    nvIdsNuvem.add(id);if(ch.doc.metadata.hasPendingWrites)continue;const d=ch.doc.data();
+    const loc=fichas.find(f=>f.id===id);if(loc&&(loc.atualizado||0)>=(d.atualizado||0)){if(nvEnviado[id]==null&&(loc.atualizado||0)===(d.atualizado||0))nvEnviado[id]=JSON.stringify(loc);continue}
+    let obj;try{obj=normalizar(JSON.parse(await nvUnzip(d)))}catch(e){console.warn('ficha da nuvem ilegível',id,e);continue}
+    obj.id=id;delete obj.soLocal;const i=fichas.findIndex(f=>f.id===id);if(i>=0)fichas[i]=obj;else{fichas.push(obj);novos.push(obj)}
+    nvEnviado[id]=JSON.stringify(obj);if(ficha&&ficha.id===id){ficha=obj;mudouAberta=true}}
+  try{localStorage.setItem(KEY_LISTA,JSON.stringify(fichas))}catch(e){}
+  if(mudouAberta){if(ficha)render();else irPara&&irPara('home')}
+  renderHomeSeVisivel();
+  if(nvPrimeiro){nvPrimeiro=false;nvPerguntarMigrar();nvAgendar()}}
+function nvPerguntarMigrar(){const u=nvNome(),k='fichaOrdem.migr.'+u;let feito=false;try{feito=localStorage.getItem(k)==='1'}catch(e){}
+  const so=fichas.filter(f=>!nvIdsNuvem.has(f.id)&&nvEnviado[f.id]==null);if(feito){so.forEach(f=>{if(f.soLocal===undefined)f.soLocal=true});gravarLocal();return}
+  if(!so.length){try{localStorage.setItem(k,'1')}catch(e){}return}
+  caixa('Fichas neste aparelho',`<p class="small" style="margin-top:0">Encontramos ${so.length} ficha${so.length>1?'s':''} salva${so.length>1?'s':''} só neste aparelho. Quer enviar pra sua conta?</p>${so.map(f=>`<label class="nvck"><input type="checkbox" checked data-nvid="${esc(f.id)}"> ${esc(f.nome||'Sem nome')}</label>`).join('')}<div class="rbts" style="margin-top:12px"><button class="pri" data-nvmig="1">Enviar pra minha conta</button><button data-nvmig="0">Agora não</button></div>`);
+  $('mCorpo').onclick=e=>{const b=e.target.closest('[data-nvmig]');if(!b)return;const sim=b.dataset.nvmig==='1';const marc=new Set([...$('mCorpo').querySelectorAll('[data-nvid]')].filter(x=>sim&&x.checked).map(x=>x.dataset.nvid));
+    so.forEach(f=>{if(marc.has(f.id))delete f.soLocal;else f.soLocal=true});try{localStorage.setItem(k,'1')}catch(e){}gravar();fecharModal();renderHomeSeVisivel()}}
+function gravarLocal(){try{localStorage.setItem(KEY_LISTA,JSON.stringify(fichas))}catch(e){}}
+async function nvIniciar(){try{await nvCarregar()}catch(e){console.warn('Firebase não carregou',e);return}
+  FB.au.onAuthStateChanged(FB.auth,u=>{if(nvUnsub){nvUnsub();nvUnsub=null}nvUser=u||null;nvEnviado={};nvIdsNuvem=new Set();
+    if(nvUser){nvPrimeiro=true;nvSetStatus('salvando');nvUnsub=FB.fs.onSnapshot(FB.fs.collection(FB.db,'usuarios',nvNome(),'fichas'),{includeMetadataChanges:false},s=>{nvAplicar(s)},err=>{console.warn(err);nvSetStatus('erro')})}
+    else nvSetStatus('');renderHomeSeVisivel()})}
+addEventListener('online',()=>{if(nvUser)nvAgendar()});addEventListener('offline',()=>{if(nvUser)nvSetStatus('offline')});
+const NV_ERR={'auth/invalid-credential':'Usuário ou senha errados.','auth/wrong-password':'Usuário ou senha errados.','auth/user-not-found':'Usuário ou senha errados.','auth/invalid-login-credentials':'Usuário ou senha errados.','auth/email-already-in-use':'Esse usuário já existe. Escolha outro nome.','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.','auth/network-request-failed':'Sem internet. Tente de novo.','auth/too-many-requests':'Muitas tentativas. Espere um pouco e tente de novo.','auth/requires-recent-login':'Por segurança, saia e entre de novo antes de trocar a senha.'};
+const nvErro=e=>NV_ERR[e&&e.code]||'Não deu certo ('+((e&&e.code)||'erro')+').';
+function nvValidaUser(u){return /^[a-z0-9_]{3,20}$/.test(u)}
+function abrirLogin(aba='entrar'){const cr=aba==='criar';
+  caixa(cr?'Criar conta':'Entrar',`<div class="ctabs"><button data-ctab="entrar" class="${cr?'':'on'}">Entrar</button><button data-ctab="criar" class="${cr?'on':''}">Criar conta</button></div>
+    <label class="clbl">Usuário</label><input id="cUser" autocomplete="username" autocapitalize="off" spellcheck="false" placeholder="${cr?'só letras, números e _':''}">
+    <label class="clbl">Senha</label><input id="cPass" type="password" autocomplete="${cr?'new-password':'current-password'}" placeholder="${cr?'mínimo 6 caracteres':''}">
+    ${cr?'<label class="clbl">Repetir senha</label><input id="cPass2" type="password" autocomplete="new-password">':''}
+    <p class="small cmsg" id="cMsg"></p><button class="pri cbtn" data-cok>${cr?'Criar conta':'Entrar'}</button>
+    <p class="small" style="margin:10px 0 0;color:var(--dim)">${cr?'Sem e-mail: guarde bem o usuário e a senha. Se esquecer a senha, peça pro mestre resetar sua conta; as fichas continuam guardadas.':'Esqueceu a senha? Peça pro mestre resetar sua conta.'}</p>
+    <button class="clink" data-cfecha>Continuar sem conta</button>`);
+  setTimeout(()=>$('cUser')&&$('cUser').focus(),50);
+  const enviar=async()=>{const msg=$('cMsg'),u=($('cUser').value||'').trim().toLowerCase(),p=$('cPass').value||'';
+    if(!nvValidaUser(u)){msg.textContent='Usuário: de 3 a 20 letras minúsculas, números ou _.';return}
+    if(p.length<6){msg.textContent='A senha precisa ter pelo menos 6 caracteres.';return}
+    if(cr&&p!==$('cPass2').value){msg.textContent='As senhas não são iguais.';return}
+    msg.textContent=cr?'Criando...':'Entrando...';
+    try{await nvCarregar();if(cr)await FB.au.createUserWithEmailAndPassword(FB.auth,u+FB_DOM,p);else await FB.au.signInWithEmailAndPassword(FB.auth,u+FB_DOM,p);fecharModal()}catch(e){msg.textContent=FB?nvErro(e):'Não deu pra conectar. Verifique a internet.'}};
+  $('mCorpo').onclick=e=>{const t=e.target;const tb=t.closest('[data-ctab]');if(tb){abrirLogin(tb.dataset.ctab);return}if(t.closest('[data-cok]'))enviar();if(t.closest('[data-cfecha]'))fecharModal()};
+  $('mCorpo').onkeydown=e=>{if(e.key==='Enter')enviar()}}
+function abrirTrocarSenha(){caixa('Trocar senha',`<label class="clbl">Senha atual</label><input id="tAt" type="password" autocomplete="current-password"><label class="clbl">Nova senha</label><input id="tNv" type="password" autocomplete="new-password" placeholder="mínimo 6 caracteres"><label class="clbl">Repetir nova senha</label><input id="tNv2" type="password" autocomplete="new-password"><p class="small cmsg" id="tMsg"></p><button class="pri cbtn" data-tok>Trocar senha</button>`);
+  $('mCorpo').onclick=async e=>{if(!e.target.closest('[data-tok]'))return;const m=$('tMsg'),a=$('tAt').value,n=$('tNv').value;if(n.length<6){m.textContent='A nova senha precisa ter pelo menos 6 caracteres.';return}if(n!==$('tNv2').value){m.textContent='As senhas novas não são iguais.';return}
+    m.textContent='Trocando...';try{const {au,auth}=FB;await au.reauthenticateWithCredential(auth.currentUser,au.EmailAuthProvider.credential(auth.currentUser.email,a));await au.updatePassword(auth.currentUser,n);m.textContent='Senha trocada!';setTimeout(fecharModal,900)}catch(err){m.textContent=err&&err.code==='auth/invalid-credential'?'Senha atual errada.':nvErro(err)}}}
+async function nvSair(){if(nvStatus==='salvando'||nvStatus==='offline'){if(!confirm('Ainda tem mudanças que não subiram pra nuvem. Se sair agora, elas ficam só neste aparelho. Sair mesmo assim?'))return}
+  else if(!confirm('Sair da conta? As fichas da conta saem deste aparelho, mas continuam na nuvem.'))return;
+  if(salaFichaId&&fichas.some(f=>f.id===salaFichaId&&nvSincroniza(f)))sairDaSala();
+  const sync=fichas.filter(f=>nvSincroniza(f)&&nvEnviado[f.id]===JSON.stringify(f));const ids=new Set(sync.map(f=>f.id));
+  fichas=fichas.filter(f=>!ids.has(f.id));if(ficha&&ids.has(ficha.id))ficha=null;gravarLocal();
+  try{await FB.au.signOut(FB.auth)}catch(e){}irPara('home');renderHome()}
+function contaRender(){const box=$('contaBox');if(!box)return;
+  box.innerHTML=nvUser?`<button class="cchip" data-cmenu><span>${esc(nvNome())}</span><i>${esc(nvNome()[0].toUpperCase())}</i></button>${nvMenuAberto?`<div class="cmenu"><div class="cstat ${nvStatus}">${esc(nvStatusTxt())}</div><button data-ctroca>Trocar senha</button><button class="sair" data-csair>Sair</button></div>`:''}`:`<button data-centrar>Entrar</button>`;
+  const hb=$('homeConta');if(hb)hb.innerHTML=nvUser?'':`<div class="cban">Suas fichas estão salvas <b>só neste aparelho</b>. <a href="#" data-centrar>Entre com sua conta</a> pra ver elas no celular e no PC.</div>`}
+document.addEventListener('click',e=>{const t=e.target;
+  if(t.closest('[data-centrar]')){e.preventDefault();abrirLogin('entrar');return}
+  if(t.closest('[data-cmenu]')){nvMenuAberto=!nvMenuAberto;contaRender();return}
+  if(t.closest('[data-ctroca]')){nvMenuAberto=false;contaRender();abrirTrocarSenha();return}
+  if(t.closest('[data-csair]')){nvMenuAberto=false;contaRender();nvSair();return}
+  if(nvMenuAberto&&!t.closest('#contaBox')){nvMenuAberto=false;contaRender()}});
+
+nvIniciar();
 // ---------- início ----------
 try{const m=JSON.parse(localStorage.getItem(KEY_MESA)||'null');if(m&&m.code){for(const [id,f] of m.fichas||[])players.set(id,{conn:null,ficha:f,visto:0});abrirSala(m.code)}}catch{}
 try{const raw=localStorage.getItem(KEY_SALA);if(raw){let s;try{s=JSON.parse(raw)}catch{s={code:raw,fichaId:fichas[0]?.id}}if(s&&s.code&&fichas.some(f=>f.id===s.fichaId))entrar(s.code,s.fichaId,true)}}catch{}
