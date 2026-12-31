@@ -566,7 +566,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-31.8';
+const VERSAO='2026-12-31.9';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1789,7 +1789,7 @@ function renderInvLista(){const el=$('aba-inv');if(!el||!ficha)return;const f=fi
   h+=`<button class="hadd" data-iadd style="margin-top:8px">+ Adicionar item</button>`;
   const abertos=new Set([...el.querySelectorAll('details.iit[open]')].map(d=>d.dataset.uid));
   el.innerHTML=h;el.querySelectorAll('details.iit').forEach(d=>{if(abertos.has(d.dataset.uid))d.open=true})}
-function renderInvGrade(){const el=$('aba-inv');if(!el||!ficha)return;const f=ficha,E=editando();if(!Array.isArray(f.inv))f.inv=[];
+function renderInvGrade(){if(ficha&&ordemDe('inv')!=='minha')invOrg=false;const el=$('aba-inv');if(!el||!ficha)return;const f=ficha,E=editando();if(!Array.isArray(f.inv))f.inv=[];
   if(BIB&&!ARTE_MINI)carregarArteMini();
   const C=cargaInfo(f),lim=PATENTE_LIM[f.patente]||null,cont=[0,0,0,0,0];
   for(const x of f.inv){if(x.encontrado||x.semPatente)continue;const e=itemEf(f,x);if(e.cat>=1&&e.cat<=4)cont[e.cat]+=Number(x.qtd)||1}
@@ -1800,7 +1800,7 @@ function renderInvGrade(){const el=$('aba-inv');if(!el||!ficha)return;const f=fi
   h+=lim?`<div class="ipat">${[1,2,3,4].map(i=>`<div class="${lim[i-1]&&cont[i]>lim[i-1]?'err':''}">Cat. ${romano(i)}<b>${lim[i-1]?cont[i]+' / '+lim[i-1]:(cont[i]?cont[i]+' / 0':'—')}</b></div>`).join('')}</div>`:'<p class="small" style="color:var(--dim)">Escolha a patente pra ver o limite de itens.</p>';
   const maos=maosUsadas(f);if(maos>2)h+=`<p class="small err">Empunhando itens demais: ${maos} mãos.</p>`;
   {const nt=talEquip(f),lt=limTalisma(f);if(nt>lt)h+=`<p class="small err">Talismãs equipados demais: ${nt} de ${lt}.</p>`}
-  const DR=podeArrastar('inv');const vistaBar=`<div class="ivis"><button data-ivista="grade" class="${(f.invVista||'grade')==='grade'?'on':''}">Grade</button><button data-ivista="lista" class="${f.invVista==='lista'?'on':''}">Lista</button></div>`;h+=`<div class="ivbar">${vistaBar}<button class="iorg ${invOrg?'on':''}" data-iorg>${invOrg?'Concluir':'Organizar'}</button>${ordBar('inv')}</div>`;
+  const DR=podeArrastar('inv');const vistaBar=`<div class="ivis"><button data-ivista="grade" class="${(f.invVista||'grade')==='grade'?'on':''}">Grade</button><button data-ivista="lista" class="${f.invVista==='lista'?'on':''}">Lista</button></div>`;h+=`<div class="ivbar">${vistaBar}${ordemDe('inv')==='minha'?`<button class="iorg ${invOrg?'on':''}" data-iorg>${invOrg?'Concluir':'Organizar'}</button>`:''}${ordBar('inv')}</div>`;
   const grupos={Armas:[],'Proteções':[],Geral:[],'Amaldiçoados':[]};
   f.inv.forEach((x,i)=>{if(!x.uid)x.uid=novoUid();const e=itemEf(f,x);grupos[grupoInv(e.b)].push({x,i,e,k:x.uid,nome:e.b.nome})});
   const lista=ordemDe('inv')!=='padrao'?ordenar('inv',Object.values(grupos).flat()):Object.values(grupos).flat();
