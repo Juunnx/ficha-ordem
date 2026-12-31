@@ -532,6 +532,21 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 .fwrap{display:flex;justify-content:center;margin:6px 0 10px}
 #fCan{width:240px;height:240px;border-radius:50%;border:3px solid var(--acc);box-shadow:0 0 0 7px #7c5cff22;touch-action:none;cursor:grab;background:#1b1826}
 .fzoom{display:flex;align-items:center;gap:10px}.fzoom input{flex:1;accent-color:var(--acc)}
+@media (min-width:761px){
+.direita .pane{position:relative;border-top-left-radius:0;margin-top:34px;overflow:visible;border-top-color:#3d3852}
+.direita .pane .abas{position:absolute;left:-1px;right:-1px;bottom:100%;margin:0;border-bottom:none;padding:0;gap:3px;align-items:flex-end;flex-wrap:nowrap}
+.direita .pane .abas span{background:#16141f;border:1px solid #3d3852;border-bottom:none;border-radius:10px 10px 0 0;padding:8px 15px;font-size:13px;color:var(--mut);user-select:none}
+.direita .pane .abas span.on{background:var(--acc);border-color:var(--acc);color:#fff;font-weight:600;padding-bottom:12px;margin-bottom:-1px}
+.direita .pane .abas span.off{opacity:.6}
+.direita .pane .abas .sp{background:none;border:none;padding:0}
+.direita .pane .abas .pbtn.x{align-self:center}
+#btnDividir{display:none!important}
+.direita .divisor{height:10px}
+}
+.dzona{position:absolute;left:12px;right:12px;bottom:12px;height:45%;border:2px dashed var(--acc);border-radius:12px;background:#7c5cff26;display:flex;align-items:center;justify-content:center;color:#d8ccff;font-size:15px;font-weight:600;z-index:20;pointer-events:none;transition:background .15s}
+.dzona.sobre{background:#7c5cff4d}
+.dfant{position:fixed;z-index:80;background:var(--acc);color:#fff;font-weight:600;font-size:13px;padding:8px 15px;border-radius:10px;box-shadow:0 10px 28px #0009;transform:translate(-50%,-50%) rotate(-3deg);pointer-events:none}
+.abas span.arr{opacity:.35}
 </style>
 </head>
 <body>
@@ -612,7 +627,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-31.18';
+const VERSAO='2026-12-31.19';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1351,6 +1366,24 @@ function mostrarAba(a,p){if(p==='B'){if(a===abaA)abaA=abaB;abaB=a}else{if(a===ab
 $('abas').addEventListener('click',e=>{const a=e.target.closest('[data-aba]');if(a)mostrarAba(a.dataset.aba,'A');if(e.target.closest('#btnDividir')){abaB=abaA==='rit'?'cmb':'rit';mostrarAbas()}});
 $('abas2').addEventListener('click',e=>{const a=e.target.closest('[data-aba]');if(a)mostrarAba(a.dataset.aba,'B');if(e.target.closest('#btnFecharB')){abaB=null;mostrarAbas()}});
 MQL.addEventListener('change',mostrarAbas);
+(function(){let ini=null,arr=false,fant=null,zona=null,alvo=null,sobre=false,bloqClick=false;
+  const limpar=()=>{fant&&fant.remove();zona&&zona.remove();fant=zona=null;document.querySelectorAll('.abas span.arr').forEach(x=>x.classList.remove('arr'))};
+  $('abas').addEventListener('pointerdown',e=>{const t=e.target.closest('[data-aba]');if(!t||e.button!==0||!MQL.matches||t.classList.contains('off'))return;ini={x:e.clientX,y:e.clientY,a:t.dataset.aba,t,id:e.pointerId};arr=false});
+  window.addEventListener('pointermove',e=>{if(!ini)return;
+    if(!arr){if(e.clientY-ini.y<14||Math.abs(e.clientY-ini.y)<Math.abs(e.clientX-ini.x))return;arr=true;
+      const temB=!!abaBef();const vis=el=>{const r=el.getBoundingClientRect();return {r,t:Math.max(r.top,0),b:Math.min(r.bottom,innerHeight)}};let V=temB?vis($('paneB')):null;const usaB=V&&V.b-V.t>=150;if(!usaB)V=vis($('paneA'));
+      zona=document.createElement('div');zona.className='dzona';zona.textContent=temB?'Solte aqui para trocar a aba de baixo':'Solte aqui para dividir';
+      {const top=usaB?V.t+12:V.t+(V.b-V.t)*0.5;Object.assign(zona.style,{position:'fixed',left:(V.r.left+12)+'px',width:(V.r.width-24)+'px',top:top+'px',height:Math.max(80,V.b-12-top)+'px',bottom:'auto',right:'auto'})}document.body.appendChild(zona);
+      fant=document.createElement('div');fant.className='dfant';fant.textContent=ini.t.textContent;document.body.appendChild(fant);ini.t.classList.add('arr');document.body.style.cursor='grabbing'}
+    fant.style.left=e.clientX+'px';fant.style.top=e.clientY+'px';
+    const r=zona.getBoundingClientRect();sobre=e.clientX>=r.left&&e.clientX<=r.right&&e.clientY>=r.top-20&&e.clientY<=r.bottom;zona.classList.toggle('sobre',sobre)});
+  const fim=()=>{if(!ini)return;const a=ini.a;if(arr){bloqClick=true;setTimeout(()=>bloqClick=false,50);
+      if(sobre){if(a===abaA)abaA=abaB&&abaB!==a?abaB:ABAS.find(t=>t!==a&&!document.querySelector(`#abas [data-aba="${t}"]`).classList.contains('off'))||ABAS.find(t=>t!==a);abaB=a;mostrarAbas()}}
+    limpar();document.body.style.cursor='';ini=null;arr=false;sobre=false};
+  window.addEventListener('pointerup',fim);window.addEventListener('pointercancel',fim);
+  $('abas').addEventListener('click',e=>{if(bloqClick){e.stopImmediatePropagation();e.preventDefault()}},true);
+})();
+
 const MOB=matchMedia('(max-width:760px)');
 function gavAberta(){return $('direita').classList.contains('aberta')}
 function railRender(){const r=$('mrail');if(!r)return;const ab=gavAberta();r.innerHTML=[...document.querySelectorAll('#abas [data-aba]')].map(x=>`<button data-raba="${x.dataset.aba}" class="${ab&&x.dataset.aba===abaA?'on':''} ${x.classList.contains('off')?'off':''}">${esc(x.textContent)}</button>`).join('')}
