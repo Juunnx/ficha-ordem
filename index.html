@@ -460,6 +460,16 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 .mhead{display:flex;align-items:center;position:sticky;top:0;z-index:2;background:var(--bg);padding:14px 4px 10px;margin-bottom:6px;border-bottom:1px solid var(--line)}
 .mhead b{font-size:17px}.mhead button{margin-left:auto;background:none;border:none;color:var(--mut);font-size:20px;padding:2px 6px;cursor:pointer}
 }
+.ivolta{display:none}
+@media (max-width:760px){
+#aba-inv.ipag>*:not(.invlay){display:none!important}
+#aba-inv.ipag .invlay>div:first-child{display:none}
+#aba-inv.ipag .ifundo,#aba-inv.ipag .igrab,#aba-inv.ipag .ifx{display:none!important}
+#aba-inv.ipag .idet .ipan{position:static;transform:none;width:auto;max-height:none;border:none;border-radius:0;background:none;padding-bottom:20px}
+#aba-inv.ipag .ihero{border-radius:14px}
+#aba-inv.ipag .ivolta{display:block;background:none;border:none;color:#c9b8ff;font:inherit;font-size:16px;padding:14px 0 10px;cursor:pointer}
+#direita:has(#aba-inv.ipag) .mhead{display:none}
+}
 </style>
 </head>
 <body>
@@ -539,7 +549,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-31.4';
+const VERSAO='2026-12-31.5';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1808,8 +1818,8 @@ function renderInvGrade(){const el=$('aba-inv');if(!el||!ficha)return;const f=fi
   carH=azBar+carH;
   h+=`<div class="invlay ${invSel?'com':''}"><div><div class="igrid igr" data-modo="${ordemDe('inv')==='minha'?'manual':'auto'}" ${DR?'data-ordbox="inv"':''}>${g}</div>${carH}${talH}
     ${f.inv.length?'':'<p class="small" style="margin-top:10px">Inventário vazio.</p>'}<button class="hadd" data-iadd style="margin-top:10px">+ Adicionar item</button></div>
-    <div class="idet ${invSel?'on':''}">${invSel?detItem(f.inv.findIndex(x=>x.uid===invSel)):''}</div></div>`;
-  const sc=el.querySelector('.idet .ipan')?.scrollTop||0;el.innerHTML=h;const p=el.querySelector('.idet .ipan');if(p)p.scrollTop=sc;invTam();
+    <div class="idet ${invSel?'on':''}">${invSel?'<button class="ivolta" data-ifecha>&#8249; Inventário</button>'+detItem(f.inv.findIndex(x=>x.uid===invSel)):''}</div></div>`;
+  const sc=el.querySelector('.idet .ipan')?.scrollTop||0;const pagAntes=el.classList.contains('ipag');el.innerHTML=h;const pagM=!!invSel&&matchMedia('(max-width:760px)').matches;el.classList.toggle('ipag',pagM);if(pagM&&!pagAntes){const d=$('direita');if(d)d.scrollTop=0}const p=el.querySelector('.idet .ipan');if(p)p.scrollTop=sc;invTam();
   const hero=el.querySelector('.ihero[data-art]');if(hero){carregarArteFull(hero.dataset.art).then(u=>{if(u&&hero.isConnected){hero.innerHTML=`<img src="${u}" alt="">`}})}}
 function formaBase(n){if(n<=3)return Array.from({length:n},(_,c)=>[0,c]);const h=n<=6?2:Math.ceil(n/3),w=Math.ceil(n/h),out=[];for(let k=0;k<n;k++)out.push([Math.floor(k/w),k%w]);return out}
 function formaNorm(c){const mr=Math.min(...c.map(p=>p[0])),mc=Math.min(...c.map(p=>p[1]));return c.map(p=>[p[0]-mr,p[1]-mc]).sort((a,b)=>a[0]-b[0]||a[1]-b[1])}
