@@ -478,6 +478,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 .igr .ihl{border-radius:9px;pointer-events:none;z-index:4}.igr .ihl.ok{background:#1f4d2e88;border:1.5px solid #4ec27a}.igr .ihl.bad{background:#5a1a2088;border:1.5px solid #e05a5a}
 .igr .ibate{animation:ibate .4s}@keyframes ibate{25%{transform:translateX(-4px)}75%{transform:translateX(4px)}}
 .igr .ipar .itx b{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+.igr .icd.vaga.fz{border-color:#5a2a33;pointer-events:none}
 </style>
 </head>
 <body>
@@ -557,7 +558,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-31.6';
+const VERSAO='2026-12-31.7';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1849,16 +1850,23 @@ function invTam(){const el=$('aba-inv');if(!el)return;el.querySelectorAll('.igri
   const encaixa=(sh,lim,r0=0)=>{for(let r=r0;r<400;r++)for(let c=0;c<cols;c++)if(cabe(sh,r,c,lim))return [r,c];return null};
   [...gr.children].forEach(x=>{if(x.classList.contains('ipar')&&!x.querySelector('[data-ok],[data-iopen]:not(.vaga)'))x.remove()});
   [...gr.children].forEach(x=>{if(x.classList.contains('vaga'))x.remove()});
-  const pecas=[...gr.children].filter(x=>!x.classList.contains('ifil'));
+  const pecas=[...gr.children].filter(x=>!x.classList.contains('ifil')&&!x.classList.contains('ihl')&&!x.classList.contains('iforalbl'));
   const info=pecas.map(pc=>{const n=Number(pc.dataset.n)||1,fs=formasDe(n);const k=pecaChave(pc);const it=k&&f?f.inv.find(x=>x.uid===k.uid):null;
     let sh=n<2?[[0,0]]:fs[0];if(manual&&n>=2){const gi=it&&Array.isArray(it.giros)?(Number(it.giros[k.cp])||0):0;sh=fs[gi%fs.length]}
     const sp=manual&&it&&Array.isArray(it.pos)?it.pos[k.cp]:null;return {pc,n,fs,sh,k,it,sp,pos:null,fora:false}});
   let mudou=false;
-  if(manual){for(const o of info){if(o.sp&&cabe(o.sh,o.sp[0],o.sp[1],true)){o.pos=[o.sp[0],o.sp[1]];o.sh.forEach(q=>ocup.set((o.pos[0]+q[0])+','+(o.pos[1]+q[1]),o.pc))}}
-    for(const o of info){if(o.pos)continue;const p=encaixa(o.sh,true);if(p){o.pos=p;o.sh.forEach(q=>ocup.set((p[0]+q[0])+','+(p[1]+q[1]),o.pc));if(o.it){if(!Array.isArray(o.it.pos))o.it.pos=[];o.it.pos[o.k.cp]=p;mudou=true}}else o.fora=true}
-    const foras=info.filter(o=>o.fora);if(foras.length){const lb=document.createElement('div');lb.className='iforalbl';lb.textContent='Fora da grade · arraste pra dentro';lb.style.gridRow=String(capRows+1);lb.style.gridColumn='1 / -1';gr.appendChild(lb);
-      for(let r=0;r<=capRows;r++)for(let c=0;c<cols;c++)if(!ocup.has(r+','+c))ocup.set(r+','+c,'x');for(const o of foras){const p=encaixa(o.sh,false,capRows+1);o.pos=p;o.sh.forEach(q=>ocup.set((p[0]+q[0])+','+(p[1]+q[1]),o.pc))}
-      for(let r=0;r<=capRows;r++)for(let c=0;c<cols;c++)if(ocup.get(r+','+c)==='x')ocup.delete(r+','+c)}}
+  const F0=capRows+1;gr._f0=F0;gr._frows=0;
+  if(manual){
+    for(const o of info){if(o.sp&&!o.sp[2]&&cabe(o.sh,o.sp[0],o.sp[1],true)){o.pos=[o.sp[0],o.sp[1]];o.sh.forEach(q=>ocup.set((o.pos[0]+q[0])+','+(o.pos[1]+q[1]),o.pc))}}
+    for(const o of info){if(o.pos||!o.sp||!o.sp[2])continue;const R=F0+o.sp[0],C=o.sp[1];if(cabe(o.sh,R,C,false)){o.pos=[R,C];o.fora=true;o.sh.forEach(q=>ocup.set((R+q[0])+','+(C+q[1]),o.pc))}}
+    for(const o of info){if(o.pos)continue;const p=encaixa(o.sh,true);if(p&&p[0]<F0){o.pos=p;o.sh.forEach(q=>ocup.set((p[0]+q[0])+','+(p[1]+q[1]),o.pc));if(o.it){if(!Array.isArray(o.it.pos))o.it.pos=[];o.it.pos[o.k.cp]=p;mudou=true}}else{o.fora=true;o.pos=null}}
+    for(let r=0;r<F0;r++)for(let c=0;c<cols;c++)if(!ocup.has(r+','+c))ocup.set(r+','+c,'x');
+    for(const o of info){if(o.pos)continue;const p=encaixa(o.sh,false,F0);o.pos=p;o.sh.forEach(q=>ocup.set((p[0]+q[0])+','+(p[1]+q[1]),o.pc))}
+    for(let r=0;r<F0;r++)for(let c=0;c<cols;c++)if(ocup.get(r+','+c)==='x')ocup.delete(r+','+c);
+    let usados=0;for(const o of info)if(o.fora){const hh=Math.max(...o.sh.map(q=>q[0]))+1;usados=Math.max(usados,o.pos[0]-F0+hh)}
+    const extra=gr._drag?Math.max(1,gr._dragH||1):0;const frows=usados+extra;gr._frows=frows;
+    if(frows>0){const lb=document.createElement('div');lb.className='iforalbl';lb.textContent='Fora da grade';lb.style.gridRow=String(F0);lb.style.gridColumn='1 / -1';gr.appendChild(lb);
+      for(let r=F0;r<F0+frows;r++)for(let c=0;c<cols;c++)if(!ocup.has(r+','+c)){const v=document.createElement('div');v.className='icd vaga gerada fz';v.style.gridRow=String(r+1);v.style.gridColumn=String(c+1);gr.appendChild(v)}}}
   else{for(const o of info){if(o.n<2){o.pos=encaixa(o.sh,false)}else{let best=null;for(const cand of o.fs){const p=encaixa(cand,false),hh=Math.max(...cand.map(q=>q[0]))+1;const k=[p[0],p[1],hh];if(!best||k[0]<best.k[0]||(k[0]===best.k[0]&&(k[1]<best.k[1]||(k[1]===best.k[1]&&k[2]<best.k[2]))))best={k,cand,p}}o.sh=best.cand;o.pos=best.p}
     o.sh.forEach(q=>ocup.set((o.pos[0]+q[0])+','+(o.pos[1]+q[1]),o.pc))}}
   for(const o of info){const pc=o.pc,sh=o.sh,[R,C]=o.pos,n=o.n;pc._sh=sh;pc._pos=[R,C];pc._k=o.k;pc.classList.toggle('ifora',!!o.fora);
@@ -1883,8 +1891,8 @@ function invTam(){const el=$('aba-inv');if(!el)return;el.querySelectorAll('.igri
 // arrastar livre (grade, Minha ordem)
 let ivArr=null,ivSupClick=false;
 function ivCelula(gr,x,y){const r=gr.getBoundingClientRect(),st=gr._sq+gr._gap;return [Math.floor((y-r.top)/st),Math.floor((x-r.left)/st)]}
-function ivCabe(gr,pc,sh,R,C){return sh.every(p=>{const r=R+p[0],c=C+p[1];if(c<0||c>=gr._cols||r<0||(r*gr._cols+c)>=gr._cap)return false;const o=gr._occ.get(r+','+c);return !o||o===pc})}
-function ivIniciar(){const a=ivArr;a.on=true;const pc=a.pc;pc.classList.add('iarrasta');gr_fils(a.gr,pc).forEach(x=>x.classList.add('iarrasta'));
+function ivCabe(gr,pc,sh,R,C){const emF=R>=gr._f0;return sh.every(p=>{const r=R+p[0],c=C+p[1];if(c<0||c>=gr._cols||r<0)return false;if(emF){if(r<gr._f0)return false}else if((r*gr._cols+c)>=gr._cap)return false;const o=gr._occ.get(r+','+c);return !o||o===pc})}
+function ivIniciar(){const a=ivArr;a.on=true;const pc=a.pc;a.gr._drag=true;a.gr._dragH=Math.max(...pc._sh.map(q=>q[0]))+1;try{invTam()}catch(e){}pc.classList.add('iarrasta');gr_fils(a.gr,pc).forEach(x=>x.classList.add('iarrasta'));
   const g=pc.cloneNode(true);g.className=pc.className+' ighost';const rc=pc.getBoundingClientRect();g.style.cssText+=`;position:fixed;left:${rc.left}px;top:${rc.top}px;width:${rc.width}px;height:${rc.height}px;margin:0;z-index:90;pointer-events:none`;document.body.appendChild(g);a.ghost=g;a.dx=a.x0-rc.left;a.dy=a.y0-rc.top;
   try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
 function gr_fils(gr,pc){return [...gr.querySelectorAll('.ifil')].filter(d=>d._main===pc)}
@@ -1893,7 +1901,7 @@ function ivMover(x,y){const a=ivArr;if(!a||!a.on)return;a.ghost.style.left=(x-a.
   a.gr.querySelectorAll('.ihl').forEach(e=>e.remove());for(const p of a.pc._sh){const rr=R+p[0],cc=C+p[1];if(cc<0||cc>=a.gr._cols||rr<0)continue;const d=document.createElement('div');d.className='ihl '+(ok?'ok':'bad');d.style.gridRow=String(rr+1);d.style.gridColumn=String(cc+1);a.gr.appendChild(d)}}
 function ivFim(cancel){const a=ivArr;ivArr=null;if(!a)return;clearTimeout(a.t);if(!a.on)return;ivSupClick=true;setTimeout(()=>ivSupClick=false,350);
   a.ghost&&a.ghost.remove();a.gr.querySelectorAll('.ihl').forEach(e=>e.remove());a.pc.classList.remove('iarrasta');gr_fils(a.gr,a.pc).forEach(x=>x.classList.remove('iarrasta'));
-  if(!cancel&&a.ok&&a.alvo&&a.pc._k){const it=ficha.inv.find(x=>x.uid===a.pc._k.uid);if(it){if(!Array.isArray(it.pos))it.pos=[];it.pos[a.pc._k.cp]=a.alvo;salvar();renderInv()}}}
+  a.gr._drag=false;if(!cancel&&a.ok&&a.alvo&&a.pc._k){const it=ficha.inv.find(x=>x.uid===a.pc._k.uid);if(it){if(!Array.isArray(it.pos))it.pos=[];it.pos[a.pc._k.cp]=a.alvo[0]>=a.gr._f0?[a.alvo[0]-a.gr._f0,a.alvo[1],1]:a.alvo;salvar();renderInv();return}}try{invTam()}catch(e){}}
 document.addEventListener('pointerdown',e=>{if(e.button>0)return;const gr=e.target.closest('.igr[data-modo="manual"]');if(!gr||e.target.closest('.igir'))return;
   let pc=e.target.closest('.ifil');pc=pc?pc._main:e.target.closest('.igr > .icd:not(.vaga), .igr > .ipar');if(!pc||!pc._sh||!pc._k)return;
   const [r,c]=ivCelula(gr,e.clientX,e.clientY);let gc=[r-pc._pos[0],c-pc._pos[1]];if(!pc._sh.some(p=>p[0]===gc[0]&&p[1]===gc[1]))gc=pc._sh[0];
