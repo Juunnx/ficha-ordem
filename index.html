@@ -528,6 +528,10 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 .cbtn{width:100%;margin-top:12px}.cmsg{color:#e0a0a0;min-height:1em;margin:8px 0 0}
 .clink{display:block;margin:12px auto 0;background:none;border:none;color:var(--dim);text-decoration:underline;font:inherit;font-size:13px;cursor:pointer}
 .nvck{display:flex;align-items:center;gap:8px;padding:8px 0;border-bottom:1px solid var(--line);font-size:14px}.nvck input{width:auto}
+.cfoto{width:28px;height:28px;border-radius:50%;object-fit:cover;border:2px solid var(--acc)}
+.fwrap{display:flex;justify-content:center;margin:6px 0 10px}
+#fCan{width:240px;height:240px;border-radius:50%;border:3px solid var(--acc);box-shadow:0 0 0 7px #7c5cff22;touch-action:none;cursor:grab;background:#1b1826}
+.fzoom{display:flex;align-items:center;gap:10px}.fzoom input{flex:1;accent-color:var(--acc)}
 </style>
 </head>
 <body>
@@ -608,7 +612,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-31.16';
+const VERSAO='2026-12-31.17';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -2352,7 +2356,7 @@ $('btnHomeMestre').onclick=()=>{irPara('mestre');if(!codeM)$('btnCriar').click()
 // ---------- contas e nuvem (Firebase) ----------
 const FB_CFG={apiKey:"AIzaSyAtyNTacTd2Nb7qEraIjaV8WFPUWR1DCJM",authDomain:"ficha-ordem-1de4f.firebaseapp.com",projectId:"ficha-ordem-1de4f",storageBucket:"ficha-ordem-1de4f.firebasestorage.app",messagingSenderId:"562681631028",appId:"1:562681631028:web:13763388cb653cd224d561"};
 const FB_V='10.12.2',FB_DOM='@fichaordem.app';
-var FB=null,nvUser=null,nvStatus='',nvEnviado={},nvIdsNuvem=new Set(),nvUnsub=null,nvTimer=null,nvPrimeiro=false,nvMenuAberto=false;
+var nvFoto='',nvFotoUnsub=null,FB=null,nvUser=null,nvStatus='',nvEnviado={},nvIdsNuvem=new Set(),nvUnsub=null,nvTimer=null,nvPrimeiro=false,nvMenuAberto=false;
 const nvNome=()=>nvUser?nvUser.email.replace(FB_DOM,''):'';
 async function nvCarregar(){if(FB)return FB;const b=`https://www.gstatic.com/firebasejs/${FB_V}/`;
   const [ap,au,fs]=await Promise.all([import(b+'firebase-app.js'),import(b+'firebase-auth.js'),import(b+'firebase-firestore.js')]);
@@ -2393,7 +2397,8 @@ function nvPerguntarMigrar(){const u=nvNome(),k='fichaOrdem.migr.'+u;let feito=f
 function gravarLocal(){try{localStorage.setItem(KEY_LISTA,JSON.stringify(fichas))}catch(e){}}
 async function nvIniciar(){try{await nvCarregar()}catch(e){console.warn('Firebase não carregou',e);return}
   FB.au.onAuthStateChanged(FB.auth,u=>{if(nvUnsub){nvUnsub();nvUnsub=null}nvUser=u||null;nvEnviado={};nvIdsNuvem=new Set();
-    if(nvUser){nvPrimeiro=true;nvSetStatus('salvando');nvUnsub=FB.fs.onSnapshot(FB.fs.collection(FB.db,'usuarios',nvNome(),'fichas'),{includeMetadataChanges:false},s=>{nvAplicar(s)},err=>{console.warn(err);nvSetStatus('erro')})}
+    if(nvFotoUnsub){nvFotoUnsub();nvFotoUnsub=null}nvFoto='';
+    if(nvUser){nvFotoUnsub=FB.fs.onSnapshot(FB.fs.doc(FB.db,'usuarios',nvNome()),d=>{nvFoto=(d.exists()&&d.data().foto)||'';contaRender()},()=>{});nvPrimeiro=true;nvSetStatus('salvando');nvUnsub=FB.fs.onSnapshot(FB.fs.collection(FB.db,'usuarios',nvNome(),'fichas'),{includeMetadataChanges:false},s=>{nvAplicar(s)},err=>{console.warn(err);nvSetStatus('erro')})}
     else nvSetStatus('');renderHomeSeVisivel()})}
 addEventListener('online',()=>{if(nvUser)nvAgendar()});addEventListener('offline',()=>{if(nvUser)nvSetStatus('offline')});
 const NV_ERR={'auth/invalid-credential':'Usuário ou senha errados.','auth/wrong-password':'Usuário ou senha errados.','auth/user-not-found':'Usuário ou senha errados.','auth/invalid-login-credentials':'Usuário ou senha errados.','auth/email-already-in-use':'Esse usuário já existe. Escolha outro nome.','auth/weak-password':'A senha precisa ter pelo menos 6 caracteres.','auth/network-request-failed':'Sem internet. Tente de novo.','auth/too-many-requests':'Muitas tentativas. Espere um pouco e tente de novo.','auth/requires-recent-login':'Por segurança, saia e entre de novo antes de trocar a senha.'};
@@ -2425,12 +2430,36 @@ async function nvSair(){if(nvStatus==='salvando'||nvStatus==='offline'){if(!conf
   const sync=fichas.filter(f=>nvSincroniza(f)&&nvEnviado[f.id]===JSON.stringify(f));const ids=new Set(sync.map(f=>f.id));
   fichas=fichas.filter(f=>!ids.has(f.id));if(ficha&&ids.has(ficha.id))ficha=null;gravarLocal();
   try{await FB.au.signOut(FB.auth)}catch(e){}irPara('home');renderHome()}
+
+function abrirFoto(){let img=null,zoom=1,ox=0,oy=0;const S=240;
+  caixa('Foto de perfil',`<p class="small" style="margin-top:0" id="fDica">Escolha uma imagem do seu aparelho.</p><div class="fwrap"><canvas id="fCan" width="${S*2}" height="${S*2}"></canvas></div>
+    <div class="fzoom"><span class="small">zoom</span><input id="fZoom" type="range" min="1" max="4" step="0.01" value="1" disabled></div>
+    <button class="pri cbtn" data-fsalva disabled>Salvar foto</button><button class="cbtn" data-fesc>Escolher imagem</button>${nvFoto?'<button class="clink" style="color:#e07a7a" data-frm>Remover foto</button>':''}
+    <p class="small cmsg" id="fMsg"></p><input type="file" id="fFile" accept="image/*" class="hidden">`);
+  const can=$('fCan'),cx=can.getContext('2d');
+  const base=()=>img?Math.max(S*2/img.width,S*2/img.height):1;
+  const lim=()=>{if(!img)return;const sc=base()*zoom,w=img.width*sc,h=img.height*sc;ox=Math.min(0,Math.max(S*2-w,ox));oy=Math.min(0,Math.max(S*2-h,oy))};
+  const draw=()=>{cx.clearRect(0,0,S*2,S*2);if(!img){cx.fillStyle='#1b1826';cx.fillRect(0,0,S*2,S*2);return}const sc=base()*zoom;cx.drawImage(img,ox,oy,img.width*sc,img.height*sc)};
+  const carregar=fl=>{const u=URL.createObjectURL(fl),im=new Image();im.onload=()=>{img=im;zoom=1;$('fZoom').value=1;$('fZoom').disabled=false;const sc=base();ox=(S*2-im.width*sc)/2;oy=(S*2-im.height*sc)/2;draw();$('mCorpo').querySelector('[data-fsalva]').disabled=false;$('fDica').textContent='Arraste a foto pra ajustar o corte.'};im.src=u};
+  if(nvFoto){const im=new Image();im.onload=()=>{img=im;zoom=1;const sc=base();ox=(S*2-im.width*sc)/2;oy=(S*2-im.height*sc)/2;draw()};im.src=nvFoto}else draw();
+  $('fFile').onchange=e=>{const fl=e.target.files[0];if(fl)carregar(fl)};
+  $('fZoom').oninput=e=>{if(!img)return;const z0=zoom,z1=Number(e.target.value),c=S;ox=c-(c-ox)*z1/z0;oy=c-(c-oy)*z1/z0;zoom=z1;lim();draw()};
+  let arr=null;can.onpointerdown=e=>{if(!img)return;arr={x:e.clientX,y:e.clientY,ox,oy};can.setPointerCapture(e.pointerId)};
+  can.onpointermove=e=>{if(!arr)return;const k=(S*2)/can.getBoundingClientRect().width;ox=arr.ox+(e.clientX-arr.x)*k;oy=arr.oy+(e.clientY-arr.y)*k;lim();draw()};
+  can.onpointerup=can.onpointercancel=()=>{arr=null};
+  $('mCorpo').onclick=async e=>{const t=e.target,m=$('fMsg');
+    if(t.closest('[data-fesc]')){$('fFile').click();return}
+    if(t.closest('[data-frm]')){try{await FB.fs.setDoc(FB.fs.doc(FB.db,'usuarios',nvNome()),{foto:''},{merge:true});fecharModal()}catch(err){m.textContent='Não deu pra remover. Verifique a internet.'}return}
+    if(t.closest('[data-fsalva]')&&img){const o=document.createElement('canvas');o.width=o.height=128;o.getContext('2d').drawImage(can,0,0,S*2,S*2,0,0,128,128);
+      let u=o.toDataURL('image/webp',0.82);if(!u.startsWith('data:image/webp'))u=o.toDataURL('image/jpeg',0.85);
+      m.style.color='';m.textContent='Salvando...';try{await FB.fs.setDoc(FB.fs.doc(FB.db,'usuarios',nvNome()),{foto:u},{merge:true});nvFoto=u;contaRender();fecharModal()}catch(err){m.textContent='Não deu pra salvar. Verifique a internet.'}}}}
 function contaRender(){const box=$('contaBox');if(!box)return;
-  box.innerHTML=nvUser?`<button class="cchip" data-cmenu><span>${esc(nvNome())}</span><i>${esc(nvNome()[0].toUpperCase())}</i></button>${nvMenuAberto?`<div class="cmenu"><div class="cstat ${nvStatus}">${esc(nvStatusTxt())}</div><button data-ctroca>Trocar senha</button><button class="sair" data-csair>Sair</button></div>`:''}`:`<button data-centrar>Entrar</button>`;
+  box.innerHTML=nvUser?`<button class="cchip" data-cmenu><span>${esc(nvNome())}</span>${nvFoto?`<img class="cfoto" src="${nvFoto}" alt="">`:`<i>${esc(nvNome()[0].toUpperCase())}</i>`}</button>${nvMenuAberto?`<div class="cmenu"><div class="cstat ${nvStatus}">${esc(nvStatusTxt())}</div><button data-cfoto>Trocar foto</button><button data-ctroca>Trocar senha</button><button class="sair" data-csair>Sair</button></div>`:''}`:`<button data-centrar>Entrar</button>`;
   const hb=$('homeConta');if(hb)hb.innerHTML=nvUser?'':`<div class="cban">Suas fichas estão salvas <b>só neste aparelho</b>. <a href="#" data-centrar>Entre com sua conta</a> pra ver elas no celular e no PC.</div>`}
 document.addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-centrar]')){e.preventDefault();abrirLogin('entrar');return}
   if(t.closest('[data-cmenu]')){nvMenuAberto=!nvMenuAberto;contaRender();return}
+  if(t.closest('[data-cfoto]')){nvMenuAberto=false;contaRender();abrirFoto();return}
   if(t.closest('[data-ctroca]')){nvMenuAberto=false;contaRender();abrirTrocarSenha();return}
   if(t.closest('[data-csair]')){nvMenuAberto=false;contaRender();nvSair();return}
   if(nvMenuAberto&&!t.closest('#contaBox')){nvMenuAberto=false;contaRender()}});
