@@ -547,6 +547,13 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 .dzona.sobre{background:#7c5cff4d}
 .dfant{position:fixed;z-index:80;background:var(--acc);color:#fff;font-weight:600;font-size:13px;padding:8px 15px;border-radius:10px;box-shadow:0 10px 28px #0009;transform:translate(-50%,-50%) rotate(-3deg);pointer-events:none}
 .abas span.arr{opacity:.35}
+@media (min-width:1201px){
+.sheet{height:calc(100vh - var(--topo,120px) - 12px);min-height:0!important;align-items:stretch}
+.sheet #painel{overflow-y:auto;min-height:0;padding-right:4px;scrollbar-width:thin}
+.sheet .centro{overflow-y:auto;min-height:0;scrollbar-width:thin}
+.sheet .direita{min-height:0}
+body:has(#viewPlayer:not(.hidden)){overflow:hidden}
+}
 </style>
 </head>
 <body>
@@ -627,7 +634,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-31.19';
+const VERSAO='2026-12-31.20';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
