@@ -487,6 +487,8 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 .igr[data-org] > :nth-child(odd){animation-delay:.35s}
 @keyframes itreme{0%,100%{transform:rotate(0)}50%{transform:rotate(.7deg)}}
 .iorgav{font-size:12px;color:#c9b8ff;margin:10px 0 0}
+.igr .icd.vaga.lar{border-color:#c46a1e;background:#f07b2210}
+.igr .ilar{border-color:#f07b22!important;background:#2a1a10}
 </style>
 </head>
 <body>
@@ -566,7 +568,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2026-12-31.9';
+const VERSAO='2026-12-31.10';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1863,21 +1865,31 @@ function invTam(){const el=$('aba-inv');if(!el)return;el.querySelectorAll('.igri
     let sh=n<2?[[0,0]]:fs[0];if(manual&&n>=2){const gi=it&&Array.isArray(it.giros)?(Number(it.giros[k.cp])||0):0;sh=fs[gi%fs.length]}
     const sp=manual&&it&&Array.isArray(it.pos)?it.pos[k.cp]:null;return {pc,n,fs,sh,k,it,sp,pos:null,fora:false}});
   let mudou=false;
-  const F0=capRows+1;gr._f0=F0;gr._frows=0;
+  const cap2=cap*2,idx=(r,c)=>r*cols+c;
+  const cabeL=(sh,R,C,lim)=>sh.every(p=>{const r=R+p[0],c=C+p[1];return c>=0&&c<cols&&r>=0&&!ocup.has(r+','+c)&&idx(r,c)<lim});
+  const encL=(sh,lim)=>{for(let r=0;r*cols<lim;r++)for(let c=0;c<cols;c++)if(cabeL(sh,r,c,lim))return [r,c];return null};
+  const marca=(o,p)=>{o.pos=p;o.sh.forEach(q=>ocup.set((p[0]+q[0])+','+(p[1]+q[1]),o.pc))};
   if(manual){
-    for(const o of info){if(o.sp&&!o.sp[2]&&cabe(o.sh,o.sp[0],o.sp[1],true)){o.pos=[o.sp[0],o.sp[1]];o.sh.forEach(q=>ocup.set((o.pos[0]+q[0])+','+(o.pos[1]+q[1]),o.pc))}}
-    for(const o of info){if(o.pos||!o.sp||!o.sp[2])continue;const R=F0+o.sp[0],C=o.sp[1];if(cabe(o.sh,R,C,false)){o.pos=[R,C];o.fora=true;o.sh.forEach(q=>ocup.set((R+q[0])+','+(C+q[1]),o.pc))}}
-    for(const o of info){if(o.pos)continue;const p=encaixa(o.sh,true);if(p&&p[0]<F0){o.pos=p;o.sh.forEach(q=>ocup.set((p[0]+q[0])+','+(p[1]+q[1]),o.pc));if(o.it){if(!Array.isArray(o.it.pos))o.it.pos=[];o.it.pos[o.k.cp]=p;mudou=true}}else{o.fora=true;o.pos=null}}
+    for(const o of info){if(o.sp&&!o.sp[2]&&cabeL(o.sh,o.sp[0],o.sp[1],cap))marca(o,[o.sp[0],o.sp[1]])}
+    for(const o of info){if(!o.pos&&o.sp&&!o.sp[2]&&cabeL(o.sh,o.sp[0],o.sp[1],cap2))marca(o,[o.sp[0],o.sp[1]])}
+    for(const o of info){if(o.pos||(o.sp&&o.sp[2]))continue;const p=encL(o.sh,cap)||encL(o.sh,cap2);if(p){marca(o,p);if(o.it){if(!Array.isArray(o.it.pos))o.it.pos=[];o.it.pos[o.k.cp]=p;mudou=true}}}
+  }else{for(const o of info){if(o.n<2){marca(o,encaixa(o.sh,false))}else{let best=null;for(const cand of o.fs){const p=encaixa(cand,false),hh=Math.max(...cand.map(q=>q[0]))+1;const k=[p[0],p[1],hh];if(!best||k[0]<best.k[0]||(k[0]===best.k[0]&&(k[1]<best.k[1]||(k[1]===best.k[1]&&k[2]<best.k[2]))))best={k,cand,p}}o.sh=best.cand;marca(o,best.p)}}}
+  let cheia=true;for(let k=0;k<cap;k++)if(!ocup.has(Math.floor(k/cols)+','+(k%cols))){cheia=false;break}
+  const naLar=o=>o.pos&&o.sh.some(q=>idx(o.pos[0]+q[0],o.pos[1]+q[1])>=cap);
+  const zona=cheia||info.some(naLar);const lim=zona?cap2:cap;gr._capV=lim;
+  for(const o of info)o.lar=!!(o.pos&&naLar(o));
+  const gRows=Math.ceil(lim/cols);let maxR=gRows;for(const o of info)if(o.pos)maxR=Math.max(maxR,o.pos[0]+Math.max(...o.sh.map(q=>q[0]))+1);
+  const F0=(manual?gRows:maxR)+1;gr._f0=F0;gr._frows=0;
+  if(manual){
     for(let r=0;r<F0;r++)for(let c=0;c<cols;c++)if(!ocup.has(r+','+c))ocup.set(r+','+c,'x');
-    for(const o of info){if(o.pos)continue;const p=encaixa(o.sh,false,F0);o.pos=p;o.sh.forEach(q=>ocup.set((p[0]+q[0])+','+(p[1]+q[1]),o.pc))}
+    for(const o of info){if(o.pos||!o.sp||!o.sp[2])continue;const R=F0+o.sp[0],C=o.sp[1];if(cabe(o.sh,R,C,false)){marca(o,[R,C]);o.fora=true}}
+    for(const o of info){if(o.pos)continue;o.fora=true;marca(o,encaixa(o.sh,false,F0))}
     for(let r=0;r<F0;r++)for(let c=0;c<cols;c++)if(ocup.get(r+','+c)==='x')ocup.delete(r+','+c);
     let usados=0;for(const o of info)if(o.fora){const hh=Math.max(...o.sh.map(q=>q[0]))+1;usados=Math.max(usados,o.pos[0]-F0+hh)}
     const extra=gr._drag?Math.max(1,gr._dragH||1):0;const frows=usados+extra;gr._frows=frows;
     if(frows>0){const lb=document.createElement('div');lb.className='iforalbl';lb.textContent='Fora da grade';lb.style.gridRow=String(F0);lb.style.gridColumn='1 / -1';gr.appendChild(lb);
       for(let r=F0;r<F0+frows;r++)for(let c=0;c<cols;c++)if(!ocup.has(r+','+c)){const v=document.createElement('div');v.className='icd vaga gerada fz';v.style.gridRow=String(r+1);v.style.gridColumn=String(c+1);gr.appendChild(v)}}}
-  else{for(const o of info){if(o.n<2){o.pos=encaixa(o.sh,false)}else{let best=null;for(const cand of o.fs){const p=encaixa(cand,false),hh=Math.max(...cand.map(q=>q[0]))+1;const k=[p[0],p[1],hh];if(!best||k[0]<best.k[0]||(k[0]===best.k[0]&&(k[1]<best.k[1]||(k[1]===best.k[1]&&k[2]<best.k[2]))))best={k,cand,p}}o.sh=best.cand;o.pos=best.p}
-    o.sh.forEach(q=>ocup.set((o.pos[0]+q[0])+','+(o.pos[1]+q[1]),o.pc))}}
-  for(const o of info){const pc=o.pc,sh=o.sh,[R,C]=o.pos,n=o.n;pc._sh=sh;pc._pos=[R,C];pc._k=o.k;pc.classList.toggle('ifora',!!o.fora);
+  for(const o of info){const pc=o.pc,sh=o.sh,[R,C]=o.pos,n=o.n;pc._sh=sh;pc._pos=[R,C];pc._k=o.k;pc.classList.toggle('ifora',!!o.fora);pc.classList.toggle('ilar',!!o.lar);
     const set=new Set(sh.map(q=>(R+q[0])+','+(C+q[1])));
     const rets=formaRets(sh),m=rets[0];const place=(e,t)=>{e.style.gridRow=`${R+t.r0+1} / span ${t.r1-t.r0+1}`;e.style.gridColumn=`${C+t.c0+1} / span ${t.c1-t.c0+1}`};
     place(pc,m);pc.style.borderRadius='';pc.style.borderLeft='';const mw=m.c1-m.c0+1,mh=m.r1-m.r0+1;
@@ -1892,14 +1904,14 @@ function invTam(){const el=$('aba-inv');if(!el)return;el.querySelectorAll('.igri
         d.style.borderLeft=viz.left?'none':'4px solid var(--ic)';
         d.style.borderRadius=[viz.top||viz.left,viz.top||viz.right,viz.bottom||viz.right,viz.bottom||viz.left].map(z=>z?'0':'10px').join(' ');gr.appendChild(d)}}
     if(manual&&gr.dataset.org&&n>=2&&o.fs.length>1&&pc.classList.contains('icd')){const bt=document.createElement('button');bt.className='igir';bt.dataset.igir=pc.dataset.iopen;bt.dataset.cp=pc.dataset.cp||'0';bt.title='Girar';bt.innerHTML='&#8635;';pc.appendChild(bt)}}
-  for(let k=0;k<cap;k++){const r=Math.floor(k/cols),c=k%cols;if(ocup.has(r+','+c))continue;const v=document.createElement('div');v.className='icd vaga gerada';v.dataset.iadd='';v.title='Adicionar item';v.style.gridRow=String(r+1);v.style.gridColumn=String(c+1);gr.appendChild(v)}
+  for(let k=0;k<gr._capV;k++){const r=Math.floor(k/cols),c=k%cols;if(ocup.has(r+','+c))continue;const v=document.createElement('div');v.className='icd vaga gerada'+(k>=cap?' lar':'');v.dataset.iadd='';v.title='Adicionar item';v.style.gridRow=String(r+1);v.style.gridColumn=String(c+1);gr.appendChild(v)}
   gr._occ=ocup;
   if(mudou)try{salvar()}catch(e){}
 })}
 // arrastar livre (grade, Minha ordem)
 let ivArr=null,ivSupClick=false,invOrg=false;
 function ivCelula(gr,x,y){const r=gr.getBoundingClientRect(),st=gr._sq+gr._gap;return [Math.floor((y-r.top)/st),Math.floor((x-r.left)/st)]}
-function ivCabe(gr,pc,sh,R,C){const emF=R>=gr._f0;return sh.every(p=>{const r=R+p[0],c=C+p[1];if(c<0||c>=gr._cols||r<0)return false;if(emF){if(r<gr._f0)return false}else if((r*gr._cols+c)>=gr._cap)return false;const o=gr._occ.get(r+','+c);return !o||o===pc})}
+function ivCabe(gr,pc,sh,R,C){const emF=R>=gr._f0;return sh.every(p=>{const r=R+p[0],c=C+p[1];if(c<0||c>=gr._cols||r<0)return false;if(emF){if(r<gr._f0)return false}else if((r*gr._cols+c)>=(gr._capV||gr._cap))return false;const o=gr._occ.get(r+','+c);return !o||o===pc})}
 function ivIniciar(){const a=ivArr;a.on=true;const pc=a.pc;a.gr._drag=true;a.gr._dragH=Math.max(...pc._sh.map(q=>q[0]))+1;try{invTam()}catch(e){}pc.classList.add('iarrasta');gr_fils(a.gr,pc).forEach(x=>x.classList.add('iarrasta'));
   const g=pc.cloneNode(true);g.className=pc.className+' ighost';const rc=pc.getBoundingClientRect();g.style.cssText+=`;position:fixed;left:${rc.left}px;top:${rc.top}px;width:${rc.width}px;height:${rc.height}px;margin:0;z-index:90;pointer-events:none`;document.body.appendChild(g);a.ghost=g;a.dx=a.x0-rc.left;a.dy=a.y0-rc.top;
   try{navigator.vibrate&&navigator.vibrate(15)}catch(e){}}
