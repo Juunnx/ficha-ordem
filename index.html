@@ -701,7 +701,7 @@ body:has(#viewPlayer:not(.hidden)){overflow:hidden}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2027-01-01.29';
+const VERSAO='2027-01-01.30';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -2467,7 +2467,10 @@ function blocoRD(f,E){const L=rdLista(f),tot={};for(const r of L){(tot[r.tipo]=t
 
 // ---------- relações ----------
 const GRAU_REL=['sem pontos','Afinidade','Vínculo','Devoção'];
-const BEN_REL={1:['+1d6 num teste ligado à pessoa','+1d6 ao ajudá-la'],2:['+1d8 num teste ligado à pessoa','+1d8 ao ajudá-la','Motivá-la (uma ação): ela recupera 2d4 PD'],3:['+1d12 num teste ligado à pessoa','+1d12 ao ajudá-la','Motivá-la: ela recupera 2d6 PD','Uma ação extra no turno pra ajudá-la, se ela estiver em perigo']};
+const BEN_REL={1:['+1d6 num teste ligado a essa relação','+1d6 ao ajudar essa pessoa'],2:['+1d8 num teste ligado a essa relação','+1d8 ao ajudar essa pessoa','Motivar a pessoa (uma ação): ela recupera 2d4 PD'],3:['+1d12 num teste ligado a essa relação','+1d12 ao ajudar essa pessoa','Motivar a pessoa: ela recupera 2d8 PD','Uma ação extra no turno pra ajudar, se ela estiver em perigo']};
+const REL_TIPOS=['NPC','Personagem','Grupo','Lugar','Outro'];
+const relPessoa=r=>!['Lugar','Outro'].includes(r.tipo);
+const benDe=r=>{const b=BEN_REL[Math.min(r.p||0,3-(r.sac||0))]||[];return relPessoa(r)?b:b.filter(x=>x.includes('ligado'))};
 const SAC_REL=['Passar automaticamente no teste de Ocultismo do Custo do Paranormal','Não perder o PD máximo ao transcender','Aguentar uma Presença Perturbadora sem dano mental e sem o dado de pavor (uma vez)'];
 let relAberto=null,relMsg='';
 const iniciais=n=>String(n||'?').trim().split(/\s+/).slice(0,2).map(p=>p[0]||'').join('').toUpperCase();
@@ -2478,9 +2481,9 @@ function renderRel(){const el=$('aba-rel');if(!el||!ficha)return;const f=ficha,E
   h+=f.rel.map((r,i)=>{const teto=3-(r.sac||0),p=Math.min(r.p||0,teto),ab=relAberto&&relAberto.id===r.id?relAberto.modo:null;
     const pips=[0,1,2].map(k=>`<i class="${k>=teto?'x':k<p?'on':''}"></i>`).join('');
     let corpo='';
-    if(ab==='inv')corpo=`<div class="relben"><p class="small" style="margin:0 0 6px">Descreva o que sente pela pessoa agora e escolha um benefício:</p>${(BEN_REL[p]||[]).map(b=>`<button data-relinvb="${i}">${esc(b)}</button>`).join('')}</div>`;
+    if(ab==='inv')corpo=`<div class="relben"><p class="small" style="margin:0 0 6px">Descreva o que sente por ${relPessoa(r)?'essa pessoa':'isso'} agora e escolha um benefício:</p>${benDe(r).map(b=>`<button data-relinvb="${i}">${esc(b)}</button>`).join('')}</div>`;
     if(ab==='sac')corpo=`<div class="relben"><p class="small" style="margin:0 0 6px">Perde 1 ponto, e o teto desta relação cai pra sempre:</p>${SAC_REL.map(b=>`<button data-relsacb="${i}">${esc(b)}</button>`).join('')}</div>`;
-    if(ab==='edit')corpo=`<div class="relben"><input data-relk="nome" data-reli="${i}" value="${esc(r.nome)}" placeholder="Nome"><div class="row" style="flex-wrap:nowrap;margin-top:6px"><select data-relk="tipo" data-reli="${i}" style="flex:0 0 130px"><option ${r.tipo==='NPC'?'selected':''}>NPC</option><option ${r.tipo==='Personagem'?'selected':''}>Personagem</option></select><input data-relk="desc" data-reli="${i}" value="${esc(r.desc||'')}" placeholder="mentor, irmã, jogador…" style="flex:1"></div>
+    if(ab==='edit')corpo=`<div class="relben"><input data-relk="nome" data-reli="${i}" value="${esc(r.nome)}" placeholder="Nome"><div class="row" style="flex-wrap:nowrap;margin-top:6px"><select data-relk="tipo" data-reli="${i}" style="flex:0 0 130px">${REL_TIPOS.map(o=>`<option ${r.tipo===o?'selected':''}>${o}</option>`).join('')}</select><input data-relk="desc" data-reli="${i}" value="${esc(r.desc||'')}" placeholder="mentor, irmã, a Ordem, casa da família…" style="flex:1"></div>
       <div class="row" style="align-items:center;margin-top:6px;gap:6px"><span class="small">Sacrifícios</span><button data-relsac="${i}" data-d="-1">−</button><b>${r.sac||0}</b><button data-relsac="${i}" data-d="1">+</button><label class="small" style="margin-left:auto;cursor:pointer">Foto <input type="file" accept="image/*" data-relimg="${i}" style="display:none"></label>${r.img?`<a href="#" data-relimgx="${i}" class="small">tirar foto</a>`:''}</div>
       <button class="hrm" data-reldel="${i}" style="margin-top:8px">Apagar relação</button></div>`;
     const rompida=teto<=0;
