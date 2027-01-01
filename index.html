@@ -395,7 +395,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 
 /* inventário em grade (estilo A) */
 #aba-inv{container-type:inline-size}
-.ivbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}.ivbar .iorg{margin-right:auto}.ivbar .ordbar{margin:0}.ivis{display:flex;gap:4px}.ivis button{font-size:12px;padding:3px 10px}.ivis button.on{background:var(--acc);border-color:var(--acc);color:#fff}
+.ivbar{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;flex-wrap:wrap}.ivbar .iorg{margin-right:auto}.ivbar .ordbar{margin:0}.ivis{display:flex;gap:4px}.itam button{display:flex;align-items:center;justify-content:center;min-width:30px}.itq{display:block;border:1.6px solid currentColor;border-radius:2px}.itq-p{width:7px;height:7px}.itq-m{width:10px;height:10px}.itq-g{width:13px;height:13px}@media(max-width:760px){.itam{display:none!important}}.ivis button{font-size:12px;padding:3px 10px}.ivis button.on{background:var(--acc);border-color:var(--acc);color:#fff}
 #aba-inv svg.iic,#aba-inv .ihero svg{fill:currentColor}
 .invlay{display:block}
 .igrid{display:grid;gap:7px;margin-top:8px;grid-auto-flow:dense}
@@ -407,7 +407,7 @@ details.chb b{font-size:14px;font-weight:600}details.chb .sp{flex:1}details.chb 
 .icd .itx{position:relative;z-index:2;padding-bottom:5px;border-bottom:1px solid var(--line);margin-right:6px}
 .icd b{display:block;font-size:13px;line-height:1.15;font-weight:600;overflow-wrap:normal;max-height:2.35em;overflow:hidden}
 .icd .icat{position:absolute;left:10px;bottom:7px;font:600 clamp(8px,8cqh,10px)/1.45 ui-monospace,"SF Mono",Menlo,Consolas,monospace;color:var(--mut);letter-spacing:.04em;z-index:2}
-.icd svg.iic,.icd img.iar,.icd .iph{position:absolute;right:9px;bottom:9px;width:min(42cqh,48cqw);height:min(42cqh,48cqw);margin:0;color:var(--ic);fill:currentColor;object-fit:contain}
+.icd svg.iic,.icd img.iar,.icd .iph{position:absolute;right:9px;bottom:9px;width:min(52cqh,56cqw);height:min(52cqh,56cqw);margin:0;color:var(--ic);fill:currentColor;object-fit:contain}
 .icd .iph{border-radius:50%;border:2px dashed var(--ic);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:min(18cqh,20cqw)}
 .icd em{position:absolute;top:4px;right:24px;font:700 clamp(7px,7cqh,9px)/1.5 system-ui,sans-serif;font-style:normal;color:var(--in);background:#d9d4ea;border-radius:3px;padding:0 5px;z-index:2;letter-spacing:.03em}
 .icd .ietqs{display:flex;flex-wrap:wrap;gap:3px;margin-top:5px;max-height:38px;overflow:hidden}
@@ -591,7 +591,7 @@ body:has(#viewPlayer:not(.hidden)){overflow:hidden}
 .icd.icpq .itx{border:none;padding:0;margin-right:10px}
 .icd.icpq b{font-size:11px;max-height:3.5em}
 .icd.icpq em{top:auto;bottom:3px;left:5px;right:auto;font-size:7px;padding:0 3px}
-.icd.icpq svg.iic,.icd.icpq img.iar,.icd.icpq .iph{width:min(40cqh,40cqw);height:min(40cqh,40cqw);right:5px;bottom:5px}
+.icd.icpq svg.iic,.icd.icpq img.iar,.icd.icpq .iph{width:min(54cqh,54cqw);height:min(54cqh,54cqw);right:5px;bottom:5px}
 .icd.icpq::before{border-width:0 12px 12px 0!important}
 .icd.icpq.w2 svg.iic,.icd.icpq.w2 img.iar{width:min(56cqh,34cqw);height:min(56cqh,34cqw)}
 .icd.icpq b{max-height:4.7em}
@@ -700,7 +700,7 @@ body:has(#viewPlayer:not(.hidden)){overflow:hidden}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2027-01-01.9';
+const VERSAO='2027-01-01.10';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1947,7 +1947,7 @@ function renderInvLista(){const el=$('aba-inv');if(!el||!ficha)return;const f=fi
   if(E)h+=`<div class="icomp">${esc(C.desc)} = ${C.base}${C.ext.map(e=>` + ${esc(e[0])} ${e[1]}`).join('')} <span class="bon">Bônus <input type="number" data-bonus="carga" value="${C.bon}"></span> = <b>${C.max}</b></div>`;
   h+=lim?`<div class="ipat">${[1,2,3,4].map(i=>`<div class="${lim[i-1]&&cont[i]>lim[i-1]?'err':''}">Cat. ${romano(i)}<b>${lim[i-1]?cont[i]+' / '+lim[i-1]:(cont[i]?cont[i]+' / 0':'—')}</b></div>`).join('')}</div>`:'<p class="small" style="color:var(--dim)">Escolha a patente pra ver o limite de itens.</p>';
   const maos=maosUsadas(f);if(maos>2)h+=`<p class="small err">Empunhando itens demais: ${maos} mãos.</p>`;
-  const vistaBar=`<div class="ivis"><button data-ivista="grade" class="${(f.invVista||'grade')==='grade'?'on':''}">Grade</button><button data-ivista="lista" class="${f.invVista==='lista'?'on':''}">Lista</button></div>`;const grupos={Armas:[],'Proteções':[],Geral:[],'Amaldiçoados':[]},DR=podeArrastar('inv');h+=`<div class="ivbar">${vistaBar}${ordBar('inv')}</div>`;
+  const vistaBar=`<div class="ivis"><button data-ivista="grade" class="${(f.invVista||'grade')==='grade'?'on':''}">Grade</button><button data-ivista="lista" class="${f.invVista==='lista'?'on':''}">Lista</button></div>${(f.invVista||'grade')==='grade'?`<div class="ivis itam" title="Tamanho dos itens">${[['p','Pequeno'],['m','Médio'],['g','Grande']].map(([k,n])=>`<button data-itam="${k}" class="${invTamSel===k?'on':''}" title="${n}"><i class="itq itq-${k}"></i></button>`).join('')}</div>`:''}`;const grupos={Armas:[],'Proteções':[],Geral:[],'Amaldiçoados':[]},DR=podeArrastar('inv');h+=`<div class="ivbar">${vistaBar}${ordBar('inv')}</div>`;
   f.inv.forEach((x,i)=>{if(!x.uid)x.uid=novoUid();const e=itemEf(f,x);grupos[grupoInv(e.b)].push({x,i,e,k:x.uid,nome:e.b.nome,g:grupoInv(e.b)})});
   const plano=ordemDe('inv')!=='padrao';const blocos=plano?[['',ordenar('inv',Object.values(grupos).flat())]]:Object.entries(grupos);
   for(const [g0,ls] of blocos){if(!ls.length)continue;if(!plano)h+=`<div class="hsec"><span>${g0}</span></div>`;h+=`<div ${plano?'data-ordbox="inv"':''}>`;
@@ -1970,7 +1970,7 @@ function renderInvGrade(){if(ficha&&ordemDe('inv')!=='minha')invOrg=false;const 
   h+=lim?`<div class="ipat">${[1,2,3,4].map(i=>`<div class="${lim[i-1]&&cont[i]>lim[i-1]?'err':''}">Cat. ${romano(i)}<b>${lim[i-1]?cont[i]+' / '+lim[i-1]:(cont[i]?cont[i]+' / 0':'—')}</b></div>`).join('')}</div>`:'<p class="small" style="color:var(--dim)">Escolha a patente pra ver o limite de itens.</p>';
   const maos=maosUsadas(f);if(maos>2)h+=`<p class="small err">Empunhando itens demais: ${maos} mãos.</p>`;
   {const nt=talEquip(f),lt=limTalisma(f);if(nt>lt)h+=`<p class="small err">Talismãs equipados demais: ${nt} de ${lt}.</p>`}
-  const DR=podeArrastar('inv');const vistaBar=`<div class="ivis"><button data-ivista="grade" class="${(f.invVista||'grade')==='grade'?'on':''}">Grade</button><button data-ivista="lista" class="${f.invVista==='lista'?'on':''}">Lista</button></div>`;h+=`<div class="ivbar">${vistaBar}${ordemDe('inv')==='minha'?`<button class="iorg ${invOrg?'on':''}" data-iorg>${invOrg?'Concluir':'Organizar'}</button>`:''}${ordBar('inv')}</div>`;
+  const DR=podeArrastar('inv');const vistaBar=`<div class="ivis"><button data-ivista="grade" class="${(f.invVista||'grade')==='grade'?'on':''}">Grade</button><button data-ivista="lista" class="${f.invVista==='lista'?'on':''}">Lista</button></div>${(f.invVista||'grade')==='grade'?`<div class="ivis itam" title="Tamanho dos itens">${[['p','Pequeno'],['m','Médio'],['g','Grande']].map(([k,n])=>`<button data-itam="${k}" class="${invTamSel===k?'on':''}" title="${n}"><i class="itq itq-${k}"></i></button>`).join('')}</div>`:''}`;h+=`<div class="ivbar">${vistaBar}${ordemDe('inv')==='minha'?`<button class="iorg ${invOrg?'on':''}" data-iorg>${invOrg?'Concluir':'Organizar'}</button>`:''}${ordBar('inv')}</div>`;
   const grupos={Armas:[],'Proteções':[],Geral:[],'Amaldiçoados':[]};
   f.inv.forEach((x,i)=>{if(!x.uid)x.uid=novoUid();const e=itemEf(f,x);grupos[grupoInv(e.b)].push({x,i,e,k:x.uid,nome:e.b.nome})});
   const lista=ordemDe('inv')!=='padrao'?ordenar('inv',Object.values(grupos).flat()):Object.values(grupos).flat();
@@ -2034,7 +2034,7 @@ function formaRets(sh){const rest=new Set(sh.map(p=>p[0]+','+p[1])),rets=[];whil
   for(const [r0,c0] of cs)for(const [r1,c1] of cs){if(r1<r0||c1<c0)continue;let ok=true;for(let r=r0;r<=r1&&ok;r++)for(let c=c0;c<=c1;c++)if(!rest.has(r+','+c)){ok=false;break}
     if(ok){const a=(r1-r0+1)*(c1-c0+1);if(!best||a>best.a||(a===best.a&&(c1-c0)>(best.c1-best.c0)))best={r0,c0,r1,c1,a}}}
   for(let r=best.r0;r<=best.r1;r++)for(let c=best.c0;c<=best.c1;c++)rest.delete(r+','+c);rets.push(best)}return rets}
-const INV_COLS=5;
+const INV_COLS=5;const INV_TAM_PX={p:76,m:104,g:140};let invTamSel=(()=>{try{return localStorage.getItem('invTam')||'m'}catch(e){return 'm'}})();
 function pecaChave(pc){const e=pc.matches('[data-iopen]')?pc:pc.querySelector('[data-iopen]:not(.vaga)');return e?{uid:e.dataset.iopen,cp:Number(e.dataset.cp)||0}:null}
 const FIT_CACHE={};
 function fitPts(id){if(FIT_CACHE[id])return FIT_CACHE[id];const sym=document.getElementById(id);if(!sym)return null;const vb=(sym.getAttribute('viewBox')||'0 0 24 24').split(/[\s,]+/).map(Number);const out=[];
@@ -2045,7 +2045,7 @@ function fitBox(pts,ang){const a=ang*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);l
 function fitIcone(id,rx,ry,rw,rh,sq,dir,cima){const p=fitPts(id);if(!p||rw<8||rh<8)return '';const along=Math.max(rw,rh)/Math.min(rw,rh)>=1.5;let best=null;
   for(const ang of (along?[0,-45,45]:[0])){const b=fitBox(p.out,ang);b.s=Math.min(rw/(b.x1-b.x0),rh/(b.y1-b.y0));if(!best||b.s>best.s*1.2)best=b}
   if(cima&&rh>rw*1.5){const h0=[45,-45].map(a=>{const b=fitBox(p.out,a);return {a,r:(b.x1-b.x0)/(b.y1-b.y0)}}).sort((u,v)=>v.r-u.r)[0].a;const b=fitBox(p.out,h0+90);b.s=Math.min(rw/(b.x1-b.x0),rh/(b.y1-b.y0));best=b}
-  if(!along){const hh=(best.y1-best.y0)*best.s,lim=sq*1.05;if(hh>lim)best.s*=lim/hh;const ar=(best.x1-best.x0)*best.s*(best.y1-best.y0)*best.s;if(ar>sq*sq)best.s*=Math.sqrt(sq*sq/ar)}
+  if(!along){const hh=(best.y1-best.y0)*best.s,lim=sq*.8;if(hh>lim)best.s*=lim/hh;const ar=(best.x1-best.x0)*best.s*(best.y1-best.y0)*best.s;if(ar>sq*sq*.6)best.s*=Math.sqrt(sq*sq*.6/ar)}else best.s*=.74;
   const bw=(best.x1-best.x0)*best.s;const cx=dir?rx+rw-bw/2-4:rx+rw/2,cy=ry+rh/2;
   return `<g transform="translate(${cx.toFixed(1)},${cy.toFixed(1)}) scale(${best.s.toFixed(4)}) translate(${(-(best.x0+best.x1)/2).toFixed(2)},${(-(best.y0+best.y1)/2).toFixed(2)}) rotate(${best.ang})"><use href="#${id}" x="${p.vb[0]}" y="${p.vb[1]}" width="${p.vb[2]}" height="${p.vb[3]}"/></g>`}
 function formaDesenhar(gr,pc,sh,R,C,sq,gap,o,manual){const P=sq+gap,H=Math.max(...sh.map(q=>q[0]))+1,W=Math.max(...sh.map(q=>q[1]))+1,S=new Set(sh.map(q=>q[0]+','+q[1]));
@@ -2094,7 +2094,7 @@ function fmtPicker(op,sel,attr){const th=(cells,on)=>{const S=13,G=2,P=S+G;const
   return `<div class="lbl" style="margin-top:10px">Formato no inventário</div><div class="ifmts">${op.map(([k,nm])=>`<button type="button" data-${attr}="${k}" class="${k===sel?'on':''}">${th(FK[k],k===sel)}<span>${nm}</span></button>`).join('')}</div>`}
 function invTam(){const el=$('aba-inv');if(!el)return;el.querySelectorAll('.igrid').forEach(gr=>{const w=gr.clientWidth;if(!w)return;const gap=7;
   const igr=gr.classList.contains('igr');
-  const cols=igr?INV_COLS:Math.max(3,Math.min(8,Math.floor((w+gap)/(112+gap))));const sq=Math.floor((w-gap*(cols-1))/cols);gr.style.gridTemplateColumns=`repeat(${cols},${sq}px)`;gr.style.gridAutoRows=sq+'px';
+  const cols=igr?INV_COLS:Math.max(3,Math.min(8,Math.floor((w+gap)/(112+gap))));let sq=Math.floor((w-gap*(cols-1))/cols);if(igr&&!matchMedia('(max-width:760px)').matches)sq=Math.min(sq,INV_TAM_PX[invTamSel]||sq);gr.style.gridTemplateColumns=`repeat(${cols},${sq}px)`;gr.style.gridAutoRows=sq+'px';
   if(!igr)return;gr._sq=sq;gr._gap=gap;gr._cols=cols;
   gr.querySelectorAll('.ifil,.igir,.iforalbl,.icd.vaga.gerada').forEach(x=>x.remove());const manual=gr.dataset.modo==='manual',f=ficha;
   const cap=Number(gr.dataset.cap)||0,capRows=Math.ceil(cap/cols);gr._cap=cap;
@@ -2287,7 +2287,7 @@ $('aba-inv').addEventListener('click',e=>{const t=e.target;if(t.closest('[data-i
     if(gb.dataset.cp!=null&&gb.dataset.cp!==''){const c=Number(gb.dataset.cp);const nv=((Number(it.giros[c])||0)+1)%L;const pc=gb.closest('.icd'),gr=gb.closest('.igr');if(pc&&gr&&pc._pos&&!ivCabe(gr,pc,formasDe(n)[nv],pc._pos[0],pc._pos[1])){pc.classList.add('ibate');setTimeout(()=>pc.classList.remove('ibate'),450);return}it.giros[c]=nv}else{const g0=((Number(it.giros[0])||0)+1)%L;for(let c=0;c<q;c++)it.giros[c]=g0}salvar();renderInv()}return}
   const az=t.closest('[data-iareas]');if(az){ficha.invAreas=az.dataset.iareas;salvar();renderInv();return}
   const vv=t.closest('[data-ivista]');if(vv){ficha.invVista=vv.dataset.ivista;invSel=null;salvar();renderInv();return}
-  const iog=t.closest('[data-iorg]');if(iog){invOrg=!invOrg;if(invOrg){invSel=null;if(ordemDe('inv')!=='minha'){ficha.ordem=ficha.ordem||{};ficha.ordem.inv='minha';salvar()}}renderInv();return}
+  const itm=t.closest('[data-itam]');if(itm){invTamSel=itm.dataset.itam;try{localStorage.setItem('invTam',invTamSel)}catch(e){}renderInv();return}const iog=t.closest('[data-iorg]');if(iog){invOrg=!invOrg;if(invOrg){invSel=null;if(ordemDe('inv')!=='minha'){ficha.ordem=ficha.ordem||{};ficha.ordem.inv='minha';salvar()}}renderInv();return}
   if(t.closest('.igr[data-org]')&&t.closest('[data-iopen]'))return;
   const op=t.closest('[data-iopen]');if(op&&!t.closest('.dh')){invSel=invSel===op.dataset.iopen?null:op.dataset.iopen;renderInv();return}
   const q=t.closest('[data-iq]');if(q){e.stopPropagation();e.preventDefault();const x=ficha.inv[Number(q.dataset.i)];x.qtd=Math.max(0,(Number(x.qtd)||1)+Number(q.dataset.iq));x.qtdOn=true;if(x.qtd===0)ficha.inv.splice(Number(q.dataset.i),1);salvar();render();return}
