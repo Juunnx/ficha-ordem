@@ -268,6 +268,11 @@ mark.fm.cur{background:#ff7a00;color:#111;box-shadow:0 0 0 3px #ff7a00aa}
 .rgbarra{position:fixed;z-index:9500;display:flex;gap:5px;align-items:center;background:#262233;border:1px solid #3a3550;border-radius:10px;padding:5px 7px;box-shadow:0 8px 24px #000a}
 .rgbarra button{padding:4px 8px;font-size:13px;white-space:nowrap}.rgbarra .rgdot{width:22px;height:22px;min-width:0;padding:0;border-radius:50%;border:2px solid #0006}.rgbarra .rgdot.on{border-color:#fff}
 .rgbarra .rgbmb{color:#f97352}
+.rgrid.rt-p{grid-template-columns:repeat(5,minmax(0,1fr))}
+.rgrid.rt-m{grid-template-columns:repeat(4,minmax(0,1fr))}.rgrid.rt-m .rsym{height:90px;margin:8px 12px}.rgrid.rt-m .rnm{font-size:13.5px;padding:7px 8px 10px}.rgrid.rt-m .rhd{font-size:11px;padding:7px 9px 0}.rgrid.rt-m .rsym.vazio svg{width:60px;height:60px}
+.rgrid.rt-g{grid-template-columns:repeat(3,minmax(0,1fr))}.rgrid.rt-g .rsym{height:140px;margin:10px 16px}.rgrid.rt-g .rnm{font-size:15px;padding:9px 10px 12px}.rgrid.rt-g .rnm small{font-size:11.5px}.rgrid.rt-g .rhd{font-size:12px;padding:8px 10px 0}.rgrid.rt-g .rci{min-width:24px;height:24px;font-size:12px}.rgrid.rt-g .rsym.vazio svg{width:80px;height:80px}
+.rgrid.rt-m .radd,.rgrid.rt-g .radd{font-size:28px}
+@media (max-width:760px){.rtam{display:none!important}.rgrid.rt-m,.rgrid.rt-g,.rgrid.rt-p{grid-template-columns:repeat(2,minmax(0,1fr))}.rgrid.rt-m .rsym,.rgrid.rt-g .rsym{height:74px;margin:6px 10px}.rgrid.rt-m .rnm,.rgrid.rt-g .rnm{font-size:12px;padding:5px 6px 8px}.rgrid.rt-m .rhd,.rgrid.rt-g .rhd{font-size:10px;padding:5px 7px 0}}
 .ltdt{display:inline-block;background:#231f31;border:1px solid var(--line);border-radius:8px;padding:1px 8px;font-size:13px;color:var(--acc2);margin-left:6px;vertical-align:middle;font-weight:600}
 .ltsub{color:var(--mut);font-size:14px;margin:0 0 12px}.ltbig{display:flex;flex-direction:column;gap:8px}
 .ltbig button{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 13px;font-size:15px;font-weight:600;border-radius:10px;text-align:left;flex:1}
@@ -749,7 +754,7 @@ body:has(#viewPlayer:not(.hidden)){overflow:hidden}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2027-01-02.10';
+const VERSAO='2027-01-02.12';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1857,6 +1862,7 @@ function cartaRit(r,extra='',o={}){const el=elDoRit(r),vs=(o.vers||[]).filter(Bo
   const band=multi?`<div class="rband" style="background:linear-gradient(90deg,${vs.map((e,i)=>`${ELCOR[ELK(e)]} ${i*100/vs.length}% ${(i+1)*100/vs.length}%`).join(',')})"></div>`:'<div class="rband"></div>';
   const topo=multi?`<span class="rdots">${vs.map(e=>`<i style="background:${ELCOR[ELK(e)]}" title="${esc(e)}"></i>`).join('')}</span>`:esc(r.elemento||'Ritual');
   return `<div class="rcard rel-${el}" data-rit="${esc(r.nome)}" data-rel="${esc(r._el||'')}" ${extra}>${band}<div class="rhd"><span>${o.alca?ALCA:''}${topo}${extra.includes('fonte')?' · fonte':''}</span><span style="display:flex;gap:3px;align-items:center">${o.bonus?'<span class="rbon" title="Bônus de habilidade"><svg viewBox="0 0 12 12"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>':''}<span class="rci">${circTxt(r.circulo)}</span></span></div>${simbHtml(r.nome,'',r._el)}<div class="rnm">${esc(multi?r.nome:nomeRitEl(r.nome,r._el))}${o.hab?`<small>${esc(o.hab)}</small>`:''}</div></div>`}
+let ritTamSel=(()=>{try{return localStorage.getItem('ritTam')||'m'}catch(e){return 'm'}})();
 function renderRit(){const el=$('aba-rit');if(!el||!ficha)return;const f=ficha,E=editando(),c=calc(f),vis=ritVista();
   if(BIB&&!SIMB&&abaVisivel('rit'))carregarSimbolos();
   const dt=10+c.limite+Number(f.atrib.pre||0),cm=circMax(f),n=Number(f.nivel)||1;
@@ -1876,7 +1882,7 @@ function renderRit(){const el=$('aba-rit');if(!el||!ficha)return;const f=ficha,E
     else meus.push({x:{nome:h.nome,hab:h.hab},r:ritObj(h.nome),habs:[h]})}
   for(const o of meus)if(ELEM_FIXO.includes(o.r.nome)&&!o.x.hab&&o.vers.includes('')&&!pendEl.includes(o))pendEl.push(o);
   const daCl=(f.rituais||[]).filter(o=>!o.fonte&&RITUAIS.some(r=>r.nome===o.nome)).length,deFo=meus.filter(o=>o.x.fonte).length,limFo=Math.max(0,Number(f.atrib.int)||0)+2;
-  let h=`<div class="tool"><span>DT<b>${dt}</b></span><span>Círc.<b>${cm?cm+'º':'—'}</b></span><span>Lim.<b>${c.limite}</b></span><span class="sp"></span>${ordSel('rit')}<span class="rvis"><button data-rvis="cartas" class="${vis==='cartas'?'on':''}">Cartas</button><button data-rvis="lista" class="${vis==='lista'?'on':''}">Lista</button></span></div><div class="rcont"><span>${f.classe==='Ocultista'?`Da classe ${daCl} de ${3+n-1}`:`Da classe ${daCl}`} · De fontes ${deFo} de ${limFo}</span></div>`;
+  let h=`<div class="tool"><span>DT<b>${dt}</b></span><span>Círc.<b>${cm?cm+'º':'—'}</b></span><span>Lim.<b>${c.limite}</b></span><span class="sp"></span>${ordSel('rit')}${vis==='cartas'?`<div class="ivis itam rtam" title="Tamanho das cartas">${['p','m','g'].map(k=>`<button data-rtam="${k}" class="${ritTamSel===k?'on':''}" title="${{p:'Pequeno',m:'Médio',g:'Grande'}[k]}"><i class="itq itq-${k}"></i></button>`).join('')}</div>`:''}<span class="rvis"><button data-rvis="cartas" class="${vis==='cartas'?'on':''}">Cartas</button><button data-rvis="lista" class="${vis==='lista'?'on':''}">Lista</button></span></div><div class="rcont"><span>${f.classe==='Ocultista'?`Da classe ${daCl} de ${3+n-1}`:`Da classe ${daCl}`} · De fontes ${deFo} de ${limFo}</span></div>`;
   meus.sort((a,b)=>(Number(a.r.circulo)||9)-(Number(b.r.circulo)||9)||a.r.nome.localeCompare(b.r.nome,'pt'));
   meus.forEach(o=>{o.k=o.r.nome+'|'+(o.vers?'*':(o.r._el||''))+(o.x.hab?'|h':'');o.nome=o.r.nome});
   const ordenados=ordenar('rit',meus).slice();meus.length=0;meus.push(...ordenados);const DR=podeArrastar('rit');
@@ -1888,7 +1894,7 @@ function renderRit(){const el=$('aba-rit');if(!el||!ficha)return;const f=ficha,E
   if(vis==='cartas'){const abO=meus.find(o=>ehAb(o));const cartas=meus.map(o=>{let c=cartaRit(o.r,(o.x.fonte?'data-fonte="1" ':'')+`data-ok="${esc(o.k)}"`,{bonus:!!(o.bon&&o.bon.length),hab:o.x.hab?o.x.hab:'',vers:o.vers,alca:DR});if(ehAb(o))c=c.replace('class="rcard','class="rcard rsel');return c}).join('');
     let det='';if(abO){const r=vistaRit(ritObj(abO.r.nome),ritAberto.el),e=elDoRit(r);let corpo=corpoRitAberto(abO.r.nome,ritAberto.el);corpo=corpo.replace(/<div class="rst">([\s\S]*?)<\/div>/,(m,x)=>'<div class="rst rtil">'+x.replace(/<b>([\s\S]*?)<\/b><span>([\s\S]*?)<\/span>/g,'<div><small>$1</small><b>$2</b></div>')+'</div>');
       det=`<div class="rdet rel-${e}"><button class="rvolta" data-rfechar>&#8249; Rituais</button><button class="rdx" data-rfechar title="Fechar">&#10005;</button><div class="rdnm">${esc(nomeRitEl(r.nome,r._el))}${abO.x.hab?`<small>${esc(abO.x.hab)}</small>`:''}</div>${corpo}</div>`}
-    h+=`<div class="ritlay ${abO?'com':''}"><div class="rgw"><div class="rgrid" data-ordbox="rit">${cartas}<div class="rcard radd" data-radd>+</div></div></div>${det}</div>`}
+    h+=`<div class="ritlay ${abO?'com':''}"><div class="rgw"><div class="rgrid rt-${ritTamSel}" data-ordbox="rit">${cartas}<div class="rcard radd" data-radd>+</div></div></div>${det}</div>`}
   else h+='<div data-ordbox="rit">'+meus.map(o=>{const r=o.r,e=elDoRit(r);return `<div class="rlin rel-${e}" data-ok="${esc(o.k)}" data-rit="${esc(r.nome)}" data-rel="${esc(r._el||'')}">${DR?ALCA:''}${simbHtml(r.nome,'p',r._el)}<b>${esc(o.vers&&o.vers.filter(Boolean).length>1?r.nome+' ('+o.vers.filter(Boolean).join(', ')+')':nomeRitEl(r.nome,r._el))}${o.bon&&o.bon.length?' <span class="rbon"><svg viewBox="0 0 12 12"><path d="M6 2v8M2 6h8" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/></svg></span>':''}</b><span>${esc(r.elemento||'Ritual')}${o.x.fonte?' · fonte':''}${o.x.hab?' · '+esc(o.x.hab):''}</span><span class="rlc">${circTxt(r.circulo)}º · ${custoRit(r)} PD</span></div>${ehAb(o)?`<div class="rlcorpo rel-${e}">${corpoRitAberto(o.r.nome,ritAberto.el)}</div>`:''}`}).join('')+'</div>'+`<button class="hadd" data-radd>+ Adicionar ritual</button>`;
   if(!meus.length)h+='<p class="small" style="margin-top:8px">Nenhum ritual ainda.</p>';
   if(!BIB)h+='<p class="small" style="margin-top:10px;color:var(--dim)">Símbolos e textos aparecem com a chave da mesa (aba Habilidades).</p>';
@@ -1939,7 +1945,7 @@ function abrirAddRit(op={}){const f=ficha;let sel=null;const hab=op.hab||null;if
       if(ELEM_FIXO.includes(rr.nome)){escolherEl(rr,f.rituais.filter(x=>x.nome===rr.nome).map(x=>x.el),v=>{f.rituais.push({nome:rr.nome,fonte:fo,el:v});salvar();render();fecharModal()});return}
       f.rituais.push({nome:rr.nome,fonte:fo});salvar();render();sel=null;desenhar();return}
     const cd=t.closest('[data-rit]');if(cd){sel=RITUAIS.find(r=>r.nome===cd.dataset.rit);desenhar();$('mCorpo').scrollTop=0}}}
-$('aba-rit').addEventListener('click',e=>{const t=e.target;const v=t.closest('[data-rvis]');if(v){try{localStorage.setItem('fichaOrdem.ritVista',v.dataset.rvis)}catch(x){}renderRit();return}
+$('aba-rit').addEventListener('click',e=>{const t=e.target;const rtm=t.closest('[data-rtam]');if(rtm){ritTamSel=rtm.dataset.rtam;try{localStorage.setItem('ritTam',ritTamSel)}catch(x){}renderRit();return}const v=t.closest('[data-rvis]');if(v){try{localStorage.setItem('fichaOrdem.ritVista',v.dataset.rvis)}catch(x){}renderRit();return}
   if(t.closest('[data-radd]')){abrirAddRit();return}
   const pe=t.closest('[data-rpend]');if(pe){escolherRitHab(ritsDeHab(ficha).pend[Number(pe.dataset.rpend)]);return}
   const pl=t.closest('[data-rpel]');if(pl){const nm=pl.dataset.rpel,f=ficha;
