@@ -700,7 +700,7 @@ body:has(#viewPlayer:not(.hidden)){overflow:hidden}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2027-01-01.16';
+const VERSAO='2027-01-01.17';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -2019,7 +2019,7 @@ function renderInvGrade(){if(ficha&&ordemDe('inv')!=='minha')invOrg=false;const 
     const tag=est&&cp===0&&sz!=='h'?`<em>EM USO</em>`:'';const catTxt=e.cat==null?(b.categoria||'?'):romano(e.cat);
     const cg=ehCarga(x,b)?cargaDeItem(f,x):0;const sub=sz==='h'?'':cg?`<small class="icat">+${cg} DE CARGA</small>`:`<small class="icat">CAT. ${catTxt}<br>${x.estado==='equipada'&&ehTalisma(b)?'EQUIPADO':(e.esp==null?'?':fmtEsp(e.esp))+' ESP.'}</small>`;
     const pn=sz==='h'||sz===''&&esp<1.5?1:pecaN(esp),fk=formaChave(x,b,pn);return `<div class="icd ${sz} ${invSel===x.uid?'sel':''}" style="--ic:${cor}" ${pn>=2?`data-n="${pn}" data-fk="${fk}"`:''} ${armaLonga(b)?'data-longa="1"':''} ${b.subtipo==='arma'?'data-arma="1"':''} data-cp="${cp}" data-iopen="${esc(x.uid)}" ${cp===0?`data-ok="${esc(x.uid)}"`:''} title="${esc(b.nome)}">${tag}${sz==='h'?'':`<span class="ireg">REG. ${invReg(x.id||b.nome)}</span>`}<div class="itx"><b>${esc(b.nome)}</b>${sz==='h'?'':invEtqs(x)}</div>${sub}${invThumb(x,b)}</div>`};
-  const talE=lista.filter(it=>it.x.estado==='equipada'&&ehTalisma(it.e.b));const carE=lista.filter(it=>!talE.includes(it)&&(ehCarga(it.x,it.e.b)||EQ_AREA.has(it.x.id)));const p0E=lista.filter(it=>!talE.includes(it)&&!carE.includes(it)&&((it.x.custom&&it.x.custom.p0)||(!it.x.custom&&it.e.esp===0)));const listaG=lista.filter(it=>!talE.includes(it)&&!carE.includes(it)&&!p0E.includes(it));
+  const talE=lista.filter(it=>it.x.estado==='equipada'&&ehTalisma(it.e.b));const sem0=it=>!it.x.custom&&it.e.esp===0;const carE=lista.filter(it=>!talE.includes(it)&&(ehCarga(it.x,it.e.b)||EQ_AREA.has(it.x.id)||sem0(it)));const p0E=lista.filter(it=>!talE.includes(it)&&!carE.includes(it)&&it.x.custom&&it.x.custom.p0);const listaG=lista.filter(it=>!talE.includes(it)&&!carE.includes(it)&&!p0E.includes(it));
   const cel=[];for(const it of listaG){const n=Math.min(30,Math.max(1,Number(it.x.qtd)||1));for(let c=0;c<n;c++)cel.push({it,c,h:(it.e.esp==null?1:it.e.esp)<1})}
   let g='',pend=null;for(const c of cel){const html=card(c.it,c.c);if(c.h){if(pend){g+=`<div class="ipar">${pend}${html}</div>`;pend=null}else pend=html}else g+=html}
   const livre=Math.max(0,C.max-C.usado),nV=Math.min(80,Math.floor(livre)),meia=livre-Math.floor(livre)>=0.5;
@@ -2029,12 +2029,12 @@ function renderInvGrade(){if(ficha&&ordemDe('inv')!=='minha')invOrg=false;const 
   if(!nV&&!meia&&!C.sobre)g+='';
   const AZ=f.invAreas==='c'?'c':'a';const azBar=(carE.length||talE.length)?`<div class="iazb"><span>Mochilas e talismãs</span><div class="ivis"><button data-iareas="a" class="${AZ==='a'?'on':''}">Etiquetas</button><button data-iareas="c" class="${AZ==='c'?'on':''}">Miniaturas</button></div></div>`:'';
   const totC=carE.reduce((s,it)=>s+cargaDeItem(f,it.x),0);
-  const subA=it=>ehTalisma(it.e.b)&&it.x.estado==='equipada'?'equipado':EQ_AREA.has(it.x.id)?'sem carga':'+'+cargaDeItem(f,it.x);
+  const subA=it=>ehTalisma(it.e.b)&&it.x.estado==='equipada'?'equipado':(EQ_AREA.has(it.x.id)||sem0(it))?'sem carga':'+'+cargaDeItem(f,it.x);
   const chip=it=>{const b=it.e.b;return `<button class="ichip ${invSel===it.x.uid?'sel':''}" style="--ic:${corDe(it.x,b)}" data-iopen="${esc(it.x.uid)}" title="${esc(b.nome)}">${invThumb(it.x,b)}<span>${esc(b.nome)}</span>${ehTalisma(b)?'':`<i>${subA(it)}</i>`}</button>`};
   const mini=it=>{const b=it.e.b;return `<button class="imini ${invSel===it.x.uid?'sel':''}" style="--ic:${corDe(it.x,b)}" data-iopen="${esc(it.x.uid)}" title="${esc(b.nome)}">${invThumb(it.x,b)}<b>${esc(b.nome)}</b><i>${subA(it)}</i></button>`};
   let carH='',talH='';
   if(AZ==='a'){
-    if(carE.length)carH=`<div class="italh"><span>Mochilas e carga</span><i>+${totC} espaços</i></div><div class="ichips car">${carE.map(chip).join('')}</div>`;
+    if(carE.length)carH=`<div class="italh"><span>Mochilas e itens sem carga</span><i>+${totC} espaços</i></div><div class="ichips car">${carE.map(chip).join('')}</div>`;
     if(talE.length)talH=`<div class="italh"><span>Talismãs equipados</span><i>${talE.length} / ${limTalisma(f)}</i></div><div class="ichips tal">${talE.map(chip).join('')}</div>`;
   }else{
     const blk=[];if(carE.length)blk.push(`<div class="iarc car"><div class="italh"><span>Carga</span><i>+${totC}</i></div><div class="iminis">${carE.map(mini).join('')}</div></div>`);
