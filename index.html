@@ -238,6 +238,45 @@ details.treino[open] summary{color:var(--txt)}
 .lt.tra{background:#211a3c;color:#ddd3ff;border-color:#7c62d6}
 .lt:hover{filter:brightness(1.2)}
 .tablt{border:1px solid var(--line);border-radius:8px;overflow:hidden}
+.irq{display:flex;align-items:center;gap:10px;border:1px solid var(--line);background:#1a1722;border-radius:10px;padding:8px 10px;margin:10px 0 4px}
+.irq .l{font-size:10px;letter-spacing:.06em;text-transform:uppercase;color:var(--dim)}.irq b{color:#d4b872;font-size:15px;white-space:nowrap}
+.irqt{display:flex;gap:3px;flex:1;min-width:40px}.irqt i{height:6px;flex:1;border-radius:3px;background:#2b2838}.irqt i.on{background:#d4b872}.irqt i[data-riqset]{cursor:pointer;height:10px}
+.irq button{white-space:nowrap;padding:6px 10px;font-size:13px}
+.rqtopo{display:flex;align-items:baseline;justify-content:space-between;gap:8px;margin-bottom:10px}.rqtopo b{color:#d4b872;font-size:20px}.rqtopo span{color:var(--mut);font-size:13px}
+.rqop{display:flex;width:100%;justify-content:space-between;align-items:center;gap:8px;padding:10px 12px;margin-bottom:6px;font-size:14px;border-radius:10px;text-align:left}
+.rqop small{color:var(--mut);font-size:12px}.rqop .dt{font-weight:700;color:var(--acc2);font-size:13px;white-space:nowrap}.rqop.x{opacity:.4}
+.rqex{font-size:12px;color:var(--mut);margin:10px 0 0;line-height:1.5}.rqb{flex:1;padding:12px;font-size:15px;font-weight:600}
+.rqlst p{font-size:13px;color:var(--mut);margin:0 0 8px;line-height:1.5}.rqlst b{color:var(--txt)}
+#viewPlayer .toolbar{flex-wrap:wrap;align-items:center}
+.fbusca{display:flex;align-items:center;gap:5px;background:var(--in);border:1px solid var(--line);border-radius:10px;padding:3px 5px 3px 10px;width:340px;margin-left:6px}
+.fbusca:focus-within{border-color:var(--acc)}.fbusca .fbi{color:var(--mut)}
+.fbusca input{border:0;background:transparent;color:var(--txt);font-size:14px;width:100%;min-width:0;outline:none;padding:5px 0;box-shadow:none}
+.fbusca input::-webkit-search-cancel-button{display:none}
+.fbusca .cnt{font-size:12px;color:var(--mut);white-space:nowrap}.fbusca button{padding:3px 8px;font-size:13px;min-width:28px}
+.fbusca button:disabled{opacity:.35}
+mark.fm{background:#ffe600;color:#111;border-radius:3px;padding:0 1px;box-shadow:0 0 0 2px #ffe60066}
+mark.fm.cur{background:#ff7a00;color:#111;box-shadow:0 0 0 3px #ff7a00aa}
+@media (max-width:760px){.fbusca{order:10;flex-basis:100%;width:auto;margin:6px 0 0}
+.fbusca.doca{position:fixed;left:8px;right:8px;bottom:10px;margin:0;z-index:9000;border-color:var(--acc);box-shadow:0 6px 24px #000c;padding:6px 6px 6px 12px}
+.fbusca.doca button{min-width:36px;padding:6px 10px}}
+.ltdt{display:inline-block;background:#231f31;border:1px solid var(--line);border-radius:8px;padding:1px 8px;font-size:13px;color:var(--acc2);margin-left:6px;vertical-align:middle;font-weight:600}
+.ltsub{color:var(--mut);font-size:14px;margin:0 0 12px}.ltbig{display:flex;flex-direction:column;gap:8px}
+.ltbig button{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 13px;font-size:15px;font-weight:600;border-radius:10px;text-align:left;flex:1}
+.ltbig button small{color:var(--mut);font-weight:400;font-size:12px;text-align:right}
+.ltbig .ltok{border-color:#5fd38d}.ltbig .ltno{border-color:var(--vida)}.ltbig .ltcr{border-color:var(--acc2);justify-content:center}
+.ltfoot{border-top:1px solid var(--line);margin-top:14px;padding-top:10px;font-size:12px;color:var(--mut);display:flex;flex-direction:column;gap:6px}
+.ltfoot i{font-style:normal;color:var(--acc2)}.ltlinks{display:flex;gap:14px;flex-wrap:wrap}.ltlinks a,.ltlink{color:var(--acc2);cursor:pointer;text-decoration:none}
+.ltlink{display:block;text-align:center;font-size:13px;margin-top:12px}
+.ltnum{width:100%;box-sizing:border-box;background:var(--in);border:1px solid var(--acc);border-radius:10px;padding:10px;font-size:26px;font-weight:700;text-align:center;color:var(--txt)}
+.ltnum::-webkit-inner-spin-button,.ltnum::-webkit-outer-spin-button{-webkit-appearance:none;margin:0}.ltnum{-moz-appearance:textfield}
+.ltbonus{font-size:13px;color:var(--mut);margin-top:8px;text-align:center}.ltbonus b{color:var(--acc2)}
+.ltres{border:1px solid var(--vida);background:#2a1216;border-radius:12px;padding:13px}.ltres .t{font-size:12px;color:#f3a3a8;margin-bottom:2px}
+.ltres h4{margin:0 0 6px;font-size:19px}.ltres p{margin:0;font-size:14px;line-height:1.45;color:#f1dde0}
+.ltres.tra{border-color:#7c62d6;background:#211a3c}.ltres.tra .t{color:#c9b8ff}.ltres.tra p{color:#e4dbff}
+.ltres.bom{border-color:#5fd38d;background:#12261b}.ltres.bom .t{color:#9be3b6}.ltres.bom p{color:#dcf3e4}
+.ltres.neutro{border-color:var(--line);background:#1d1a27}.ltres.neutro .t{color:var(--mut)}.ltres.neutro p{color:var(--txt)}
+.ltres.fatal{border-color:#8b1c1c;background:#1a0a0c}
+.ltnota{font-size:13px;color:var(--mut);line-height:1.5;margin:10px 0 0}.ltnota b{color:var(--acc2)}
 .trow{display:grid;grid-template-columns:40px minmax(0,150px) minmax(0,1fr);gap:8px;padding:7px 9px;border-bottom:1px solid var(--line);font-size:13px;cursor:pointer;align-items:start}
 .trow:last-child{border-bottom:none}
 .trow:hover{background:rgba(255,255,255,.06)}
@@ -649,7 +688,7 @@ body:has(#viewPlayer:not(.hidden)){overflow:hidden}
   <!-- PLAYER -->
   <section id="viewPlayer" class="hidden">
     <div class="toolbar">
-      <button id="salaPill" class="spill"><span class="sdot"></span><span id="salaTxt">Fora de sala</span></button><span style="flex:1"></span>
+      <button id="salaPill" class="spill"><span class="sdot"></span><span id="salaTxt">Fora de sala</span></button><div class="fbusca" id="fBusca"><span class="fbi">&#9906;</span><input id="fbQ" type="search" placeholder="Procurar na ficha" autocomplete="off" enterkeyhint="search"><span class="cnt" id="fbCnt"></span><button id="fbUp" title="Anterior">&#8593;</button><button id="fbDn" title="Próxima">&#8595;</button><button id="fbX" title="Limpar">&#10005;</button></div><span style="flex:1"></span>
       <button id="btnModoEditar">Editar</button>
       <button id="btnModoJogar">Jogar</button>
     </div>
@@ -701,7 +740,7 @@ body:has(#viewPlayer:not(.hidden)){overflow:hidden}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2027-01-02.3';
+const VERSAO='2027-01-02.8';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -740,35 +779,37 @@ function dtTeste(f,tipo,ant=f.cena[tipo]){const n=Number(ant)||0;const ef=(tipo=
 const TESTE={lesao:{nome:'lesão',per:'Fortitude',atr:'VIG',rec:'vida',rn:'PV',cap:'Lesão',cl:'les',tab:'lesões'},trauma:{nome:'trauma',per:'Disciplina',atr:'PRE',rec:'pd',rn:'PD',cap:'Trauma',cl:'tra',tab:'traumas'}};
 const TAB_LT={lesao:[
  [1,4,'Morte súbita','Você morre.','morte'],
- [5,9,'Último fôlego','O ferimento é fatal, mas a adrenalina te dá um último turno: você recupera 1 PV e, se estiver inconsciente, acorda e age na próxima rodada. No fim dela, você morre.','folego'],
- [10,10,'Laceração profunda','–5 PV máximos. Pode acontecer mais de uma vez, e os efeitos somam.','soma'],
- [11,11,'Sem um olho','–2 em Percepção e Pontaria.','membro'],
- [12,12,'Sem uma mão','Só consegue empunhar um item. Tarefas que pedem as duas mãos levam –1d20 ou falham, a critério do mestre.','membro'],
- [13,13,'Sem um pé','–2d20 em testes de movimento difícil e em perseguições a pé.','membro'],
- [14,14,'Tendão comprometido','–3 em Acrobacia.',''],
- [15,15,'Músculo comprometido','–3 em Atletismo.',''],
- [16,16,'Órgão interno comprometido','–3 em Fortitude.',''],
- [17,17,'Órgão sensorial comprometido','–3 em Percepção.',''],
- [18,18,'Cicatriz assustadora','–3 em Persuasão e +2 em Intimidação.',''],
- [19,19,'Contusão','–1d20 em testes de Força e Agilidade até o fim da cena.','cena'],
+ [5,10,'Último fôlego','O ferimento é fatal, mas a adrenalina te dá um último turno: você recupera 1 PV e, se estiver inconsciente, acorda e age na próxima rodada. No fim dela, você morre.','folego'],
+ [11,11,'Laceração profunda','–5 PV máximos. Pode acontecer mais de uma vez, e os efeitos somam.','soma'],
+ [12,12,'Sem um olho','–2 em Percepção e Pontaria.','membro'],
+ [13,13,'Sem uma mão','Só consegue empunhar um item. Tarefas que pedem as duas mãos levam –1d20 ou falham, a critério do mestre.','membro'],
+ [14,14,'Sem um pé','–2d20 em testes de movimento difícil e em perseguições a pé.','membro'],
+ [15,15,'Tendão comprometido','–3 em Acrobacia.',''],
+ [16,16,'Músculo comprometido','–3 em Atletismo.',''],
+ [17,17,'Órgão interno comprometido','–3 em Fortitude.',''],
+ [18,18,'Órgão sensorial comprometido','–3 em Percepção.',''],
+ [19,19,'Cicatriz assustadora','–3 em Persuasão e +2 em Intimidação.',''],
  [20,20,'Surto de adrenalina','Sem sequelas. Você recupera 1 PV.','volta']],
 trauma:[
- [1,4,'Colapso total','A mente não aguenta. O corpo segue vivo, mas o personagem acabou e vira NPC.','colapso'],
- [5,6,'Estresse pós-traumático','Todo dano mental que você sofrer vem com +2.',''],
- [7,8,'Degradação cognitiva','–2 em testes de Intelecto.',''],
- [9,10,'Mácula psíquica','–2 em testes de Presença.',''],
- [11,12,'Chaga da alma','–5 PD máximos.',''],
- [13,14,'Retração defensiva','–3 em Persuasão e Intuição.',''],
- [15,17,'Pânico','Você ganha um dado de pavor.','aviso'],
+ [1,5,'Colapso total','A mente não aguenta. O corpo segue vivo, mas o personagem acabou e vira NPC.','colapso'],
+ [6,6,'Estresse pós-traumático','Todo dano mental que você sofrer vem com +2.',''],
+ [7,7,'Degradação cognitiva','–2 em testes de Intelecto.',''],
+ [8,8,'Mácula psíquica','–2 em testes de Presença.',''],
+ [9,9,'Chaga da alma','–5 PD máximos.',''],
+ [10,10,'Retração defensiva','–3 em Persuasão e Intuição.',''],
+ [11,13,'Onda de medo','Você ganha o dado de pavor (ou ele sobe um passo).','aviso'],
+ [14,15,'Surto psicótico','Sua próxima ação é atacar um ser sorteado entre todos na cena, com a arma que estiver empunhando (ou um soco). Se estiver sozinho, perde a ação.','aviso'],
+ [16,17,'Confusão','Você fica confuso.','aviso'],
  [18,19,'Estupor catatônico','Perde a ação na próxima rodada.','aviso'],
  [20,20,'Injeção de ânimo','Sem sequelas. Você recupera 1d4 PD.','anima']]};
+const bonusLT=f=>ehSobrev(f)?0:f.nivel>=20?3:f.nivel>=14?2:f.nivel>=7?1:0;
 const CURA_LT={lesao:'Medicina DT 20, numa ação de interlúdio.',trauma:'Persuasão de um aliado, ou Disciplina do próprio personagem, DT 20, numa ação de interlúdio.'};
 const LKEY={lesao:'lesoes',trauma:'traumas'};
 const acharLT=(tp,n)=>TAB_LT[tp].find(r=>r[2]===n);
 const faixaD20=r=>r[0]===20?'20+':r[0]===r[1]?String(r[0]):r[0]+'–'+r[1];
 function laceracoes(f){const x=(f.lesoes||[]).find(l=>l.nome==='Laceração profunda');return x?(x.n||1):0}
 const PAVOR=[4,6,8,10,12];let pavorMsg='';
-function pavorSobe(f){const p=Number(f.pavor)||0;f.pavor=p?PAVOR[Math.min(4,PAVOR.indexOf(p)+1)]:6;f.pavorAbr=false}
+function pavorSobe(f){const p=Number(f.pavor)||0;f.pavor=p?PAVOR[Math.min(4,PAVOR.indexOf(p)+1)]:6;f.pavorAbr=false;f.pavorCtrl=false}
 function gastarPD(f,n){const v=f.pd,tot=Number(v.atual)+Number(v.temp||0);if(tot<n)return false;const t=Math.min(Number(v.temp||0),n);v.temp=Number(v.temp||0)-t;v.atual-=n-t;return true}
 // ---------- perícias ----------
 const PERICIAS=[['Acrobacia','agi','C'],['Crime','agi','TCK'],['Furtividade','agi','C'],['Pilotagem','agi','T'],['Pontaria','agi',''],['Reflexos','agi',''],
@@ -789,7 +830,7 @@ const ATQ=['Luta','Pontaria'];
 const INCLUI={Fatigado:['Fraco','Vulnerável'],Exausto:['Debilitado','Lento','Vulnerável'],Estafa:['Fatigado','Frustrado'],Indefeso:['Desprevenido'],Paralisado:['Imóvel','Indefeso'],
  Inconsciente:['Indefeso'],Petrificado:['Inconsciente'],Atordoado:['Desprevenido'],Surpreendido:['Desprevenido'],Agarrado:['Desprevenido','Imóvel'],Enredado:['Lento','Vulnerável'],Cego:['Desprevenido','Lento']};
 // [dados, alvo]: alvo = 'tudo' | '@atr,@atr' | 'Perícia,Perícia'
-const DADO_C={Abalado:[[-1,'tudo']],Apavorado:[[-2,'tudo']],Esmorecido:[[-2,'@int,@pre']],Frustrado:[[-1,'@int,@pre']],Fascinado:[[-2,'Percepção']],
+const DADO_C={Abalado:[[-1,'tudo']],Apavorado:[[-2,'tudo']],Esmorecido:[[-2,'@int,@pre']],Frustrado:[[-1,'@int,@pre']],Fascinado:[[-2,'Percepção']],Distraído:[[-2,'Percepção']],
  Cego:[[-2,'@agi,@for']],Ofuscado:[[-1,'Percepção,Luta,Pontaria']],Fraco:[[-1,'@agi,@for,@vig']],Debilitado:[[-2,'@agi,@for,@vig']],Trêmulo:[[-1,'@for,@vig']],
  Desprevenido:[[-1,'Reflexos']],Azarado:[[-1,'tudo']],Infortunado:[[-2,'tudo']],Felizardo:[[1,'tudo']],Sortudo:[[2,'tudo']],
  Agarrado:[[-1,'Luta,Pontaria']],Enredado:[[-1,'Luta,Pontaria']],Caído:[[-2,'Luta']],Contusão:[[-1,'@for,@agi']]};
@@ -1156,9 +1197,9 @@ function render(){
     P.push(`<div class="card pavor"><div class="lbl">Dado de pavor</div>
       <div style="display:flex;align-items:center;gap:12px;margin-bottom:8px"><div class="pdado">d${p}</div>
         <div class="pesc">${PAVOR.map(d=>`<button data-pvset="${d}" class="${d===p?'on':''}">d${d}</button>`).join('')}</div></div>
-      ${f.pavorAbr?`<div class="pabr"><span>Abraçado: neste teste o dado <b>soma</b> no total.</span><button data-pv="abrok">Ok</button></div>`:`<p class="dica" style="margin:0 0 10px">Role junto em todo teste e subtraia do total. Não afeta o 20 natural.</p>`}
+      ${f.pavorAbr?`<div class="pabr"><span>Abraçado: neste teste o dado <b>soma</b> no total.</span><button data-pv="abrok">Ok</button></div>`:f.pavorCtrl?`<div class="pabr"><span>Controlado: neste teste role <b>d${PAVOR[Math.max(0,PAVOR.indexOf(p)-1)]}</b>. Depois volta pro d${p}.</span><button data-pv="ctrlok">Ok</button></div>`:`<p class="dica" style="margin:0 0 10px">Role junto em todo teste e subtraia do total. Não afeta o 20 natural.</p>`}
       ${pavorMsg?`<p class="err" style="margin:0 0 8px;font-size:13px">${esc(pavorMsg)}</p>`:''}
-      <div class="row" style="flex-wrap:nowrap;margin-bottom:6px"><button data-pv="ctrl" style="flex:1">Controlar · 1 PD</button><button data-pv="abr" style="flex:1">Abraçar · 4 PD</button></div>
+      <div class="row" style="flex-wrap:nowrap;margin-bottom:6px"><button data-pv="ctrl" style="flex:1">Controlar · 2 PD</button><button data-pv="abr" style="flex:1">Abraçar · 4 PD</button></div>
       <div class="row" style="flex-wrap:nowrap"><button data-pv="falhou" style="flex:1">Falhei contra o medo</button><button data-pv="venci" style="flex:1;border-color:#5fd38d">Venci o pavor</button></div></div>`);}
   pavorMsg='';
   // proficiências
@@ -1189,11 +1230,12 @@ $('fichaCorpo').addEventListener('click',e=>{
   const lt=t.closest('[data-lt]');if(lt){const [tp,i]=lt.dataset.lt.split(':');abrirLT(tp,Number(i));return}
   const ps=t.closest('[data-pvset]');if(ps){ficha.pavor=Number(ps.dataset.pvset);salvar();render();return}
   const pv=t.closest('[data-pv]');if(pv){const a=pv.dataset.pv,f=ficha,i=PAVOR.indexOf(Number(f.pavor));
-    if(a==='ctrl'){if(i<=0)pavorMsg='O dado já está no mínimo (d4).';else if(!gastarPD(f,1))pavorMsg='Sem PD para controlar.';else{f.pavor=PAVOR[i-1];f.pavorAbr=false}}
-    if(a==='abr'){if(!gastarPD(f,4))pavorMsg='Precisa de 4 PD para abraçar.';else f.pavorAbr=true}
+    if(a==='ctrl'){if(i<=0)pavorMsg='O dado já está no mínimo (d4).';else if(f.pavorCtrl)pavorMsg='Já controlado neste teste.';else if(!gastarPD(f,2))pavorMsg='Precisa de 2 PD para controlar.';else{f.pavorCtrl=true;f.pavorAbr=false}}
+    if(a==='ctrlok')f.pavorCtrl=false;
+    if(a==='abr'){if(!gastarPD(f,4))pavorMsg='Precisa de 4 PD para abraçar.';else{f.pavorAbr=true;f.pavorCtrl=false}}
     if(a==='abrok')f.pavorAbr=false;
     if(a==='falhou')pavorSobe(f);
-    if(a==='venci'){f.pavor=0;f.pavorAbr=false}
+    if(a==='venci'){f.pavor=0;f.pavorAbr=false;f.pavorCtrl=false}
     salvar();render();return}
   if(t.closest('#btnTirarImg')){e.stopPropagation();ficha.imagem='';salvar();render();return}
   if(editando()&&t.closest('#retrato')&&!t.closest('input')){escolherImagem();return}
@@ -1307,58 +1349,77 @@ function abrirLimite(){
 }
 
 // ---------- testes de lesão e trauma ----------
-function abrirTeste(tp){const f=ficha,T=TESTE[tp],les=tp==='lesao';
-  const desenhar=(msg='',d20=null,feito=false)=>{const ant=Number(f.cena[tp])||0,dt=dtTeste(f,tp),prox=dtTeste(f,tp,ant+1),trans=tp==='trauma'&&f.classe==='Transformado';
-    const pode=f.histTestes.some(h=>h.tipo===tp),L=f[LKEY[tp]]||[];
-    const tabela=d20!==null?`<div style="margin-top:10px"><div class="lbl" style="margin-bottom:6px">Toque no resultado do d20</div>
-      <div class="tablt">${TAB_LT[tp].map((r,k)=>{const ja=r[4]!=='soma'&&L.some(x=>x.nome===r[2]),hit=d20&&d20>=r[0]&&d20<=r[1],fatal=r[4]==='morte'||r[4]==='colapso';
-        return `<div class="trow ${ja?'ja':''} ${hit?'hit':''} ${fatal?'fatal':''}" ${ja?'':`data-pick-lt="${k}"`}><span class="d">${faixaD20(r)}</span><span class="n">${esc(r[2])}${ja?' <small>(já tem, role de novo)</small>':''}</span><span class="e">${esc(r[3])}</span></div>`}).join('')}</div></div>`:'';
-    caixa(`Teste de ${T.cap} — DT ${dt}`,`${feito?'':`<p style="margin-top:0">Role <b>${T.per}</b> (${T.atr}).${trans?' <span class="small">Transformado: a DT de trauma só sobe a cada 2 testes.</span>':''}</p>
-     <div style="background:var(--in);border:1px dashed #4a4560;border-radius:8px;padding:9px;color:var(--dim);text-align:center;margin-bottom:12px">Rolar pela ficha (etapa 3, com as perícias)</div>
-     <div class="lbl">${msg&&les?'Próxima rodada (DT '+dt+'), rolei e o resultado foi:':'Rolei com dado físico, o resultado foi:'}</div>
-     <div class="row" style="flex-wrap:nowrap"><button data-res="passou" style="flex:1;border-color:#5fd38d">Passei</button><button data-res="falhou" style="flex:1;border-color:var(--vida)">Falhei</button><button data-res="nat20" style="flex:1;border-color:var(--acc2)">20 natural</button></div>`}
-     ${msg||`<p class="small" style="line-height:1.6">${les?`Passei: nenhuma lesão, continua morrendo, próxima DT ${prox}<br>Falhei: role na tabela de lesões, próxima DT ${prox}`:`Passei: nada acontece, continua com 0 PD<br>Falhei: role na tabela de traumas, continua com 0 PD`}<br>20 natural: volta com 1 ${T.rn}</p>`}
-     ${tabela}
-     ${feito?'<button data-res="fechar" class="pri" style="width:100%;margin-top:4px">Fechar</button>':''}
-     <div style="border-top:1px solid var(--line);padding-top:10px;margin-top:10px">
-      <div class="lbl">${les?'Rodadas morrendo':'Testes de trauma na cena'}: ${ant}</div>
-      <div class="row" style="flex-wrap:nowrap">${pode?'<button data-res="refazer" style="flex:1">Refazer teste</button>':''}<button data-res="curar" style="flex:1">Ajustar ${T.rn}</button><button data-res="encerrar" style="flex:1">Encerrar cena</button></div>
-     </div>`)};
-  const pronto=(txt,cls='ok')=>{salvar();render();desenhar(`<p class="${cls}" style="font-weight:600;margin-top:0">${esc(txt)}</p>`,null,true)};
-  const escolher=k=>{const r=TAB_LT[tp][k],L=f[LKEY[tp]];
-    const h=[...f.histTestes].reverse().find(h=>h.tipo===tp);if(h&&!h.snap)h.snap=JSON.stringify({l:f.lesoes,t:f.traumas,fim:f.fim,v:f.vida.atual,p:f.pd.atual,pv:f.pavor});
-    const x=L.find(x=>x.nome===r[2]);
+function abrirTeste(tp){const f=ficha,T=TESTE[tp],les=tp==='lesao',trans=tp==='trauma'&&f.classe==='Transformado';
+  let abTab=false,num='',undo=null;
+  const snap=()=>JSON.stringify({l:f.lesoes,t:f.traumas,fim:f.fim,v:f.vida.atual,p:f.pd.atual,pv:f.pavor,c:f.condicoes});
+  const volta=z=>{z=JSON.parse(z);f.lesoes=z.l;f.traumas=z.t;f.fim=z.fim;f.vida.atual=z.v;f.pd.atual=z.p;if(z.pv!==undefined)f.pavor=z.pv;if(z.c)f.condicoes=z.c};
+  const rodape=()=>{const ant=Number(f.cena[tp])||0,pode=f.histTestes.some(h=>h.tipo===tp);
+    return `<div class="ltfoot"><span>${ant+1}º teste na cena · próximo: DT ${dtTeste(f,tp,ant+1)}${trans?' <i>(Transformado: sobe a cada 2 testes)</i>':''}</span>
+      <span class="ltlinks">${pode?'<a data-res="refazer">Refazer</a>':''}<a data-res="curar">Ajustar ${T.rn}</a><a data-res="encerrar">Encerrar cena</a></span></div>`};
+  const tela1=(aviso='')=>{const dt=dtTeste(f,tp);
+    caixa(`Teste de ${T.nome}`,`${aviso}<p class="ltsub">Role <b>${T.per}</b> (${T.atr}). Como foi?</p>
+     <div class="ltbig"><button data-res="passou" class="ltok">Passei <small>${les?'fica inconsciente e morrendo':'nada acontece, segue com 0 PD'}</small></button>
+      <button data-res="falhou" class="ltno">Falhei <small>rola na tabela</small></button>
+      <div class="row" style="flex-wrap:nowrap"><button data-res="nat20" class="ltcr">20 natural${les?'':` <small>volta com 1 ${T.rn}</small>`}</button>${les?'<button data-res="nat1" class="ltno" style="justify-content:center">1 natural</button>':''}</div></div>
+     ${rodape()}`);$('mTit').innerHTML=`Teste de ${T.nome} <span class="ltdt">DT ${dt}</span>`};
+  const linhaTab=()=>{const L=f[LKEY[tp]]||[];return `<div class="tablt" style="margin-top:10px">${TAB_LT[tp].map((r,k)=>{const ja=r[4]!=='soma'&&L.some(x=>x.nome===r[2]),fatal=r[4]==='morte'||r[4]==='colapso';
+        return `<div class="trow ${ja?'ja':''} ${fatal?'fatal':''}" ${ja?'':`data-pick-lt="${k}"`}><span class="d">${faixaD20(r)}</span><span class="n">${esc(r[2])}${ja?' <small>(já tem, role de novo)</small>':''}</span><span class="e">${esc(r[3])}</span></div>`}).join('')}</div>`};
+  const tela2=(erro='')=>{const bn=bonusLT(f);
+    caixa(`Tabela de ${T.tab}`,`<p class="ltsub">Role 1d20 e digite o resultado do dado.</p>
+     <input id="ltNum" class="ltnum" type="number" inputmode="numeric" min="1" max="20" value="${esc(num)}" placeholder="d20">
+     <div class="ltbonus" id="ltBon">${bn?`+${bn} pelo nível ${f.nivel}`:'Sem bônus de nível'}</div>
+     ${erro?`<p class="err" style="font-weight:600;text-align:center;margin:8px 0 0">${esc(erro)}</p>`:''}
+     <button data-res="ver" class="pri" style="width:100%;margin-top:12px;padding:12px;font-size:15px">Ver resultado</button>
+     <a class="ltlink" data-res="tab">${abTab?'esconder tabela':'ver tabela completa'}</a>${abTab?linhaTab():''}`);
+    const i=$('ltNum'),bo=$('ltBon');const up=()=>{num=i.value;const v=parseInt(i.value);bo.innerHTML=(bn?`+${bn} pelo nível ${f.nivel}`:'Sem bônus de nível')+(v>=1&&v<=20?` = <b>${Math.min(v+bn,99)}</b>`:'')};
+    i.oninput=up;i.onkeydown=e=>{if(e.key==='Enter')$('mCorpo').querySelector('[data-res="ver"]').click()};up();setTimeout(()=>i.focus(),50)};
+  const tela3=(cap,nome,txt,nota,tom,extra='',podeErrar=true)=>{
+    caixa(`Teste de ${T.nome}`,`<div class="ltres ${tom}"><div class="t">${esc(cap)}</div><h4>${esc(nome)}</h4>${txt?`<p>${esc(txt)}</p>`:''}</div>
+     ${nota?`<p class="ltnota">${nota}</p>`:''}${extra}
+     <button data-res="fechar" class="pri" style="width:100%;margin-top:10px;padding:12px;font-size:15px">OK</button>
+     ${podeErrar&&undo?'<a class="ltlink" data-res="errei">errei o número</a>':''}`)};
+  const curaTxt=r=>r[4]==='membro'?'Olho, mão ou pé: o mestre decide se está inutilizado (Medicina DT 25) ou decepado (permanente).':'Cura: '+CURA_LT[tp];
+  const aplicar=(k,tot)=>{const r=TAB_LT[tp][k],L=f[LKEY[tp]]=f[LKEY[tp]]||[];undo=snap();
+    const h=[...f.histTestes].reverse().find(h=>h.tipo===tp);if(h&&!h.snap)h.snap=undo;
+    const x=L.find(x=>x.nome===r[2]),cap=(tot!=null?tot+' · ':'')+T.cap,cor=les?'les':'tra',pos=les?'Sobreviveu à tabela: sai do estado de morrendo.':'';
+    const fim=(nota,tom=cor,extra)=>{salvar();render();tela3(cap,r[2],r[3],nota,tom,extra)};
     switch(r[4]){
-      case 'morte':f.fim='morto';return pronto('Morte súbita: o personagem morreu.','err');
-      case 'colapso':f.fim='colapso';return pronto('Colapso total: o personagem virou NPC.','err');
-      case 'volta':f.vida.atual=Math.max(f.vida.atual,1);return pronto('Surto de adrenalina: sem sequelas, volta com 1 PV.');
-      case 'folego':f.vida.atual=Math.max(f.vida.atual,1);if(!x)L.push({nome:r[2]});return pronto('Último fôlego: volta com 1 PV e age na próxima rodada. No fim dela, morre.','err');
-      case 'aviso':if(r[2]==='Pânico'){pavorSobe(f);return pronto(`Pânico: dado de pavor agora é d${f.pavor}.`,'err')}return pronto(r[2]+': '+r[3],'err');
-      case 'anima':salvar();render();desenhar(`<p class="ok" style="font-weight:600;margin-top:0">Injeção de ânimo: role 1d4 e marque quantos PD recupera.</p>
-        <div class="row" style="flex-wrap:nowrap">${[1,2,3,4].map(n=>`<button data-res="anima${n}" style="flex:1">${n}</button>`).join('')}<button data-res="anima" style="flex:1.6">Rolar 1d4</button></div>`,null,true);return;
+      case 'morte':f.fim='morto';return fim('O personagem morreu.','fatal');
+      case 'colapso':f.fim='colapso';return fim('O personagem virou NPC.','fatal');
+      case 'volta':f.vida.atual=Math.max(f.vida.atual,1);return fim('Já aplicado: volta com 1 PV. '+pos,'bom');
+      case 'folego':f.vida.atual=Math.max(f.vida.atual,1);if(!x)L.push({nome:r[2]});return fim('Já aplicado: volta com 1 PV. No fim da próxima rodada, o personagem morre.','fatal');
+      case 'aviso':if(r[2]==='Onda de medo'){pavorSobe(f);return fim(`Já aplicado: seu dado de pavor agora é <b>d${f.pavor}</b>.`)}
+        if(r[2]==='Confusão'){f.condicoes=f.condicoes||[];if(!f.condicoes.some(c=>c.nome==='Confuso'))f.condicoes.push({nome:'Confuso'});return fim('Já aplicado: Confuso marcado nas condições.')}
+        return fim('');
+      case 'anima':return fim('Role 1d4 e marque quantos PD recupera:','bom',`<div class="row" style="flex-wrap:nowrap">${[1,2,3,4].map(n=>`<button data-res="anima${n}" style="flex:1">${n}</button>`).join('')}<button data-res="anima" style="flex:1.6">Rolar 1d4</button></div>`);
       default:if(x&&r[4]==='soma')x.n=(x.n||1)+1;else if(!x)L.push({nome:r[2]});
-        return pronto(`Anotado: ${r[2]}. ${r[3]}`,'err')}};
-  desenhar();
-  $('mCorpo').onclick=e=>{const pk=e.target.closest('[data-pick-lt]');if(pk){escolher(Number(pk.dataset.pickLt));return}
+        return fim(`Já marcada na ficha. ${curaTxt(r)}${pos?'<br>'+pos:''}`)}};
+  tela1();
+  $('mCorpo').onclick=e=>{const pk=e.target.closest('[data-pick-lt]');if(pk){aplicar(Number(pk.dataset.pickLt),null);return}
     const b=e.target.closest('[data-res]');if(!b)return;const r=b.dataset.res;
     if(r==='curar'){fecharModal();abrirAjuste(T.rec);return}
     if(r==='fechar'){fecharModal();return}
-    if(r.startsWith('anima')){const n=r==='anima'?1+Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]%4):Number(r.slice(5));f.pd.atual=Math.max(0,f.pd.atual)+n;return pronto(`Injeção de ânimo: recupera ${n} PD.`)}
-    if(r==='encerrar'){if(!confirm('Encerrar a cena? Os testes de lesão e trauma voltam a zero e a Contusão sai.'))return;encerrarCena(f);salvar();render();fecharModal();return}
+    if(r==='tab'){abTab=!abTab;tela2();return}
+    if(r==='errei'){if(undo){volta(undo);undo=null;salvar();render()}tela2();return}
+    if(r==='ver'){const v=parseInt(num);if(!(v>=1&&v<=20))return tela2('Digite um número de 1 a 20.');const tot=v+bonusLT(f),L=f[LKEY[tp]]||[];
+      const k=TAB_LT[tp].findIndex(x=>Math.min(tot,20)>=x[0]&&Math.min(tot,20)<=x[1]),rr=TAB_LT[tp][k];
+      if(rr[4]!=='soma'&&!['morte','colapso','volta','anima','folego'].includes(rr[4])&&L.some(x=>x.nome===rr[2])){num='';return tela2(`Deu ${rr[2]}, que você já tem. Role de novo.`)}
+      aplicar(k,tot);return}
+    if(r.startsWith('anima')){const n=r==='anima'?1+Math.floor(crypto.getRandomValues(new Uint32Array(1))[0]%4):Number(r.slice(5));f.pd.atual=Math.max(0,f.pd.atual)+n;salvar();render();undo=null;
+      return tela3(T.cap,'Injeção de ânimo',`Você recuperou ${n} PD.`,'','bom')}
+    if(r==='encerrar'){if(!confirm('Encerrar a cena? Os testes de lesão e trauma voltam a zero.'))return;encerrarCena(f);salvar();render();fecharModal();return}
     if(r==='refazer'){for(let i=f.histTestes.length-1;i>=0;i--){const h=f.histTestes[i];if(h.tipo!==tp)continue;f.histTestes.splice(i,1);
-        if(h.snap){const z=JSON.parse(h.snap);f.lesoes=z.l;f.traumas=z.t;f.fim=z.fim;f.vida.atual=z.v;f.pd.atual=z.p;if(z.pv!==undefined)f.pavor=z.pv}
+        if(h.snap)volta(h.snap);
         f.cena[tp]=h.antes;f[T.rec].atual=h.atual;if(!les)f.traumaPendente=true;break}
-      salvar();render();desenhar();return}
+      salvar();render();tela1();return}
     f.histTestes.push({tipo:tp,antes:Number(f.cena[tp])||0,atual:f[T.rec].atual});if(f.histTestes.length>50)f.histTestes.shift();
-    f.cena[tp]=(Number(f.cena[tp])||0)+1;
-    if(r==='nat20'){f[T.rec].atual=1;if(!les)f.traumaPendente=false;salvar();render();fecharModal();return}
-    if(!les)f.traumaPendente=false;
+    f.cena[tp]=(Number(f.cena[tp])||0)+1;if(!les)f.traumaPendente=false;
+    const prox=dtTeste(f,tp);undo=null;num='';abTab=false;
+    if(r==='nat1'){f.histTestes[f.histTestes.length-1].snap=snap();f.fim='morto';salvar();render();return tela3('1 natural · Lesão','Morte','O teste de lesão deu 1 natural.','O personagem morreu.','fatal','',false)}
+    if(r==='nat20'){f[T.rec].atual=1;salvar();render();return tela3('20 natural · '+T.cap,'Sucesso crítico',`Você recupera 1 ${T.rn}${les?' e sai do estado inconsciente e morrendo':''}.`,'Já aplicado.','bom','',false)}
     salvar();render();
-    if(!les&&r==='passou'){fecharModal();return}
-    const prox=dtTeste(f,tp);
-    if(r==='falhou'){desenhar(`<p class="err" style="font-weight:600">Falhou. Próximo teste ${les?'na próxima rodada':'de trauma na cena'}: DT ${prox}.</p>`,0);return}
-    desenhar(`<p class="ok" style="font-weight:600">Passou: nenhuma lesão, continua morrendo. Próxima rodada: DT ${prox}.</p>`);
-  };
+    if(r==='passou')return tela3('Passou · '+T.cap,les?'Inconsciente e morrendo':'Nada acontece',les?'Nenhuma lesão, mas você continua morrendo.':'Você continua com 0 PD e age normalmente.',les?`No fim da próxima rodada, novo teste: DT ${prox}.`:`Se sofrer dano mental de novo com 0 PD, novo teste: DT ${prox}.`,'neutro','',false);
+    tela2()};
 }
 function abrirLT(tp,i){const f=ficha,L=f[LKEY[tp]],x=L&&L[i];if(!x)return;const r=acharLT(tp,x.nome)||[0,0,x.nome,'',''],T=TESTE[tp],m=r[4]==='membro';
   const cura=m?(x.estado==='decepado'?'Decepado ou destruído: permanente. Só um ritual ou um item paranormal resolve.':x.estado==='inutilizado'?'Cura: Medicina DT 25, numa ação de interlúdio.':'O mestre decide se está inutilizado (cura com Medicina DT 25) ou decepado (permanente).')
@@ -2026,7 +2087,7 @@ function renderInvLista(){const el=$('aba-inv');if(!el||!ficha)return;const f=fi
   let h=`<div class="lbl">Carga</div><div class="ibar ${C.sobre?'sobre':''}"><div style="width:${pct}%"></div><span>${fmtEsp(C.usado)} / ${C.max} espaços${C.sobre?' · sobrecarregado':''}</span></div>
    <div class="small" style="color:var(--dim)">${C.sobre?(C.usado>C.limite2?'Passou do dobro: não dá pra carregar tudo isso.':'−5 na Defesa e em Acrobacia, Crime e Furtividade, −3 m de deslocamento.'):'Até '+C.limite2+' sobrecarregado.'}</div>`;
   if(E)h+=`<div class="icomp">${esc(C.desc)} = ${C.base}${C.ext.map(e=>` + ${esc(e[0])} ${e[1]}`).join('')} <span class="bon">Bônus <input type="number" data-bonus="carga" value="${C.bon}"></span> = <b>${C.max}</b></div>`;
-  h+=lim?`<div class="ipat">${[1,2,3,4].map(i=>`<div class="${lim[i-1]&&cont[i]>lim[i-1]?'err':''}">Cat. ${romano(i)}<b>${lim[i-1]?cont[i]+' / '+lim[i-1]:(cont[i]?cont[i]+' / 0':'—')}</b></div>`).join('')}</div>`:'<p class="small" style="color:var(--dim)">Escolha a patente pra ver o limite de itens.</p>';
+  h+=lim?`<div class="ipat">${[1,2,3,4].map(i=>`<div class="${lim[i-1]&&cont[i]>lim[i-1]?'err':''}">Cat. ${romano(i)}<b>${lim[i-1]?cont[i]+' / '+lim[i-1]:(cont[i]?cont[i]+' / 0':'—')}</b></div>`).join('')}</div>`:'<p class="small" style="color:var(--dim)">Escolha a patente pra ver o limite de itens.</p>';h+=riqHtml(ficha);
   const maos=maosUsadas(f);if(maos>2)h+=`<p class="small err">Empunhando itens demais: ${maos} mãos.</p>`;
   const vistaBar=`<div class="ivis"><button data-ivista="grade" class="${(f.invVista||'grade')==='grade'?'on':''}">Grade</button><button data-ivista="lista" class="${f.invVista==='lista'?'on':''}">Lista</button></div>${(f.invVista||'grade')==='grade'?`<div class="ivis itam" title="Tamanho dos itens">${[['p','Pequeno'],['m','Médio'],['g','Grande']].map(([k,n])=>`<button data-itam="${k}" class="${invTamSel===k?'on':''}" title="${n}"><i class="itq itq-${k}"></i></button>`).join('')}</div>`:''}`;const grupos={Armas:[],'Proteções':[],Geral:[],'Amaldiçoados':[]},DR=podeArrastar('inv');h+=`<div class="ivbar">${vistaBar}${ordBar('inv')}</div>`;
   f.inv.forEach((x,i)=>{if(!x.uid)x.uid=novoUid();const e=itemEf(f,x);grupos[grupoInv(e.b)].push({x,i,e,k:x.uid,nome:e.b.nome,g:grupoInv(e.b)})});
@@ -2048,7 +2109,7 @@ function renderInvGrade(){if(ficha&&ordemDe('inv')!=='minha')invOrg=false;const 
   let h=`<div class="lbl">Carga</div><div class="ibar ${C.sobre?'sobre':''}"><div style="width:${pct}%"></div><span>${fmtEsp(C.usado)} / ${C.max} espaços${C.sobre?' · sobrecarregado':''}</span></div>
    <div class="small" style="color:var(--dim)">${C.sobre?(C.usado>C.limite2?'Passou do dobro: não dá pra carregar tudo isso.':'−5 na Defesa e em Acrobacia, Crime e Furtividade, −3 m de deslocamento.'):'Até '+C.limite2+' sobrecarregado.'}</div>`;
   if(E)h+=`<div class="icomp">${esc(C.desc)} = ${C.base}${C.ext.map(e=>` + ${esc(e[0])} ${e[1]}`).join('')} <span class="bon">Bônus <input type="number" data-bonus="carga" value="${C.bon}"></span> = <b>${C.max}</b></div>`;
-  h+=lim?`<div class="ipat">${[1,2,3,4].map(i=>`<div class="${lim[i-1]&&cont[i]>lim[i-1]?'err':''}">Cat. ${romano(i)}<b>${lim[i-1]?cont[i]+' / '+lim[i-1]:(cont[i]?cont[i]+' / 0':'—')}</b></div>`).join('')}</div>`:'<p class="small" style="color:var(--dim)">Escolha a patente pra ver o limite de itens.</p>';
+  h+=lim?`<div class="ipat">${[1,2,3,4].map(i=>`<div class="${lim[i-1]&&cont[i]>lim[i-1]?'err':''}">Cat. ${romano(i)}<b>${lim[i-1]?cont[i]+' / '+lim[i-1]:(cont[i]?cont[i]+' / 0':'—')}</b></div>`).join('')}</div>`:'<p class="small" style="color:var(--dim)">Escolha a patente pra ver o limite de itens.</p>';h+=riqHtml(ficha);
   const maos=maosUsadas(f);if(maos>2)h+=`<p class="small err">Empunhando itens demais: ${maos} mãos.</p>`;
   {const nt=talEquip(f),lt=limTalisma(f);if(nt>lt)h+=`<p class="small err">Talismãs equipados demais: ${nt} de ${lt}.</p>`}
   const DR=podeArrastar('inv');const vistaBar=`<div class="ivis"><button data-ivista="grade" class="${(f.invVista||'grade')==='grade'?'on':''}">Grade</button><button data-ivista="lista" class="${f.invVista==='lista'?'on':''}">Lista</button></div>${(f.invVista||'grade')==='grade'?`<div class="ivis itam" title="Tamanho dos itens">${[['p','Pequeno'],['m','Médio'],['g','Grande']].map(([k,n])=>`<button data-itam="${k}" class="${invTamSel===k?'on':''}" title="${n}"><i class="itq itq-${k}"></i></button>`).join('')}</div>`:''}`;h+=`<div class="ivbar">${vistaBar}${ordemDe('inv')==='minha'?`<button class="iorg ${invOrg?'on':''}" data-iorg>${invOrg?'Concluir':'Organizar'}</button>`:''}${ordBar('inv')}</div>`;
@@ -2391,7 +2452,76 @@ function abrirAddItem(){const f=ficha;let sel=null,selEl='';
     const ie=t.closest('[data-iael]');if(ie){selEl=ie.dataset.iael;desenhar();return}
     const ok=t.closest('[data-iaok]');if(ok&&sel&&!ok.disabled){const nv={uid:novoUid(),id:sel.id,nome:sel.nome,qtd:1,encontrado:ok.dataset.iaok==='1'};if(selEl&&/\(Elemento\)/.test(sel.nome||''))nv.el=selEl;f.inv.push(nv);salvar();render();fecharModal();return}
     const s2=t.closest('[data-iasel]');if(s2){sel=acharItem(s2.dataset.iasel);selEl='';desenhar();$('mCorpo').scrollTop=0}}}
-$('aba-inv').addEventListener('click',e=>{const t=e.target;if(t.closest('[data-iadd]')){abrirAddItem();return}
+// ---------- busca na ficha (estilo PDF) ----------
+const BUSCA={q:'',marks:[],cur:-1,mexendo:false,t:null};
+const fbNorm=c=>c.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+function fbLimpar(){BUSCA.mexendo=true;document.querySelectorAll('#fichaCorpo mark.fm').forEach(m=>{const p=m.parentNode;p.replaceChild(document.createTextNode(m.textContent),m);p.normalize()});BUSCA.marks=[];BUSCA.mexendo=false;BUSCA.obs&&BUSCA.obs.takeRecords()}
+function fbAba(el){const a=el.closest('[id^="aba-"]');return a&&a.id!=='aba-pericias'?a:null}
+function fbMarcar(manter){const alvo=manter&&BUSCA.marks[BUSCA.cur]?BUSCA.marks[BUSCA.cur].textContent:null;fbLimpar();const q=fbNorm(BUSCA.q.trim());
+  if(q.length<2){fbContar();return}
+  BUSCA.mexendo=true;const raiz=$('fichaCorpo'),w=document.createTreeWalker(raiz,NodeFilter.SHOW_TEXT),ns=[];
+  while(w.nextNode()){const n=w.currentNode,p=n.parentElement;if(!p||!n.nodeValue.trim())continue;
+    if(p.closest('select,option,script,style,textarea,.fbusca'))continue;
+    const ab=fbAba(p),hid=p.closest('.hidden');if(hid&&hid!==ab)continue;
+    if(!ab&&!p.getClientRects().length)continue;
+    ns.push(n)}
+  for(const n of ns){const t=n.nodeValue;let nt='',map=[];for(let i=0;i<t.length;i++){const c=fbNorm(t[i]);for(const _ of c)map.push(i);nt+=c}
+    const hits=[];let i=nt.indexOf(q);while(i>=0){hits.push([map[i],map[i+q.length-1]+1]);i=nt.indexOf(q,i+q.length)}
+    for(let h=hits.length-1;h>=0;h--){const r=document.createRange();r.setStart(n,hits[h][0]);r.setEnd(n,hits[h][1]);const m=document.createElement('mark');m.className='fm';try{r.surroundContents(m)}catch(e){}}}
+  BUSCA.marks=[...raiz.querySelectorAll('mark.fm')];BUSCA.mexendo=false;BUSCA.obs&&BUSCA.obs.takeRecords();
+  if(!BUSCA.marks.length)BUSCA.cur=-1;else if(alvo!=null){BUSCA.cur=Math.min(Math.max(BUSCA.cur,0),BUSCA.marks.length-1)}else BUSCA.cur=0;
+  fbPinta();fbContar()}
+function fbPinta(){BUSCA.marks.forEach((m,i)=>m.classList.toggle('cur',i===BUSCA.cur))}
+function fbContar(){const c=$('fbCnt');if(!c)return;$('fBusca').classList.toggle('doca',BUSCA.q.trim().length>=2&&matchMedia('(max-width:760px)').matches);const n=BUSCA.marks.length;c.textContent=BUSCA.q.trim().length<2?'':n?`${BUSCA.cur+1} de ${n}`:'nada';$('fbUp').disabled=$('fbDn').disabled=!n}
+function fbIr(d){const n=BUSCA.marks.length;if(!n)return;BUSCA.cur=(BUSCA.cur+d+n)%n;fbPinta();fbContar();const m=BUSCA.marks[BUSCA.cur],ab=fbAba(m),mob=matchMedia('(max-width:760px)').matches;
+  if(ab){const k=ab.id.slice(4);if(mob){if(!$('direita').classList.contains('aberta')||abaA!==k)abrirGav(k)}else if(!abaVisivel(k))mostrarAba(k,'A')}
+  else if(mob&&$('direita').classList.contains('aberta'))fecharGav();
+  setTimeout(()=>{const mm=BUSCA.marks[BUSCA.cur];if(mm&&mm.isConnected)mm.scrollIntoView({block:'center',behavior:'smooth'})},60)}
+(()=>{const i=$('fbQ');if(!i)return;
+  i.addEventListener('input',()=>{BUSCA.q=i.value;clearTimeout(BUSCA.t);BUSCA.t=setTimeout(()=>{fbMarcar(false);if(BUSCA.marks.length){BUSCA.cur=-1;fbIr(1)}},180)});
+  i.addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();fbIr(e.shiftKey?-1:1)}if(e.key==='Escape'){i.value='';BUSCA.q='';fbMarcar(false)}});
+  $('fbDn').onclick=()=>fbIr(1);$('fbUp').onclick=()=>fbIr(-1);$('fbX').onclick=()=>{i.value='';BUSCA.q='';fbMarcar(false)};
+  BUSCA.obs=new MutationObserver(()=>{if(BUSCA.mexendo||BUSCA.q.trim().length<2)return;clearTimeout(BUSCA.r);BUSCA.r=setTimeout(()=>fbMarcar(true),220)});BUSCA.obs.observe($('fichaCorpo'),{childList:true,subtree:true,characterData:false});
+})();
+// ---------- riqueza ----------
+const RIQ=['Pé-rapado','Humilde','Classe Média','Confortável','Abastado','Rico','Magnata'];
+const RIQ_C=['Pé-rap.','Humilde','Classe M.','Confort.','Abastado','Rico','Magnata'];
+const FAIXAS=[['Trivial','lanche, ônibus'],['Barato','roupa, ferramenta'],['Moderado','celular, avião'],['Caro','notebook, viagem'],['Muito caro','moto, reforma'],['Fortuna','carro, imóvel']];
+const riqDe=f=>Math.max(1,Math.min(7,Number(f.riq)||2));
+// faixa j (0..5) equivale ao estágio j+2; retorna null (não dá), 0 (direto) ou DT
+function dtCompra(e,j){if(e===7)return 0;if(e===1)return j===0?10:null;const d=(j+2)-e;if(d<=-2)return 0;if(d===-1)return 5;if(d===0)return 10;if(d===1)return 15;if(d===2)return 20;return null}
+function riqDica(e){if(e===7)return 'compra qualquer coisa';if(e===1)return 'só coisas triviais, DT 10';let m=-1;for(let j=0;j<6;j++)if(dtCompra(e,j)!==null)m=j;return 'consegue comprar até '+FAIXAS[m][0]}
+function riqHtml(f){const e=riqDe(f),E=editando();
+  return `<div class="irq"><div class="irqn"><div class="l">Riqueza</div><b>${RIQ[e-1]}</b></div>
+   <div class="irqt" title="${esc(riqDica(e))}">${RIQ.map((n,k)=>`<i class="${k<e?'on':''}" ${E?`data-riqset="${k+1}" title="${n}"`:''}></i>`).join('')}</div>
+   <button class="pri" data-riq="comprar">Comprar</button><button data-riq="subir">Subir</button></div>`}
+function abrirCompra(){const f=ficha;let e=riqDe(f),j=null,fim='';
+  const desenhar=()=>{e=riqDe(f);
+    if(j===null){caixa('Comprar',`<div class="rqtopo"><b>${RIQ[e-1]}</b><span>${esc(riqDica(e))}</span></div><div class="lbl">Quanto custa o item?</div>
+      ${FAIXAS.map((x,k)=>{const d=dtCompra(e,k);return `<button class="rqop ${d===null?'x':''}" ${d===null?'disabled':`data-rqf="${k}"`}><span>${x[0]} <small>${x[1]}</small></span><span class="dt">${d===null?'não dá':d===0?'compra direto':'DT '+d}</span></button>`}).join('')}
+      <p class="rqex">Armas, proteções, equipamento tático e itens paranormais não se compram: vêm da Ordem ou das missões.</p>`);return}
+    const d=dtCompra(e,j);
+    if(fim){caixa('Comprar',fim);return}
+    caixa('Comprar',`<div class="lbl">${FAIXAS[j][0]} · DT ${d}</div><p class="ltsub">Role 1d20, sem somar nada. Como foi?</p>
+      <div class="row" style="flex-wrap:nowrap"><button data-rq="ok" class="rqb" style="border-color:#5fd38d">Passei</button><button data-rq="no" class="rqb" style="border-color:var(--vida)">Falhei</button></div>
+      <p class="rqex">Passou: compra e continua ${RIQ[e-1]}.<br>${e===1?'Falhou: não consegue comprar.':`Falhou: compra mesmo assim, mas cai pra ${RIQ[e-2]}.`}</p>
+      <a class="ltlink" data-rq="volta">voltar</a>`)};
+  const res=(tom,tit,txt)=>{fim=`<div class="ltres ${tom}"><h4>${esc(tit)}</h4><p>${esc(txt)}</p></div><button data-rq="fechar" class="pri" style="width:100%;margin-top:12px;padding:12px;font-size:15px">OK</button>`;desenhar()};
+  desenhar();
+  $('mCorpo').onclick=ev=>{const o=ev.target.closest('[data-rqf]');if(o){j=Number(o.dataset.rqf);if(dtCompra(e,j)===0)return res('bom','Comprado','Sem teste: cabe tranquilo no seu bolso.');desenhar();return}
+    const b=ev.target.closest('[data-rq]');if(!b)return;const a=b.dataset.rq;
+    if(a==='fechar'){fecharModal();return}if(a==='volta'){j=null;desenhar();return}
+    if(a==='ok')return res('bom','Comprado',`Você continua ${RIQ[e-1]}.`);
+    if(a==='no'){if(e===1)return res('neutro','Não deu','O dinheiro não chegou pra isso.');f.riq=e-1;salvar();renderInv();return res('les','Comprou, mas apertou',`Agora você é ${RIQ[e-2]}.`)}}}
+function abrirSubir(){const f=ficha,e=riqDe(f);
+  caixa('Subir de estágio',`<div class="rqtopo"><b>${RIQ[e-1]}</b><span>agora</span></div>
+   <p class="ltsub" style="margin-top:10px">Como você ganhou dinheiro?</p>
+   <div class="rqlst"><p><b>Pagamento da Ordem:</b> depois de uma missão bem-sucedida, teste DT 15 (1d20 puro). Passou, sobe um estágio.</p>
+   <p><b>Trabalho na Folga da Ordem:</b> cada sucesso nos testes de trabalho sobe um estágio.</p>
+   <p><b>Dinheiro encontrado, herança, recompensa:</b> o mestre decide.</p></div>
+   <div class="row" style="flex-wrap:nowrap;margin-top:12px"><button data-sb="-1" class="rqb">Descer 1</button><button data-sb="1" class="rqb pri" ${e>=7?'disabled':''}>Subir 1</button></div>`);
+  $('mCorpo').onclick=ev=>{const b=ev.target.closest('[data-sb]');if(!b)return;f.riq=Math.max(1,Math.min(7,riqDe(f)+Number(b.dataset.sb)));salvar();renderInv();abrirSubir()}}
+$('aba-inv').addEventListener('click',e=>{const t=e.target;{const rq=t.closest('[data-riq]');if(rq){rq.dataset.riq==='comprar'?abrirCompra():abrirSubir();return}const rs=t.closest('[data-riqset]');if(rs){ficha.riq=Number(rs.dataset.riqset);salvar();renderInv();return}}if(t.closest('[data-iadd]')){abrirAddItem();return}
   if(t.closest('[data-ifecha]')){invSel=null;renderInv();return}
   const gf=t.closest('[data-ifmt]');if(gf){const bx=gf.closest('[data-ifmtbox]');const it=bx&&ficha.inv.find(x=>x.uid===bx.dataset.ifmtbox);if(it&&it.custom){it.custom.forma=gf.dataset.ifmt;it.giros=[];it.pos=[];salvar();renderInv()}return}
   const ge=t.closest('[data-iesp]');if(ge){invOri(ge,ge.dataset.iesp,true);return}
