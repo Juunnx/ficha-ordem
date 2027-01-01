@@ -310,6 +310,8 @@ mark.fm.cur{background:#ff7a00;color:#111;box-shadow:0 0 0 3px #ff7a00aa}
 .iafc.raec{border-color:color-mix(in srgb,var(--rc) 55%,transparent)}.iafc.raec.on{background:var(--rc);border-color:var(--rc);color:#111}.iafc.raec.on i{color:#222}
 .iaprev .rpop{grid-template-columns:1fr;gap:10px}.iaprev .rpl{display:flex;flex-direction:column;align-items:center}
 .iacol #raFp{flex-shrink:0}
+.abas.abaed [data-aba],.mrail.abaed [data-raba]{cursor:grab;touch-action:none;border-style:dashed}
+.abarr{opacity:.6;outline:2px solid var(--acc);outline-offset:1px}
 .ltdt{display:inline-block;background:#231f31;border:1px solid var(--line);border-radius:8px;padding:1px 8px;font-size:13px;color:var(--acc2);margin-left:6px;vertical-align:middle;font-weight:600}
 .ltsub{color:var(--mut);font-size:14px;margin:0 0 12px}.ltbig{display:flex;flex-direction:column;gap:8px}
 .ltbig button{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 13px;font-size:15px;font-weight:600;border-radius:10px;text-align:left;flex:1}
@@ -791,7 +793,7 @@ body:has(#viewPlayer:not(.hidden)){overflow:hidden}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2027-01-02.19';
+const VERSAO='2027-01-02.20';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1182,7 +1184,7 @@ $('identidade').addEventListener('change',e=>{const s=e.target.closest('[data-op
   if(!s.value)delete P[k];else{if(!P[k]&&Object.keys(P).length>=2){s.value='';return}P[k]=s.value}salvar();render();renderPericias()});
 
 // ---------- render do painel ----------
-function render(){
+function render(){try{aplicarOrdemAbas()}catch(e){}
   if(!ficha||tela!=='ficha')return;
   $('btnModoEditar').classList.toggle('on',editando());$('btnModoJogar').classList.toggle('on',!editando());
   const f=ficha,E=editando(),P=[];
@@ -2620,6 +2622,19 @@ function abrirAddItem(){const f=ficha;let sel=null,selEl='';
     const ie=t.closest('[data-iael]');if(ie){selEl=ie.dataset.iael;desenhar();return}
     const ok=t.closest('[data-iaok]');if(ok&&sel&&!ok.disabled){const nv={uid:novoUid(),id:sel.id,nome:sel.nome,qtd:1,encontrado:ok.dataset.iaok==='1'};if(selEl&&/\(Elemento\)/.test(sel.nome||''))nv.el=selEl;f.inv.push(nv);salvar();render();fecharModal();return}
     const s2=t.closest('[data-iasel]');if(s2){sel=acharItem(s2.dataset.iasel);selEl='';desenhar();$('mCorpo').scrollTop=0}}}
+// ---------- ordem das abas (modo editar) ----------
+function ordemAbas(){const o=(ficha&&Array.isArray(ficha.abasOrdem))?ficha.abasOrdem.filter(k=>ABAS.includes(k)):[];return [...o,...ABAS.filter(k=>!o.includes(k))]}
+function aplicarOrdemAbas(){const ord=ordemAbas(),E=!!ficha&&editando();for(const id of ['abas','abas2']){const bar=$(id);if(!bar)continue;const sp=bar.querySelector('.sp');for(const k of ord){const el=bar.querySelector(`[data-aba="${k}"]`);if(el)bar.insertBefore(el,sp)}bar.classList.toggle('abaed',E)}$('mrail')&&$('mrail').classList.toggle('abaed',E);railRender()}
+let abaArr=null;
+document.addEventListener('pointerdown',e=>{if(!ficha||!editando())return;const t=e.target.closest('#abas [data-aba],#abas2 [data-aba],#mrail [data-raba]');if(!t)return;
+  abaArr={el:t,bar:t.parentElement,x:e.clientX,y:e.clientY,mov:false,vert:t.parentElement.id==='mrail',id:e.pointerId}},true);
+document.addEventListener('pointermove',e=>{if(!abaArr)return;if(!abaArr.mov){if(Math.hypot(e.clientX-abaArr.x,e.clientY-abaArr.y)<8)return;abaArr.mov=true;abaArr.el.classList.add('abarr');try{abaArr.el.setPointerCapture(abaArr.id)}catch(x){}}
+  e.preventDefault();const bar=abaArr.bar,sel=abaArr.vert?'[data-raba]':'[data-aba]';const its=[...bar.querySelectorAll(sel)].filter(x=>x!==abaArr.el);
+  let antes=null;for(const it of its){const r=it.getBoundingClientRect();if(abaArr.vert?e.clientY<r.top+r.height/2:e.clientX<r.left+r.width/2){antes=it;break}}
+  if(antes)bar.insertBefore(abaArr.el,antes);else{const ult=its[its.length-1];if(ult)bar.insertBefore(abaArr.el,ult.nextSibling)}},{passive:false});
+document.addEventListener('pointerup',e=>{if(!abaArr)return;const a=abaArr;abaArr=null;if(!a.mov)return;a.el.classList.remove('abarr');
+  const sel=a.vert?'[data-raba]':'[data-aba]',attr=a.vert?'raba':'aba';ficha.abasOrdem=[...a.bar.querySelectorAll(sel)].map(x=>x.dataset[attr]);salvar();aplicarOrdemAbas();
+  const bloq=ev=>{ev.stopPropagation();ev.preventDefault()};document.addEventListener('click',bloq,{capture:true,once:true});setTimeout(()=>document.removeEventListener('click',bloq,{capture:true}),50)});
 // ---------- busca na ficha (estilo PDF) ----------
 const BUSCA={q:'',marks:[],cur:-1,mexendo:false,t:null};
 const fbNorm=c=>c.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
