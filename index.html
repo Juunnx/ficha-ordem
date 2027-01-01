@@ -700,7 +700,7 @@ body:has(#viewPlayer:not(.hidden)){overflow:hidden}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2027-01-01.23';
+const VERSAO='2027-01-01.24';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -2317,7 +2317,7 @@ function abrirModItem(i){const f=ficha,x=f.inv[i],b=itemBase(x);let aba='mods';
     if(t.closest('[data-imvolta]')){fecharModal();return}
     const it=t.closest('[data-imadd]');if(!it||it.classList.contains('ja'))return;const id=it.dataset.imadd;if(aba==='mods')(x.mods=x.mods||[]).push(id);else (x.mald=x.mald||[]).push(id);salvar();render();fecharModal()}}
 function abrirAddItem(){const f=ficha;let sel=null,selEl='';
-  const ABAS=[['todos','Todos'],['Armas','Armas'],['Proteções','Proteções'],['Acessórios','Acessórios'],['Operacionais','Operacionais'],['Explosivos','Explosivos'],['Munições','Munições'],['Paranormais','Paranormais'],['Amaldiçoados','Amaldiçoados'],['custom','Personalizado']];
+  const ABAS=[['Armas','Armas'],['Proteções','Proteções'],['Acessórios','Acessórios'],['Operacionais','Operacionais'],['Explosivos','Explosivos'],['Munições','Munições'],['Paranormais','Paranormais'],['Amaldiçoados','Amaldiçoados'],['custom','Personalizado']];
   const desenhar=()=>{const a=invFiltro.aba;
     if(a==='custom'){$('iaLista').innerHTML=`<input id="icNome" placeholder="Nome do item"><div class="row" style="flex-wrap:nowrap;margin-top:6px"><label style="flex:1">Categoria <select id="icCat">${['0','I','II','III','IV'].map(c=>`<option>${c}</option>`).join('')}</select></label><label style="flex:1">Espaços <input id="icEsp" type="number" step="0.25" value="1"></label></div>
       <label style="display:block;margin-top:6px">Tipo <select id="icPasta"><option value="Operacionais">Geral</option><option value="Armas">Arma</option><option value="Proteções">Proteção</option></select></label><div id="icFmt"></div><textarea id="icTxt" rows="4" placeholder="O que ele faz" class="p0txt" style="margin-top:6px"></textarea><div class="lbl" style="margin-top:8px">Ícone</div><input id="icBuscaP" class="icbusca" placeholder="Buscar ícone (espada, chave, livro...)"><div class="icgrid p0grid" id="icIcP"></div><p class="iccred">Ícones: game-icons.net (CC BY 3.0)</p><button class="pri" id="icOk" style="width:100%;margin-top:6px">Adicionar</button>`;
@@ -2336,7 +2336,7 @@ function abrirAddItem(){const f=ficha;let sel=null,selEl='';
     ${invFiltro.aba==='custom'?'':`<input id="iaBusca" placeholder="Buscar item" value="${esc(invFiltro.q)}" style="margin-top:8px"><div class="rchips">${['','0','I','II','III','IV'].map(c=>`<span class="rchip ${invFiltro.cat===c?'on':''}" data-iacat="${c}">${c===''?'Todas':'Cat. '+c}</span>`).join('')}</div>`}
     <div id="iaLista" class="lista" style="padding:0;margin-top:8px"></div>`);
   if($('iaBusca'))$('iaBusca').oninput=()=>{invFiltro.q=$('iaBusca').value;sel=null;desenhar()};desenhar();
-  $('mCorpo').onclick=ev=>{const t=ev.target;const ab=t.closest('[data-iaaba]');if(ab){const k=ab.dataset.iaaba;invFiltro.aba=(invFiltro.aba===k&&k!=='todos')?'todos':k;abrirAddItem();return}
+  $('mCorpo').onclick=ev=>{const t=ev.target;const ab=t.closest('[data-iaaba]');if(ab){const k=ab.dataset.iaaba;invFiltro.aba=invFiltro.aba===k?'todos':k;abrirAddItem();return}
     const ct=t.closest('[data-iacat]');if(ct){invFiltro.cat=ct.dataset.iacat;abrirAddItem();return}
     if(t.closest('[data-iavolta]')){sel=null;desenhar();return}
     const ie=t.closest('[data-iael]');if(ie){selEl=ie.dataset.iael;desenhar();return}
