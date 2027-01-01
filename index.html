@@ -98,7 +98,7 @@ details.shb summary span{text-decoration:underline dotted var(--dim);text-underl
 .si .srt{font-size:10px;letter-spacing:1px;text-transform:uppercase;color:var(--acc2);padding:8px 10px 2px}
 .si .sbt{display:flex;gap:6px;flex-wrap:wrap;padding:8px 10px 0}.si .sbt button{flex:1;font-size:12px;min-width:120px}
 .rel-sangue{--rc:#ef4444}.rel-morte{--rc:#94a3b8}.rel-conhecimento{--rc:#eab308}.rel-energia{--rc:#a78bfa}.rel-medo{--rc:#e5e7eb}.rel-variavel{--rc:#9b98ad}
-.rel-contemplacao{--rc:#b07a4f}.rel-transmissao{--rc:#22c55e}.rel-intencao{--rc:#f97316}.rel-assombracao{--rc:#7dd3fc}.rel-melodia{--rc:#2dd4bf}.rel-tinta{--rc:#f472b6}.rel-fervor{--rc:#f97352}.rel-fe{--rc:#d4b872}
+.rel-contemplacao{--rc:#b07a4f}.rel-transmissao{--rc:#22c55e}.rel-intencao{--rc:#f97316}.rel-assombracao{--rc:#7dd3fc}.rel-melodia{--rc:#2dd4bf}.rel-tinta{--rc:#f472b6}.rel-fervor{--rc:#f97352}.rel-fe{--rc:#d4b872}.icgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(40px,1fr));gap:6px;max-width:100%}.ictl{aspect-ratio:1;display:flex;align-items:center;justify-content:center;padding:6px;border-radius:10px;border:1px solid var(--line);background:#15131d;color:#8fb8ff;min-width:0}.ictl svg{width:100%;height:100%;fill:currentColor}.ictl.on{border-color:#8b5cf6;box-shadow:0 0 0 1px #8b5cf6}.ictl.txt{font-size:11px;color:var(--mut)}.ictl.add{grid-column:span 2;aspect-ratio:auto;min-height:40px;font-size:12px;color:var(--mut);border-style:dashed}.icbusca{width:100%;box-sizing:border-box;margin:4px 0 8px;font-size:13px}.icpick{margin-bottom:12px}.icprev{height:120px;border:1px dashed var(--line);border-radius:12px;display:flex;align-items:center;justify-content:center;color:#8fb8ff;padding:10px}.icprev svg{height:100%;width:auto}.p0txt{width:100%;box-sizing:border-box;background:#0f0d15;color:inherit;border:1px solid var(--line);border-radius:10px;padding:8px;font:13px system-ui,sans-serif}.ip0h{margin-top:14px}.ip0add{margin-top:8px;font-size:13px;padding:8px}
 .rtopo{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:8px}.rtopo div{background:var(--in);border:1px solid var(--line);border-radius:8px;padding:6px;text-align:center}
 .rtopo span{display:block;font-size:10px;color:var(--dim);text-transform:uppercase;letter-spacing:1px}.rtopo b{font-size:18px}
 .rcont{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:12px;color:var(--mut);margin-bottom:10px;flex-wrap:wrap}
@@ -700,7 +700,7 @@ body:has(#viewPlayer:not(.hidden)){overflow:hidden}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2027-01-01.11';
+const VERSAO='2027-01-01.12';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1918,7 +1918,12 @@ async function carregarArteFull(id){if(!ARTE_IDX[id]||!BIB)return null;if(ARTE_F
   ARTE_FULL[id]=(async()=>{try{const b=await arteDecifra('dados/arte/'+ARTE_IDX[id]+'.enc?v='+VERSAO);return b?URL.createObjectURL(new Blob([b],{type:'image/webp'})):null}catch(e){return null}})();return ARTE_FULL[id]}
 const INV_COR={Armas:'#58a6ff','Proteções':'#9aa0ab','Munições':'#d6a46c',Explosivos:'#f07b22',Paranormais:'#e5484d'};
 const ICON_EL={'I/Paranormais/Componentes Ritualísticos de (Elemento)':{Sangue:'ic_comp_sangue',Morte:'ic_comp_morte',Conhecimento:'ic_comp_conhecimento',Energia:'ic_comp_energia'}};
-function icoDe(x){return x&&x.id&&((x.el&&ICON_EL[x.id]&&ICON_EL[x.id][x.el])||ICON_MAP[x.id])}
+function icoDe(x){if(x&&x.ic&&!String(x.ic).startsWith('m:'))return x.ic;return x&&x.id&&((x.el&&ICON_EL[x.id]&&ICON_EL[x.id][x.el])||ICON_MAP[x.id])}
+let MESA_IC={},mesaIcUnsub=null,mkN=0;
+function temArteItem(x){return !!(x&&x.id&&ARTE_IDX&&ARTE_IDX[x.id])}
+function mesaIcDe(x,b){if(!x)return null;if(x.ic&&String(x.ic).startsWith('m:'))return MESA_IC[x.ic.slice(2)]||null;
+  if(!x.ic&&b&&b.kind==='amald'&&b.elemento&&!icoDe(x)&&!temArteItem(x)){const el=ELK(String(b.elemento).split(/\s+e\s+/)[0]);for(const k in MESA_IC)if(ELK(MESA_IC[k].nome)===el)return MESA_IC[k]}return null}
+function mesaSvg(u,cls='iic'){const id='mk'+(++mkN);return `<svg ${cls?`class="${cls}"`:''} viewBox="0 0 100 100" data-mu="${u}" aria-hidden="true"><mask id="${id}"><image href="${u}" width="100" height="100"/></mask><rect width="100" height="100" fill="currentColor" mask="url(#${id})"/></svg>`}
 function corDe(x,b){return x&&x.el&&ICON_EL[x.id]?(ELCOR[ELK(x.el)]||invCor(b)):invCor(b)}
 function invCor(b){if(b.kind==='amald')return b.elemento?(ELCOR[ELK(b.elemento)]||'#a777e3'):'#a777e3';if(b.custom)return '#8a84a0';return INV_COR[b.pasta]||'#4ec27a'}
 function invReg(k){let h=2166136261;for(const ch of String(k)){h^=ch.charCodeAt(0);h=Math.imul(h,16777619)}return String((h>>>0)%10000).padStart(4,'0')}
@@ -1934,9 +1939,43 @@ function invAjusta(el){el.querySelectorAll('.igrid .icd:not(.vaga):not(.ifil):no
     for(let i=itens.length-1;i>=0&&lim();i--){itens[i].style.display='none';esc2++;m.textContent='+'+esc2}
     if(esc2===itens.length&&lim())m.remove()})}
 function invThumb(x,b,cls){const id=x.id;if(b.kind==='amald'&&ARTE_MINI&&ARTE_MINI[id])return `<img class="iar" src="${ARTE_MINI[id]}" alt="">`;
-  const ic=icoDe(x);if(ic)return `<svg class="iic" aria-hidden="true"><use href="#${ic}"/></svg>`;
+  const mi=mesaIcDe(x,b);if(mi)return mesaSvg(mi.url);const ic=icoDe(x);if(ic)return `<svg class="iic" aria-hidden="true"><use href="#${ic}"/></svg>`;
   return `<span class="iph">${esc((b.nome||'?').trim()[0]||'?')}</span>`}
-let invSel=null;
+let invSel=null,invIcAberto=null;
+function icNomes(){if(icNomes.m)return icNomes.m;const m={};for(const id in ICON_MAP){const ic=ICON_MAP[id];const o=acharItem(id);if(!o)continue;(m[ic]=m[ic]||[]).push(semAcento(o.nome))}return icNomes.m=m}
+function icGridHtml(x,q){q=semAcento(q||'').trim();const N=icNomes();let ids=Object.keys(N);if(q)ids=ids.filter(i=>N[i].some(n=>n.includes(q)));const cur=icoDe(x);
+  if(!q&&cur){ids=[cur,...ids.filter(i=>i!==cur)]}ids=ids.slice(0,q?60:23);const sel=x.ic||'';
+  return `<button class="ictl txt ${sel?'':'on'}" data-icset="" title="Ícone original">Padrão</button>`+ids.map(i=>`<button class="ictl ${sel===i?'on':''}" data-icset="${i}" title="${esc((N[i]||[''])[0])}"><svg><use href="#${i}"/></svg></button>`).join('')+(q&&!ids.length?'<span class="small" style="grid-column:1/-1">Nada encontrado.</span>':'')}
+function icMesaHtml(x,comEnvio){const sel=(x&&x.ic)||'';const L=Object.values(MESA_IC).sort((a,b)=>a.nome.localeCompare(b.nome));
+  return L.map(m=>`<button class="ictl ${sel==='m:'+m.id?'on':''}" data-icset="m:${m.id}" title="${esc(m.nome)}">${mesaSvg(m.url,'')}</button>`).join('')+(comEnvio?(nvUser?'<button class="ictl add" data-icup>+ Enviar imagem</button>':'<span class="small" style="grid-column:1/-1">Entre na sua conta para ver e enviar ícones da mesa.</span>'):'')}
+function icPickerHtml(x){return `<div class="icpick"><div class="lbl">Ícone</div><input class="icbusca" data-icbusca placeholder="Buscar ícone (espada, chave, livro...)"><div class="icgrid" data-icgrid>${icGridHtml(x,'')}</div><div class="lbl" style="margin-top:10px">Ícones da mesa</div><div class="icgrid">${icMesaHtml(x,true)}</div></div>`}
+function abrirP0(){const f=ficha;if(!f)return;const PRE=['i216','i199','i107'].filter(i=>document.getElementById(i));let ic=PRE[0]||'',tipo='pessoal';
+  const grid=()=>PRE.map(i=>`<button class="ictl ${ic===i?'on':''}" data-p0ic="${i}"><svg><use href="#${i}"/></svg></button>`).join('')+Object.values(MESA_IC).map(m=>`<button class="ictl ${ic==='m:'+m.id?'on':''}" data-p0ic="m:${m.id}" title="${esc(m.nome)}">${mesaSvg(m.url,'')}</button>`).join('');
+  caixa('Adicionar pessoal ou pista',`<div class="lbl">Nome</div><input id="p0Nome" placeholder="ex.: Carta da avó" style="width:100%">
+    <div class="lbl" style="margin-top:10px">Tipo</div><div class="row p0tipo" style="flex-wrap:nowrap;gap:6px">${[['pessoal','Pessoal'],['documento','Documento'],['pista','Pista']].map(([v,l])=>`<button data-p0t="${v}" class="${v===tipo?'on':''}" style="flex:1">${l}</button>`).join('')}</div>
+    <div class="lbl" style="margin-top:10px">Descrição</div><textarea id="p0Txt" rows="4" class="p0txt" placeholder="O que é, onde foi encontrado, o que está escrito..."></textarea>
+    <div class="lbl" style="margin-top:10px">Ícone</div><div class="icgrid" id="p0Ic">${grid()}</div>
+    <button class="pri cbtn" id="p0Ok" style="margin-top:12px">Adicionar</button>`);
+  $('mCorpo').onclick=e=>{const bt=e.target.closest('[data-p0t]');if(bt){tipo=bt.dataset.p0t;document.querySelectorAll('[data-p0t]').forEach(b=>b.classList.toggle('on',b===bt));return}
+    const bi=e.target.closest('[data-p0ic]');if(bi){ic=bi.dataset.p0ic;$('p0Ic').innerHTML=grid();return}
+    if(e.target.closest('#p0Ok')){const nm=$('p0Nome').value.trim();if(!nm){$('p0Nome').focus();return}if(!Array.isArray(f.inv))f.inv=[];f.inv.push({uid:novoUid(),custom:{nome:nm,categoria:'0',espacos:'0',pasta:'Operacionais',p0:tipo,texto:$('p0Txt').value.trim()},...(ic?{ic}:{}),qtd:1});salvar();render();fecharModal()}}}
+function icPreparar(img){const S=128,c=document.createElement('canvas');c.width=c.height=256;const cx=c.getContext('2d');const sc=Math.min(256/img.width,256/img.height);cx.drawImage(img,(256-img.width*sc)/2,(256-img.height*sc)/2,img.width*sc,img.height*sc);
+  const d=cx.getImageData(0,0,256,256),p=d.data;let opaco=0,bl=0,bn=0;for(let i=0;i<p.length;i+=4)if(p[i+3]>250)opaco++;
+  const semAlfa=opaco>256*256*.97;if(semAlfa){for(let k=0;k<256;k++){for(const [x,y] of [[k,0],[k,255],[0,k],[255,k]]){const i=(y*256+x)*4;bl+=(p[i]+p[i+1]+p[i+2])/3;bn++}}bl/=bn}
+  let x0=256,y0=256,x1=-1,y1=-1;for(let y=0;y<256;y++)for(let x=0;x<256;x++){const i=(y*256+x)*4;let a=p[i+3];if(semAlfa){const l=(p[i]+p[i+1]+p[i+2])/3;a=Math.min(255,Math.max(0,(Math.abs(l-bl)-24)*2.2))}p[i]=p[i+1]=p[i+2]=255;p[i+3]=a;if(a>20){if(x<x0)x0=x;if(x>x1)x1=x;if(y<y0)y0=y;if(y>y1)y1=y}}
+  cx.putImageData(d,0,0);if(x1<0)return null;const w=x1-x0+1,h=y1-y0+1,s=Math.max(w,h),o=document.createElement('canvas');o.width=o.height=S;const ox=o.getContext('2d');const k=(S*0.92)/s;ox.drawImage(c,x0,y0,w,h,(S-w*k)/2,(S-h*k)/2,w*k,h*k);
+  let u=o.toDataURL('image/webp',0.9);if(!u.startsWith('data:image/webp'))u=o.toDataURL('image/png');return u}
+function abrirEnvioIcone(alvoUid){if(!nvUser||!FB){return}let pronto=null;$('mCorpo').onclick=null;
+  caixa('Enviar ícone da mesa',`<p class="small" style="margin-top:0">Escolha uma imagem (PNG, SVG ou JPG). O site recorta o desenho e deixa no estilo dos outros ícones, pintado na cor do item.</p>
+    <div class="icprev" id="icPrev"><span class="small">sem imagem</span></div>
+    <div class="lbl" style="margin-top:10px">Nome</div><input id="icNomeM" placeholder="ex.: Sangue" style="width:100%"><p class="small" style="margin:4px 0 0;color:var(--dim)">Com o nome de um elemento (Sangue, Morte, Conhecimento, Energia, Medo, Fé, Fervor), ele vira o ícone dos amaldiçoados desse elemento que não têm ícone.</p>
+    <button class="cbtn" id="icEsc" style="margin-top:10px">Escolher imagem</button><button class="pri cbtn" id="icSalva" disabled>Salvar na mesa</button><p class="small cmsg" id="icMsg"></p><input type="file" id="icFile" accept="image/*" class="hidden">`);
+  $('icEsc').onclick=()=>$('icFile').click();
+  $('icFile').onchange=ev=>{const fl=ev.target.files&&ev.target.files[0];if(!fl)return;const url=URL.createObjectURL(fl);const im=new Image();im.onload=()=>{pronto=icPreparar(im);URL.revokeObjectURL(url);if(!pronto){$('icMsg').textContent='Não achei um desenho nessa imagem.';return}$('icPrev').innerHTML=mesaSvg(pronto,'');$('icSalva').disabled=false;if(!$('icNomeM').value)$('icNomeM').value=fl.name.replace(/\.[^.]+$/,'')};im.onerror=()=>{$('icMsg').textContent='Não deu pra abrir essa imagem.'};im.src=url};
+  $('icSalva').onclick=async()=>{const nm=$('icNomeM').value.trim();if(!nm||!pronto){$('icMsg').textContent='Dê um nome e escolha a imagem.';return}$('icSalva').disabled=true;$('icMsg').textContent='Salvando...';
+    try{const id='ic'+Date.now().toString(36)+Math.random().toString(36).slice(2,6);await FB.fs.setDoc(FB.fs.doc(FB.db,'icones',id),{nome:nm,img:pronto,por:nvNome(),t:Date.now()});MESA_IC[id]={id,nome:nm,url:pronto,por:nvNome()};
+      if(alvoUid&&ficha){const it=ficha.inv.find(q=>q.uid===alvoUid);if(it){it.ic='m:'+id;salvar()}}fecharModal();renderInv()}
+    catch(e){$('icSalva').disabled=false;$('icMsg').textContent=(e&&e.code==='permission-denied')?'O Firebase recusou. A regra dos ícones da mesa ainda não foi publicada.':'Não deu pra salvar. Verifique a internet.'}}}
 function renderInv(){if(ficha&&ficha.invVista==='lista'){const el=$('aba-inv');if(el&&el.querySelector('.invlay'))el.innerHTML='';return renderInvLista()}renderInvGrade()}
 function renderInvLista(){const el=$('aba-inv');if(!el||!ficha)return;const f=ficha,E=editando();if(!Array.isArray(f.inv))f.inv=[];
   const C=cargaInfo(f),lim=PATENTE_LIM[f.patente]||null,cont=[0,0,0,0,0];
@@ -1980,7 +2019,7 @@ function renderInvGrade(){if(ficha&&ordemDe('inv')!=='minha')invOrg=false;const 
     const tag=est&&cp===0&&sz!=='h'?`<em>EM USO</em>`:'';const catTxt=e.cat==null?(b.categoria||'?'):romano(e.cat);
     const cg=ehCarga(x,b)?cargaDeItem(f,x):0;const sub=sz==='h'?'':cg?`<small class="icat">+${cg} DE CARGA</small>`:`<small class="icat">CAT. ${catTxt}<br>${x.estado==='equipada'&&ehTalisma(b)?'EQUIPADO':(e.esp==null?'?':fmtEsp(e.esp))+' ESP.'}</small>`;
     const pn=sz==='h'||sz===''&&esp<1.5?1:pecaN(esp),fk=formaChave(x,b,pn);return `<div class="icd ${sz} ${invSel===x.uid?'sel':''}" style="--ic:${cor}" ${pn>=2?`data-n="${pn}" data-fk="${fk}"`:''} ${armaLonga(b)?'data-longa="1"':''} ${b.subtipo==='arma'?'data-arma="1"':''} data-cp="${cp}" data-iopen="${esc(x.uid)}" ${cp===0?`data-ok="${esc(x.uid)}"`:''} title="${esc(b.nome)}">${tag}${sz==='h'?'':`<span class="ireg">REG. ${invReg(x.id||b.nome)}</span>`}<div class="itx"><b>${esc(b.nome)}</b>${sz==='h'?'':invEtqs(x)}</div>${sub}${invThumb(x,b)}</div>`};
-  const talE=lista.filter(it=>it.x.estado==='equipada'&&ehTalisma(it.e.b));const carE=lista.filter(it=>!talE.includes(it)&&ehCarga(it.x,it.e.b));const listaG=lista.filter(it=>!talE.includes(it)&&!carE.includes(it));
+  const talE=lista.filter(it=>it.x.estado==='equipada'&&ehTalisma(it.e.b));const carE=lista.filter(it=>!talE.includes(it)&&ehCarga(it.x,it.e.b));const p0E=lista.filter(it=>!talE.includes(it)&&!carE.includes(it)&&((it.x.custom&&it.x.custom.p0)||(!it.x.custom&&it.e.esp===0)));const listaG=lista.filter(it=>!talE.includes(it)&&!carE.includes(it)&&!p0E.includes(it));
   const cel=[];for(const it of listaG){const n=Math.min(30,Math.max(1,Number(it.x.qtd)||1));for(let c=0;c<n;c++)cel.push({it,c,h:(it.e.esp==null?1:it.e.esp)<1})}
   let g='',pend=null;for(const c of cel){const html=card(c.it,c.c);if(c.h){if(pend){g+=`<div class="ipar">${pend}${html}</div>`;pend=null}else pend=html}else g+=html}
   const livre=Math.max(0,C.max-C.usado),nV=Math.min(80,Math.floor(livre)),meia=livre-Math.floor(livre)>=0.5;
@@ -2002,10 +2041,13 @@ function renderInvGrade(){if(ficha&&ordemDe('inv')!=='minha')invOrg=false;const 
     if(talE.length)blk.push(`<div class="iarc tal"><div class="italh"><span>Talismãs ${talE.length}/${limTalisma(f)}</span></div><div class="iminis">${talE.map(mini).join('')}</div></div>`);
     carH=`<div class="iarcs">${blk.join('')}</div>`;
   }
-  carH=azBar+carH;const invDesk=!matchMedia('(max-width:760px)').matches;const eqH=carH+talH;
+  carH=azBar+carH;const invDesk=!matchMedia('(max-width:760px)').matches;
+  const P0T={pessoal:'pessoal',documento:'documento',pista:'pista'};const chipP=it=>{const b=it.e.b;return `<button class="ichip ${invSel===it.x.uid?'sel':''}" style="--ic:${it.x.custom&&it.x.custom.p0?'#c9b98a':corDe(it.x,b)}" data-iopen="${esc(it.x.uid)}" title="${esc(b.nome)}">${invThumb(it.x,b)}<span>${esc(b.nome)}</span><i>${it.x.custom&&it.x.custom.p0?P0T[it.x.custom.p0]||'pessoal':'sem carga'}</i></button>`};
+  const p0H=`<div class="italh ip0h"><span>Pessoais e pistas</span><i>sem carga</i></div>${p0E.length?`<div class="ichips p0">${p0E.map(chipP).join('')}</div>`:''}<button class="hadd ip0add" data-ip0add>+ Adicionar pessoal ou pista</button>`;
+  const eqH=carH+talH+p0H;
   h+=`<div class="invlay ${invSel||invDesk?'com':''}"><div><div class="igrid igr" data-modo="${ordemDe('inv')==='minha'?'manual':'auto'}" ${invOrg?'data-org="1"':''} data-cap="${Math.max(1,Math.ceil(C.max))}">${g}</div>${invOrg?'<p class="iorgav">Arraste os itens. Toque em Concluir quando terminar.</p>':''}${invDesk?'':eqH}
     ${f.inv.length?'':'<p class="small" style="margin-top:10px">Inventário vazio.</p>'}<button class="hadd" data-iadd style="margin-top:10px">+ Adicionar item</button></div>
-    <div class="idet ${invSel?'on':''}">${invSel?'<button class="ivolta" data-ifecha>&#8249; Inventário</button>'+detItem(f.inv.findIndex(x=>x.uid===invSel)):invDesk?`<div class="ipan ieq"><div class="ieqt">Equipamento</div>${eqH||'<p class="ieqv">Nenhuma mochila ou talismã.</p>'}<div class="ieqdica">Clique num item para ver os detalhes aqui</div></div>`:''}</div></div>`;
+    <div class="idet ${invSel?'on':''}">${invSel?'<button class="ivolta" data-ifecha>&#8249; Inventário</button>'+detItem(f.inv.findIndex(x=>x.uid===invSel)):invDesk?`<div class="ipan ieq"><div class="ieqt">Equipamento</div>${(carE.length||talE.length)?'':'<p class="ieqv">Nenhuma mochila ou talismã.</p>'}${eqH}<div class="ieqdica">Clique num item para ver os detalhes aqui</div></div>`:''}</div></div>`;
   const sc=el.querySelector('.idet .ipan')?.scrollTop||0;const pagAntes=el.classList.contains('ipag');el.innerHTML=h;const pagM=!!invSel&&matchMedia('(max-width:760px)').matches;el.classList.toggle('ipag',pagM);if(pagM&&!pagAntes){const d=$('direita');if(d)d.scrollTop=0}const p=el.querySelector('.idet .ipan');if(p)p.scrollTop=sc;invTam();
   const hero=el.querySelector('.ihero[data-art]');if(hero){carregarArteFull(hero.dataset.art).then(u=>{if(u&&hero.isConnected){hero.innerHTML=`<img src="${u}" alt="">`}})}}
 function formaBase(n){if(n<=3)return Array.from({length:n},(_,c)=>[0,c]);const h=n<=6?2:Math.ceil(n/3),w=Math.ceil(n/h),out=[];for(let k=0;k<n;k++)out.push([Math.floor(k/w),k%w]);return out}
@@ -2076,9 +2118,10 @@ function formaDesenhar(gr,pc,sh,R,C,sq,gap,o,manual){const P=sq+gap,H=Math.max(.
     if(!pq&&BL[0]===r1&&BL[1]>=c0&&BL[1]<=c1){if(w>h*1.6&&BL[1]===c0){x+=54;w-=54}else h-=30}
     if(w<10||h<10)continue;const sc=Math.min(w,h)*Math.sqrt(Math.max(w,h));if(!best||sc>best.sc)best={sc,x,y,w,h}}
   const g=sv.querySelector('.ific');const pad=pq?3:6;
-  if(best){const u=pc.querySelector('svg.iic use'),im=pc.querySelector('img.iar');const linha=H===1||W===1;
+  if(best){const u=pc.querySelector('svg.iic use'),im=pc.querySelector('img.iar'),mu=pc.querySelector('svg.iic[data-mu]');const linha=H===1||W===1;
     if(im){const src=im.getAttribute('src');const ar=(im.naturalWidth&&im.naturalHeight)?im.naturalWidth/im.naturalHeight:1;let w=best.w-pad*2,h=best.h-pad*2;if(w/h>ar)w=h*ar;else h=w/ar;const lim=sq*1.3;if(h>lim){w*=lim/h;h=lim}
       g.innerHTML=`<image href="${src}" x="${best.x+(best.w-w)/2}" y="${best.y+(best.h-h)/2}" width="${w}" height="${h}" preserveAspectRatio="xMidYMid meet"/>`;if(!im.naturalWidth)im.addEventListener('load',()=>{try{invTam()}catch(e){}},{once:true})}
+    else if(mu){const url=mu.dataset.mu;let s=Math.min(best.w,best.h)-pad*2;s=Math.min(s,sq*.85);const mid='mk'+(++mkN),x0=best.x+(best.w-s)/2,y0=best.y+(best.h-s)/2;g.innerHTML=`<mask id="${mid}"><image href="${url}" x="${x0}" y="${y0}" width="${s}" height="${s}"/></mask><rect x="${x0}" y="${y0}" width="${s}" height="${s}" fill="currentColor" mask="url(#${mid})"/>`}
     else if(u){const id=(u.getAttribute('href')||'').replace('#','');g.innerHTML=fitIcone(id,best.x+pad,best.y+pad*.5,best.w-pad*2,best.h-pad*1.5,sq,linha&&H===1&&pc.dataset.arma==='1',pc.dataset.longa==='1')}
     else{const ph=pc.querySelector('.iph');g.innerHTML=`<text x="${best.x+best.w/2}" y="${best.y+best.h/2}" dominant-baseline="central" text-anchor="middle" font-size="${Math.min(best.h,best.w)*0.45}" font-weight="700">${ph?ph.textContent:''}</text>`}}
   // botões girar/espelhar
@@ -2183,13 +2226,14 @@ document.addEventListener('touchend',e=>{if(ivArr&&ivArr.on){const t=e.changedTo
 document.addEventListener('click',e=>{if(ivSupClick&&e.target.closest('.igr')){e.stopPropagation();e.preventDefault()}},true);
 document.addEventListener('contextmenu',e=>{if(e.target.closest('.igr[data-org]'))e.preventDefault()});
 try{new ResizeObserver(()=>invTam()).observe(document.getElementById('aba-inv'))}catch(e){}
+document.addEventListener('input',e=>{const t=e.target;if(t&&t.matches&&t.matches('[data-icbusca]')&&ficha&&invSel){const it=ficha.inv.find(q=>q.uid===invSel);const g=t.parentElement.querySelector('[data-icgrid]');if(it&&g)g.innerHTML=icGridHtml(it,t.value)}});
 function detItem(i){const f=ficha,x=f.inv[i];if(!x)return '';const e=itemEf(f,x),b=e.b,cor=corDe(x,b),grp=grupoInv(b);
   const catTxt=e.cat==null?(b.categoria||'?'):romano(e.cat);const est=x.estado==='empunhada'?'empunhado':x.estado==='vestida'?'vestido':x.estado==='equipada'?'equipado':'';
   const tipo=b.kind==='amald'?'Amaldiçoado':b.custom?'Item próprio':(b.pasta||'Item');
   const espT=(e.esp==null?'?':fmtEsp(e.esp))+' espaço'+(e.esp>1?'s':'')+(e.esp!==e.esp0&&e.esp0!=null?` (base ${fmtEsp(e.esp0)})`:'');
   const tags=[tipo,b.kind==='amald'&&b.pasta?b.pasta:'',b.elemento||'','Cat. '+catTxt+(e.cat!==e.cat0&&e.cat0!=null?` (base ${romano(e.cat0)})`:''),espT,est,x.encontrado?'encontrado':''].filter(Boolean);
   const temArte=x.id&&ARTE_IDX[x.id]&&BIB;const ic=icoDe(x);
-  const heroIn=ic?`<svg aria-hidden="true"><use href="#${ic}"/></svg>`:`<span class="iph">${esc((b.nome||'?').trim()[0])}</span>`;
+  const miH=mesaIcDe(x,b);const heroIn=miH?mesaSvg(miH.url,''):ic?`<svg aria-hidden="true"><use href="#${ic}"/></svg>`:`<span class="iph">${esc((b.nome||'?').trim()[0])}</span>`;
   const tiles=[['Dano',[b.dano,b.tipo_dano&&String(b.tipo_dano).toLowerCase()].filter(Boolean).join(' ')],['Crítico',b.critico],['Alcance',b.alcance!=='—'?b.alcance:''],['Defesa',b.defesa],['Proteção',b.tipo_protecao],['Empunhadura',b.empunhadura],['Proficiência',b.proficiencia]].filter(r=>r[1]).slice(0,6);
   const pv=BIB&&BIB.itens&&x.id?BIB.itens[x.id]:null;
   const txt=x.custom?(x.custom.texto?`<p>${mdTxt(x.custom.texto)}</p>`:''):pv?`<p>${mdTxt(pv.texto||pv.desc||'')}</p>`:'<p class="small">O texto aparece com a chave da mesa.</p>';
@@ -2211,7 +2255,7 @@ function detItem(i){const f=ficha,x=f.inv[i];if(!x)return '';const e=itemEf(f,x)
     <div class="itx2">${txt}</div>${ajustes}${b.fonte?`<div class="isrc">${esc(b.fonte)}</div>`:''}
     ${qtdOn?`<div class="iqrow">Quantidade <button data-iq="-1" data-i="${i}">−</button><b>${q}</b><button data-iq="1" data-i="${i}">+</button></div>`:''}
     ${talCheio?`<p class="small" style="color:var(--dim)">Você já está com ${limTalisma(f)} talismã${limTalisma(f)>1?'s':''} equipado${limTalisma(f)>1?'s':''}${limTalisma(f)<2?' (2 a partir do nível 10)':''}.</p>`:''}<div class="iacts">${ests.map(([v,l])=>`<button data-iest="${v}" data-itog data-i="${i}" class="${(x.estado||'')===v?'on':''}" ${talCheio?'disabled':''} title="${(x.estado||'')===v?'Toque de novo pra guardar':''}">${l}</button>`).join('')}${(ordemDe('inv')==='minha'&&!(x.estado==='equipada'&&ehTalisma(b))&&!ehCarga(x,b)&&e.esp>=2&&orientacoes(formaChave(x,b,pecaN(e.esp))).length>1)?`<button data-igir="${esc(x.uid)}">&#8635; Girar</button>${oriTemEspelho(formaChave(x,b,pecaN(e.esp)))?`<button data-iesp="${esc(x.uid)}">&#8646; Espelhar</button>`:''}`:''}<button data-idel data-i="${i}">Descartar</button></div>
-    <details class="imais"><summary>Mais opções</summary>${x.custom&&FK_OPC[pecaN(e.esp||1)]?`<div data-ifmtbox="${esc(x.uid)}">${fmtPicker(FK_OPC[pecaN(e.esp||1)],formaChave(x,b,pecaN(e.esp||1)),'ifmt')}</div>`:''}
+    <details class="imais" ${invIcAberto===x.uid?'open':''}><summary>Mais opções</summary>${temArteItem(x)?'':icPickerHtml(x)}${x.custom&&FK_OPC[pecaN(e.esp||1)]?`<div data-ifmtbox="${esc(x.uid)}">${fmtPicker(FK_OPC[pecaN(e.esp||1)],formaChave(x,b,pecaN(e.esp||1)),'ifmt')}</div>`:''}
       <div class="lbl">Modificações e maldições</div><div>${lista(x.mods||[],ITENS.mods)}${lista(x.mald||[],ITENS.mald)}<a href="#" class="imadd" data-imod data-i="${i}">+ adicionar</a></div>
       <div class="lbl" style="margin-top:10px">Origem</div><div class="row" style="flex-wrap:nowrap"><button data-iorig="0" data-i="${i}" class="${x.encontrado?'':'on'}" style="flex:1;font-size:12px">Da Ordem</button><button data-iorig="1" data-i="${i}" class="${x.encontrado?'on':''}" style="flex:1;font-size:12px">Encontrado</button></div>
       <div class="lbl" style="margin-top:10px">Ajustes de habilidade</div>
@@ -2287,6 +2331,9 @@ $('aba-inv').addEventListener('click',e=>{const t=e.target;if(t.closest('[data-i
     if(gb.dataset.cp!=null&&gb.dataset.cp!==''){const c=Number(gb.dataset.cp);const nv=((Number(it.giros[c])||0)+1)%L;const pc=gb.closest('.icd'),gr=gb.closest('.igr');if(pc&&gr&&pc._pos&&!ivCabe(gr,pc,formasDe(n)[nv],pc._pos[0],pc._pos[1])){pc.classList.add('ibate');setTimeout(()=>pc.classList.remove('ibate'),450);return}it.giros[c]=nv}else{const g0=((Number(it.giros[0])||0)+1)%L;for(let c=0;c<q;c++)it.giros[c]=g0}salvar();renderInv()}return}
   const az=t.closest('[data-iareas]');if(az){ficha.invAreas=az.dataset.iareas;salvar();renderInv();return}
   const vv=t.closest('[data-ivista]');if(vv){ficha.invVista=vv.dataset.ivista;invSel=null;salvar();renderInv();return}
+  const ics=t.closest('[data-icset]');if(ics&&ficha&&invSel){const it=ficha.inv.find(q=>q.uid===invSel);if(it){const v=ics.dataset.icset;if(v)it.ic=v;else delete it.ic;invIcAberto=invSel;salvar();renderInv()}return}
+  if(t.closest('[data-icup]')){abrirEnvioIcone(invSel);return}
+  if(t.closest('[data-ip0add]')){abrirP0();return}
   const itm=t.closest('[data-itam]');if(itm){invTamSel=itm.dataset.itam;try{localStorage.setItem('invTam',invTamSel)}catch(e){}renderInv();return}const iog=t.closest('[data-iorg]');if(iog){invOrg=!invOrg;if(invOrg){invSel=null;if(ordemDe('inv')!=='minha'){ficha.ordem=ficha.ordem||{};ficha.ordem.inv='minha';salvar()}}renderInv();return}
   if(t.closest('.igr[data-org]')&&t.closest('[data-iopen]'))return;
   const op=t.closest('[data-iopen]');if(op&&!t.closest('.dh')){invSel=invSel===op.dataset.iopen?null:op.dataset.iopen;renderInv();return}
@@ -2597,7 +2644,7 @@ function nvPerguntarMigrar(){const u=nvNome(),k='fichaOrdem.migr.'+u;let feito=f
 function gravarLocal(){try{localStorage.setItem(KEY_LISTA,JSON.stringify(fichas))}catch(e){}}
 async function nvIniciar(){try{await nvCarregar()}catch(e){console.warn('Firebase não carregou',e);return}
   FB.au.onAuthStateChanged(FB.auth,u=>{if(nvUnsub){nvUnsub();nvUnsub=null}nvUser=u||null;nvEnviado={};nvIdsNuvem=new Set();
-    if(nvFotoUnsub){nvFotoUnsub();nvFotoUnsub=null}nvFoto='';
+    if(nvFotoUnsub){nvFotoUnsub();nvFotoUnsub=null}nvFoto='';if(mesaIcUnsub){mesaIcUnsub();mesaIcUnsub=null}if(!u){MESA_IC={}}else{mesaIcUnsub=FB.fs.onSnapshot(FB.fs.collection(FB.db,'icones'),s=>{const m={};s.forEach(d=>{const v=d.data();if(v&&v.img)m[d.id]={id:d.id,nome:v.nome||'',url:v.img,por:v.por||''}});MESA_IC=m;try{if(ficha)renderInv()}catch(e){}},()=>{})}
     if(nvUser){nvFotoUnsub=FB.fs.onSnapshot(FB.fs.doc(FB.db,'usuarios',nvNome()),d=>{const dd=d.exists()?d.data():{};nvFoto=dd.foto||'';nvChaveNuvem=dd.chave||'';if(nvChaveNuvem&&!BIB)destravar(nvChaveNuvem,true);contaRender()},()=>{});nvPrimeiro=true;nvSetStatus('salvando');nvUnsub=FB.fs.onSnapshot(FB.fs.collection(FB.db,'usuarios',nvNome(),'fichas'),{includeMetadataChanges:false},s=>{nvAplicar(s)},err=>{console.warn(err);nvSetStatus('erro')})}
     else nvSetStatus('');renderHomeSeVisivel()})}
 addEventListener('online',()=>{if(nvUser)nvAgendar()});addEventListener('offline',()=>{if(nvUser)nvSetStatus('offline')});
