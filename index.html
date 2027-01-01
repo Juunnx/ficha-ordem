@@ -281,6 +281,34 @@ mark.fm.cur{background:#ff7a00;color:#111;box-shadow:0 0 0 3px #ff7a00aa}
 .appnm{font-size:16px;font-weight:600;margin-bottom:4px}.appre{font-size:12.5px;color:#f5b971;margin:0 0 8px}
 .iacol #apFp,.iacol #iaFp{flex-shrink:0}
 .apout{font-size:12px;color:#f5b971;background:#3a2a1255;border:1px solid #6b4a1f;border-radius:8px;padding:7px 9px;margin:10px 0 0}
+.pcbus{display:flex;gap:6px}.pcbus input{flex:1 1 auto;min-width:0;width:100%}.pcbus button{white-space:nowrap;flex:0 0 auto}
+.iacol .pclista{flex:1;overflow:auto;min-height:0}
+.pcg{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+@media (max-width:899px){.pcg{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:520px){.pcg{grid-template-columns:1fr}}
+.pcd{border:1px solid var(--line);background:var(--in);border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;cursor:pointer;transition:border-color .12s}
+.pcd:hover{border-color:#5b4d8a}.pcd b{font-size:14px;line-height:1.3}.pcd small{color:var(--dim);font-size:11.5px}
+.pcd .pp{display:flex;flex-wrap:wrap;gap:4px;margin-top:3px}.pcd .pp span{font-size:11px;border:1px solid #3a3550;border-radius:6px;padding:1px 7px;color:#cfc6ee}
+.pcd.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc);background:#8b5cf614}.pcd.atual{border-color:#5fd38d66}
+.pvh{font-size:18px;font-weight:700;margin:2px 0 2px}.pvs{font-size:12px;color:var(--mut);margin-bottom:10px}
+.iaprev .sd,#soLista .sd,#stLista .sd{font-size:13.5px;line-height:1.55;color:#dcd7ea;padding:0 0 10px}
+.iaprev .shb,#soLista .shb,#stLista .shb{border:1px solid var(--line);border-radius:10px;padding:8px 11px;margin-bottom:6px;font-size:13px}
+.iaprev .sbt,#soLista .sbt,#stLista .sbt{padding:8px 0 0}.iaprev .sbt button,#soLista .sbt button,#stLista .sbt button{flex:1;background:var(--acc);border-color:var(--acc);color:#fff;padding:10px}
+.iaprev .shb>span,.iaprev .shb summary>span,#soLista .shb>span,#soLista .shb summary>span,#stLista .shb>span,#stLista .shb summary>span{font-weight:600}
+.iaprev .shb>small,#soLista .shb>small,#stLista .shb>small{display:block;color:var(--mut);font-size:12.5px;margin-top:2px}
+.iaprev .srt,#soLista .srt,#stLista .srt{padding:10px 0 4px}
+.modal .box.clwide{width:min(1180px,100%);max-height:92vh}
+.clg{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px}
+@media (max-width:980px){.clg{grid-template-columns:repeat(2,minmax(0,1fr))}}@media (max-width:560px){.clg{grid-template-columns:1fr}}
+.clc{border:1px solid var(--line);background:var(--in);border-radius:14px;padding:14px;display:flex;flex-direction:column;gap:10px;cursor:pointer}
+.clc:hover{border-color:#5b4d8a}.clc.on{border-color:var(--acc);box-shadow:inset 0 0 0 1px var(--acc)}
+.clic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;background:color-mix(in srgb,var(--cc) 15%,transparent);color:var(--cc)}
+.clc h4{margin:0;font-size:17px}.clc h4 small{font-size:11px;color:#5fd38d;font-weight:500;margin-left:4px}.cld{font-size:12.5px;color:#cfc8e2;line-height:1.5}
+.clst{display:grid;grid-template-columns:1fr 1fr;gap:6px}.clst div{background:#1d1a27;border-radius:8px;padding:6px 8px;font-size:11px;color:var(--mut)}.clst b{display:block;font-size:15px;color:var(--txt)}
+.clc ul{margin:0;padding-left:16px;font-size:12px;color:#cfc8e2;line-height:1.5}.clc button{margin-top:auto;padding:10px}
+.rgrid [data-rasel]{outline:2px solid var(--acc);outline-offset:1px}
+.iafc.raec{border-color:color-mix(in srgb,var(--rc) 55%,transparent)}.iafc.raec.on{background:var(--rc);border-color:var(--rc);color:#111}.iafc.raec.on i{color:#222}
+.iaprev .rpop{grid-template-columns:1fr;gap:10px}.iaprev .rpl{display:flex;flex-direction:column;align-items:center}
+.iacol #raFp{flex-shrink:0}
 .ltdt{display:inline-block;background:#231f31;border:1px solid var(--line);border-radius:8px;padding:1px 8px;font-size:13px;color:var(--acc2);margin-left:6px;vertical-align:middle;font-weight:600}
 .ltsub{color:var(--mut);font-size:14px;margin:0 0 12px}.ltbig{display:flex;flex-direction:column;gap:8px}
 .ltbig button{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 13px;font-size:15px;font-weight:600;border-radius:10px;text-align:left;flex:1}
@@ -762,7 +790,7 @@ body:has(#viewPlayer:not(.hidden)){overflow:hidden}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2027-01-02.14';
+const VERSAO='2027-01-02.15';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1176,7 +1204,7 @@ function render(){
     return `<div class="campo"><div class="lbl">${lbl}</div><div class="val ${opts.info?'link':''}" ${opts.info?`data-info="${id}"`:''}>${esc(valor)}</div></div>`};
   const trilhaTrav=!f.classe||f.nivel<NIVEL_TRILHA;
   const campos=[
-    E?`<div class="campo"><div class="lbl">Classe</div><select id="selClasse"><option value="">Escolher</option>${CLASSES.map(c=>`<option ${c===f.classe?'selected':''}>${c}</option>`).join('')}</select></div>`:campo('Classe',f.classe,'classe'),
+    campo('Classe',f.classe,'classe'),
     campo('Trilha',f.trilha?f.trilha+(f.caminho?' · '+f.caminho:''):'','trilha',{info:1,off:trilhaTrav&&!f.trilha,dica:E&&trilhaTrav&&!f.trilha?(!f.classe?'Escolha a classe primeiro':'Libera no '+(ehSobrev(f)?'estágio ':'nível ')+NIVEL_TRILHA):''}),
     campo('Origem',f.origens[0],'origem0',{info:1}),
     campo('2ª origem',f.origens[1],'origem1',{info:1,ph:'Nenhuma'}),
@@ -1281,7 +1309,7 @@ $('fichaCorpo').addEventListener('input',e=>{
 $('fichaCorpo').addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.rdi!=null){const r=ficha.rd[Number(t.dataset.rdi)];if(r){const k=t.dataset.rdk;r[k]=k==='v'?(Number(t.value)||0):t.value;salvar();render()}return}
-  if(t.id==='selClasse'){const era=ficha.classe;ficha.classe=t.value;if(NEX_MIN[era]&&era!==ficha.classe&&ficha.nex===NEX_MIN[era])ficha.nex=0;if(ficha.nex<(NEX_MIN[ficha.classe]||0))ficha.nex=NEX_MIN[ficha.classe];const tr=acharTrilha(ficha.trilha);if(tr&&!trilhaPermitida(ficha,tr))ficha.trilha='';if(ficha.nivel>nivelMax(ficha))ficha.nivel=nivelMax(ficha);for(const k of (PROF_CLASSE[ficha.classe]||[]))ficha.prof[k]=true;aplicarCalc();if(ficha.vida.atual===0)ficha.vida.atual=ficha.vida.max;if(ficha.pd.atual===0)ficha.pd.atual=ficha.pd.max;salvar();render()}
+  
   if(t.id==='selTreino'){ficha.treino={alvo:t.value,n:0};salvar();render();return}
   if(t.id==='selPatente'){ficha.patente=t.value;salvar()}
   if(t.id==='selAfin'){ficha.afinidade=t.value;salvar()}
@@ -1299,7 +1327,7 @@ let listaAtual=null;
 function fecharModal(){$('modal').classList.add('hidden');listaAtual=null;$('mCorpo').onclick=null}
 $('mFechar').onclick=fecharModal;$('modal').addEventListener('click',e=>{if(e.target.id==='modal')fecharModal()});
 function abrirLista(qual){
-  if(qual==='trilha')return abrirSelTrilha();if(qual==='origem0'||qual==='origem1')return abrirSelOrigem(qual==='origem0'?0:1);
+  if(qual==='classe')return abrirSelClasse();if(qual==='trilha')return abrirSelTrilha();if(qual==='origem0'||qual==='origem1')return abrirSelOrigem(qual==='origem0'?0:1);
   let itens,tit;
   if(qual==='trilha'){tit='Trilha';itens=TRILHAS.filter(t=>trilhaPermitida(ficha,t)).map(t=>({nome:t.nome,f:(t.classe.includes('Geral')?'Geral · ':'')+t.fonte,d:t.descricao}))}
   else{tit=qual==='origem0'?'Origem':'2ª origem';itens=ORIGENS.map(o=>({nome:o.nome,f:o.fonte,d:o.descricao}))}
@@ -1341,7 +1369,7 @@ function mexer(t,d,f=ficha,local=true){const v=f[t];let abrir=false;
     if(t==='pd'&&v.max>0&&v.atual<=0&&Number(v.temp||0)<=0&&(dano>0||antes<=0)){abrir=antes<=0&&f.traumaPendente===false;f.traumaPendente=true}}
   else{v.atual=Math.min(v.max,v.atual+d);if(t==='pd'&&v.atual>0)f.traumaPendente=false}
   salvar(f);if(ficha&&f.id===ficha.id){render();if(abrir&&local&&tela==='ficha')abrirTeste('trauma')}renderHome()}
-function caixa(tit,html){try{$('modal').querySelector('.box').classList.remove('iawide')}catch(e){}$('mTit').textContent=tit;$('mBusca').classList.add('hidden');$('mCorpo').className='corpo';$('mCorpo').innerHTML=html;$('modal').classList.remove('hidden')}
+function caixa(tit,html){try{$('modal').querySelector('.box').classList.remove('iawide','clwide')}catch(e){}$('mTit').textContent=tit;$('mBusca').classList.add('hidden');$('mCorpo').className='corpo';$('mCorpo').innerHTML=html;$('modal').classList.remove('hidden')}
 function abrirAjuste(t){const v=ficha[t],nome=t==='vida'?'Vida':'PD';
   caixa(nome,`<div class="lbl">Valor</div><input id="ajVal" type="number" inputmode="numeric" placeholder="ex.: 7">
    <div class="row" style="margin-top:10px"><button id="ajDano" style="flex:1;border-color:var(--vida)">Dano / gasto</button><button id="ajCura" style="flex:1">Cura</button></div>
@@ -1770,7 +1798,7 @@ function abrirAddPoder(aba){const f=ficha;let sel=null;if(aba!==abrirAddPoder.ul
     const fc=t.closest('[data-apfk]');if(fc){const k=fc.dataset.apfk,v=fc.dataset.apfv,L=apF.fs[k]=apF.fs[k]||[];const ix=L.indexOf(v);if(ix>=0)L.splice(ix,1);else L.push(v);if(!L.length)delete apF.fs[k];sel=null;desenhar();return}
     if(t.closest('[data-apvolta]')){sel=null;desenhar();return}
     if(t.closest('[data-apok]')&&sel){if((f.poderes||[]).some(x=>x.nome===sel.nome&&x.tipo===sel.tipo))return;f.poderes.push({tipo:aba,nome:sel.nome});salvar();renderHab();fecharModal();return}
-    const it=t.closest('[data-apsel]');if(it){sel=PODERES.find(p=>p.tipo===aba&&p.nome===it.dataset.apsel)||null;if($('apPrev')){$('apLista').querySelectorAll('.apit').forEach(x=>x.classList.toggle('on',x===it));desenhar(true);$('apPrev').scrollTop=0}else{desenhar();$('mCorpo').scrollTop=0}}}}
+    const it=t.closest('[data-apsel]');if(it){sel=PODERES.find(p=>p.tipo===aba&&p.nome===it.dataset.apsel)||null;if(!$('apPrev')&&apF.fpan){apF.fpan=false;$('apFp').classList.add('hidden');$('apFb').classList.remove('on')}if($('apPrev')){$('apLista').querySelectorAll('.apit').forEach(x=>x.classList.toggle('on',x===it));desenhar(true);$('apPrev').scrollTop=0}else{desenhar();$('mCorpo').scrollTop=0}}}}
 
 // ---------- janela de subir de nível ----------
 function ganhosNivel(f,n){const c=f.classe,G=[];
@@ -1816,16 +1844,27 @@ function habsTrilha(f,tr){if(!tr)return[];const out=(tr.habs||[]).map(([nome,nex
   return out.sort((a,b)=>a.nex-b.nex)}
 function textoHabTrilha(tr,h){if(!BIB)return null;const t=BIB.trilhas[tr.arq];if(!t)return '';if(h.rota==null)return t.habs[h.i]?t.habs[h.i].texto:'';const R=(t.rotas||[])[h.rota];return R&&R.habs[h.i]?R.habs[h.i].texto:''}
 let selAberto=null;
+function telaLarga(prevId){if(!matchMedia('(min-width:900px)').matches)return false;const bx=$('modal').querySelector('.box');bx.classList.add('iawide');const c=$('mCorpo');const w=document.createElement('div');w.className='iawrap';const col=document.createElement('div');col.className='iacol';while(c.firstChild)col.appendChild(c.firstChild);const pv=document.createElement('div');pv.id=prevId;pv.className='iaprev';w.append(col,pv);c.appendChild(w);return true}
+const pccard=(attr,nome,sub,tags,on,atual)=>`<div class="pcd ${on?'on':''} ${atual?'atual':''}" ${attr}><b>${esc(nome)}</b><small>${esc(sub)}${atual?' · atual':''}</small>${tags&&tags.length?`<div class="pp">${tags.map(t=>`<span>${esc(t)}</span>`).join('')}</div>`:''}</div>`;
+function setClasse(v){const era=ficha.classe;ficha.classe=v;if(NEX_MIN[era]&&era!==ficha.classe&&ficha.nex===NEX_MIN[era])ficha.nex=0;if(ficha.nex<(NEX_MIN[ficha.classe]||0))ficha.nex=NEX_MIN[ficha.classe];const tr=acharTrilha(ficha.trilha);if(tr&&!trilhaPermitida(ficha,tr))ficha.trilha='';if(ficha.nivel>nivelMax(ficha))ficha.nivel=nivelMax(ficha);for(const k of (PROF_CLASSE[ficha.classe]||[]))ficha.prof[k]=true;aplicarCalc();if(ficha.vida.atual===0)ficha.vida.atual=ficha.vida.max;if(ficha.pd.atual===0)ficha.pd.atual=ficha.pd.max;salvar();render()}
+const CLASSE_INFO={Combatente:['Treinado pra lutar. Aguenta mais dano e acerta mais forte.','#ef4444','⚔'],Especialista:['Perito em perícias e truques. Resolve o problema de jeitos que ninguém pensou.','#22c55e','✦'],Ocultista:['Estuda o Outro Lado e conjura rituais desde o começo.','#a78bfa','◈'],Transformado:['Carrega o paranormal no próprio corpo. Forte, mas instável.','#f97316','☍'],Sobrevivente:['Uma pessoa comum no meio do horror. Regras do Sobrevivendo ao Horror.','#94a3b8','◌']};
+const PROF_TXT={simples:'armas simples',taticas:'armas táticas',pesadas:'armas pesadas',leves:'proteções leves',ppesadas:'proteções pesadas'};
+function abrirSelClasse(){const f=ficha;let sel=f.classe||'';
+  const desenhar=()=>{$('mCorpo').innerHTML=`<div class="clg">${CLASSES.map(c=>{const t=TAB[c]||{pv:[0,0],pd:[0,0]},[d,cor,ic]=CLASSE_INFO[c]||['','#888','•'],pr=(PROF_CLASSE[c]||[]).map(k=>PROF_TXT[k]).filter(Boolean),on=sel===c,at=f.classe===c,sob=c==='Sobrevivente';
+      return `<div class="clc ${on?'on':''}" data-clsel="${c}" style="--cc:${cor}"><div class="clic">${ic}</div><h4>${c}${at?' <small>atual</small>':''}</h4><div class="cld">${esc(d)}</div>
+      <div class="clst"><div>PV iniciais<b>${t.pv[0]}+VIG</b></div><div>PD iniciais<b>${t.pd[0]}+PRE</b></div><div>${sob?'Por estágio':'Por nível'}<b>+${t.pv[1]} PV</b></div><div>${sob?'Por estágio':'Por nível'}<b>+${t.pd[1]} PD</b></div></div>
+      <ul>${PER_CLASSE[c]?`<li>${PER_CLASSE[c]} perícias + INT</li>`:'<li>Perícias da classe</li>'}${pr.length?`<li>${esc(pr.join(', ').replace(/^./,x=>x.toUpperCase()))}</li>`:''}</ul>
+      <button class="${on?'pri':''}" data-clok="${c}" ${at?'disabled':''}>${at?'Classe atual':on?'Escolher '+c:'Ver e escolher'}</button></div>`}).join('')}</div>`};
+  caixa('Escolher classe','');const bx=$('modal').querySelector('.box');bx.classList.add('clwide');desenhar();
+  $('mCorpo').onclick=e=>{const ok=e.target.closest('[data-clok]');if(ok&&sel===ok.dataset.clok){const v=ok.dataset.clok;
+      if(f.classe&&f.classe!==v&&!confirm(`Trocar a classe de ${f.classe} pra ${v}? A trilha pode sair se não for permitida na classe nova.`))return;
+      bx.classList.remove('clwide');fecharModal();setClasse(v);return}
+    const c=e.target.closest('[data-clsel]');if(c){sel=c.dataset.clsel;desenhar()}}}
 function abrirSelTrilha(aba){const f=ficha;selAberto=null;
   const daClasse=t=>t.classe.includes(f.classe)||(f.classe==='Transformado'&&TRILHAS_EXTRA_TRANSF.includes(t.nome));
   const temGeral=!['Transformado','Sobrevivente'].includes(f.classe);
   aba=aba||'classe';
-  const desenhar=()=>{const q=semAcento($('stBusca').value.trim());
-    let ls=TRILHAS.filter(t=>trilhaPermitida(f,t)&&(aba==='classe'?daClasse(t):!daClasse(t)&&t.classe.includes('Geral')));
-    if(q)ls=ls.filter(t=>semAcento(t.nome+' '+t.fonte).includes(q));ls.sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
-    let h=f.trilha?`<div class="si"><div class="sh" data-stnone><i>Remover a trilha</i></div></div>`:'';
-    h+=ls.map((t,k)=>{const id=t.arq||t.nome,ab=selAberto===id;let corpo='';
-      if(ab){corpo+=`<div class="sd">${esc(t.descricao||'')}</div>`;
+  const corpoDe=t=>{const id=t.arq||t.nome,ab=true;let corpo='';if(ab){corpo+=`<div class="sd">${esc(t.descricao||'')}</div>`;
         const linha=(nome,lv,tx)=>tx?`<details class="shb"><summary><span>${esc(nome)}</span><small>${aba==='x'?'':(ehSobrev(f)?'estágio ':'nível ')+lv}</small></summary><div class="htx"><p>${mdTxt(tx)}</p></div></details>`:`<div class="shb"><span>${esc(nome)}</span><small>${(ehSobrev(f)?'estágio ':'nível ')+lv}</small></div>`;
         const bt=(label,cam)=>`<button data-stesc="${esc(id)}" data-cam="${esc(cam)}">${esc(label)}</button>`;
         if(HAB_SOBREV[t.nome]){corpo+=HAB_SOBREV[t.nome].map(([n,lv,tx])=>linha(n,lv,tx)).join('')+`<div class="sbt">${bt('Escolher esta trilha','')}</div>`}
@@ -1838,33 +1877,42 @@ function abrirSelTrilha(aba){const f=ficha;selAberto=null;
           rotas.forEach((r,ri)=>{corpo+=`<div class="srt">${esc(r.nome)}${r.tipo==='alt'?' (alternativo)':''}</div>`+r.habs.map(([n,nex],i)=>linha(n,nivelNex(nex),tt(i,ri))).join('')});
           corpo+=`<div class="sbt">${!rotas.length?bt('Escolher esta trilha',''):(soObrig?'':bt('Escolher: Principal',''))+rotas.map(r=>bt('Escolher: '+r.nome,r.nome)).join('')}</div>`;
           if(!BIB)corpo+='<p class="small" style="margin:6px 0 0">Com a chave da mesa, toque numa habilidade para ler o texto.</p>'}}
-      return `<div class="si ${ab?'ab':''} ${f.trilha===t.nome?'atual':''}"><div class="sh" data-stab="${esc(id)}"><b>${esc(t.nome)}</b><span>${esc(t.fonte)}${f.trilha===t.nome?' · atual':''} ${ab?'▾':'▸'}</span></div>${corpo}</div>`}).join('')||'<p class="small">Nenhuma trilha.</p>';
-    $('stLista').innerHTML=h};
-  caixa('Trilha',`${temGeral?`<div class="row" style="flex-wrap:nowrap;margin-bottom:8px"><button data-staba="classe" class="${aba==='classe'?'on':''}" style="flex:1;font-size:12px">De ${esc((f.classe||'classe').toLowerCase())}</button><button data-staba="geral" class="${aba==='geral'?'on':''}" style="flex:1;font-size:12px">Gerais</button></div>`:''}
-    <input id="stBusca" placeholder="Buscar trilha"><div id="stLista" style="margin-top:8px"></div>`);
-  $('stBusca').oninput=desenhar;desenhar();
+      return corpo};
+  const desenhar=(soPrev)=>{const W=!!$('stPrev'),q=semAcento(($('stBusca')||{}).value||'').trim();
+    let ls=TRILHAS.filter(t=>trilhaPermitida(f,t)&&(aba==='classe'?daClasse(t):!daClasse(t)&&t.classe.includes('Geral')));
+    if(q)ls=ls.filter(t=>semAcento(t.nome+' '+t.fonte+' '+(t.descricao||'')+' '+(t.habs||[]).map(x=>x[0]).join(' ')).includes(q));ls.sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
+    const t=selAberto&&TRILHAS.find(x=>(x.arq||x.nome)===selAberto);
+    const prev=t?`<div class="pvh">${esc(t.nome)}</div><div class="pvs">${esc(t.fonte)}</div>${corpoDe(t)}`:'';
+    if(W){$('stPrev').innerHTML=prev||'<div class="iavazio">Toque numa trilha pra ver as habilidades de cada nível.</div>';if(soPrev===true)return}
+    else if(t){$('stLista').innerHTML='<button data-stvolta style="margin-bottom:8px">‹ Voltar</button>'+prev;return}
+    $('stLista').innerHTML=(ls.length?`<div class="small" style="margin:0 0 6px;color:var(--dim)">${ls.length} trilhas</div><div class="pcg">`+ls.map(x=>{const id=x.arq||x.nome;return pccard(`data-stab="${esc(id)}"`,x.nome,x.fonte,(x.habs||[]).slice(0,2).map(h=>h[0]),selAberto===id,f.trilha===x.nome)}).join('')+'</div>':'<p class="small">Nenhuma trilha.</p>')};
+  caixa('Escolher trilha',`${temGeral?`<div class="row" style="flex-wrap:nowrap;margin-bottom:8px"><button data-staba="classe" class="${aba==='classe'?'on':''}" style="flex:1;font-size:12px">De ${esc((f.classe||'classe').toLowerCase())}</button><button data-staba="geral" class="${aba==='geral'?'on':''}" style="flex:1;font-size:12px">Gerais</button></div>`:''}
+    <div class="pcbus"><input id="stBusca" placeholder="Buscar trilha ou habilidade">${f.trilha?'<button data-stnone>Remover a trilha</button>':''}</div><div id="stLista" class="pclista" style="margin-top:8px"></div>`);
+  telaLarga('stPrev');$('stBusca').oninput=()=>{selAberto=null;desenhar()};desenhar();
   $('mCorpo').onclick=e=>{const a=e.target.closest('[data-staba]');if(a){abrirSelTrilha(a.dataset.staba);return}
     if(e.target.closest('[data-stnone]')){f.trilha='';f.trilhaArq='';f.caminho='';salvar();render();fecharModal();return}
+    if(e.target.closest('[data-stvolta]')){selAberto=null;desenhar();return}
     const es=e.target.closest('[data-stesc]');if(es){const t=TRILHAS.find(x=>(x.arq||x.nome)===es.dataset.stesc);f.trilha=t.nome;f.trilhaArq=t.arq||'';f.caminho=es.dataset.cam||'';salvar();render();fecharModal();return}
-    const h=e.target.closest('[data-stab]');if(h){selAberto=selAberto===h.dataset.stab?null:h.dataset.stab;desenhar()}}}
+    const h=e.target.closest('[data-stab]');if(h){selAberto=h.dataset.stab;if($('stPrev')){$('stLista').querySelectorAll('.pcd').forEach(x=>x.classList.toggle('on',x===h));desenhar(true);$('stPrev').scrollTop=0}else{desenhar();$('mCorpo').scrollTop=0}}}}
 function abrirSelOrigem(idx){const f=ficha;selAberto=null;
-  const desenhar=()=>{const q=semAcento($('soBusca').value.trim());
-    let ls=ORIGENS.filter(o=>!q||semAcento(o.nome+' '+o.fonte).includes(q));
-    let h=`<div class="si"><div class="sh" data-sonone><i>Nenhuma</i></div></div>`;
-    h+=ls.slice(0,300).map(o=>{const ab=selAberto===o.nome;let corpo='';
-      if(ab){const txs=BIB&&BIB.origens[o.nome]||[];const tx=n=>{const x=txs.find(p=>semAcento(p.nome)===semAcento(n));return x?x.texto:''};
+  const corpoDe=o=>{let corpo='';const ab=true;if(ab){const txs=BIB&&BIB.origens[o.nome]||[];const tx=n=>{const x=txs.find(p=>semAcento(p.nome)===semAcento(n));return x?x.texto:''};
         const linha=(n,tag)=>{const t=tx(n);return t?`<details class="shb"><summary><span>${esc(n)}</span><small>${tag}</small></summary><div class="htx"><p>${mdTxt(t)}</p></div></details>`:`<div class="shb"><span>${esc(n)}</span><small>${tag}</small></div>`};
         corpo=`<div class="sd">${esc(o.descricao||'')}</div><div class="shb"><span>Perícias</span><small>${esc((o.pericias||[]).join(', '))}</small></div>`+[].concat(o.poder||[]).map(p=>linha(p,'poder')).join('')+[].concat(o.poder_alt||[]).map(p=>linha(p,'alternativo')).join('')
           +`<div class="sbt"><button data-soesc="${esc(o.nome)}">Escolher esta origem</button></div>`+(BIB?'':'<p class="small" style="margin:6px 0 0">Com a chave da mesa, toque num poder para ler o texto.</p>')}
-      const at=f.origens[idx]===o.nome;
-      return `<div class="si ${ab?'ab':''} ${at?'atual':''}"><div class="sh" data-soab="${esc(o.nome)}"><b>${esc(o.nome)}</b><span>${esc(o.fonte)}${at?' · atual':''} ${ab?'▾':'▸'}</span></div>${corpo}</div>`}).join('');
-    if(ls.length>300)h+='<p class="small">Mostrando 300. Use a busca.</p>';
-    $('soLista').innerHTML=h};
-  caixa(idx?'2ª origem':'Origem',`<input id="soBusca" placeholder="Buscar origem"><div id="soLista" style="margin-top:8px"></div>`);
-  $('soBusca').oninput=desenhar;desenhar();
+      return corpo};
+  const desenhar=(soPrev)=>{const W=!!$('soPrev'),q=semAcento(($('soBusca')||{}).value||'').trim();
+    let ls=ORIGENS.filter(o=>!q||semAcento(o.nome+' '+o.fonte+' '+[].concat(o.pericias||[]).join(' ')+' '+[].concat(o.poder||[],o.poder_alt||[]).join(' ')).includes(q));
+    const o=selAberto&&ORIGENS.find(x=>x.nome===selAberto);
+    const prev=o?`<div class="pvh">${esc(o.nome)}</div><div class="pvs">${esc(o.fonte)}</div>${corpoDe(o)}`:'';
+    if(W){$('soPrev').innerHTML=prev||'<div class="iavazio">Toque numa origem pra ver as perícias e os poderes.</div>';if(soPrev===true)return}
+    else if(o){$('soLista').innerHTML='<button data-sovolta style="margin-bottom:8px">‹ Voltar</button>'+prev;return}
+    $('soLista').innerHTML=`<div class="small" style="margin:0 0 6px;color:var(--dim)">${ls.length} origens</div><div class="pcg">`+ls.slice(0,300).map(x=>pccard(`data-soab="${esc(x.nome)}"`,x.nome,x.fonte,[].concat(x.pericias||[]).slice(0,3),selAberto===x.nome,f.origens[idx]===x.nome)).join('')+'</div>'+(ls.length>300?'<p class="small">Mostrando 300. Use a busca.</p>':'')};
+  caixa(idx?'Escolher 2ª origem':'Escolher origem',`<div class="pcbus"><input id="soBusca" placeholder="Buscar origem, perícia ou poder"><button data-sonone>${idx?'Sem 2ª origem':'Sem origem'}</button></div><div id="soLista" class="pclista" style="margin-top:8px"></div>`);
+  telaLarga('soPrev');$('soBusca').oninput=()=>{selAberto=null;desenhar()};desenhar();
   $('mCorpo').onclick=e=>{if(e.target.closest('[data-sonone]')){f.origens[idx]='';salvar();render();fecharModal();return}
+    if(e.target.closest('[data-sovolta]')){selAberto=null;desenhar();return}
     const es=e.target.closest('[data-soesc]');if(es){f.origens[idx]=es.dataset.soesc;salvar();render();fecharModal();return}
-    const h=e.target.closest('[data-soab]');if(h){selAberto=selAberto===h.dataset.soab?null:h.dataset.soab;desenhar()}}}
+    const h=e.target.closest('[data-soab]');if(h){selAberto=h.dataset.soab;if($('soPrev')){$('soLista').querySelectorAll('.pcd').forEach(x=>x.classList.toggle('on',x===h));desenhar(true);$('soPrev').scrollTop=0}else{desenhar();$('mCorpo').scrollTop=0}}}}
 
 // ---------- rituais ----------
 let RITUAIS=[],SIMB=null,simbCarregando=false,ritFiltro={el:'',c:'',q:''};const simbURL={};
@@ -1961,26 +2009,48 @@ function versDe(f,nome){return ELEM_FIXO.includes(nome)?[...new Set([...(f.ritua
 function corpoRitAberto(nome,el){const f=ficha,r=vistaRit(ritObj(nome),el),vers=versDe(f,nome);
   return (vers.length>1?`<div class="rvers">${vers.map(v=>`<button class="rel-${ELK(v)} ${v===el?'on':''}" data-rver="${esc(v)}">${esc(v)}</button>`).join('')}</div>`:'')+detalheRit(r)}
 function abrirRit(nome,el){ritAberto=ritAberto&&ritAberto.nome===nome&&(ritAberto.el||'')===(el||'')?null:{nome,el:el||''};renderRit();if(ritAberto&&matchMedia('(max-width:760px)').matches){const d=$('direita');if(d)d.scrollTop=0}}
-function abrirAddRit(op={}){const f=ficha;let sel=null;const hab=op.hab||null;if(hab&&hab.m.el)ritFiltro.el=hab.m.el;
-  const desenhar=()=>{const q=semAcento(ritFiltro.q);let ls=RITUAIS.filter(r=>(!ritFiltro.el||elDoRit(r)===ritFiltro.el)&&(ritFiltro.c===''||String(r.circulo)===ritFiltro.c)&&(!q||semAcento(r.nome).includes(q)));
-    ls.sort((a,b)=>((Number(a.circulo)||9)-(Number(b.circulo)||9))||a.nome.localeCompare(b.nome,'pt'));const cm=circMax(f);
-    if(hab)ls=ls.filter(r=>Number(r.circulo)>=1&&Number(r.circulo)<=hab.m.cmax);
-    $('raLista').innerHTML=sel?`<button data-ravolta style="margin-bottom:8px">‹ Voltar</button>`+detalheRit(sel,{modo:'add',hab})
-      :`<div class="rgrid add">${ls.slice(0,120).map(r=>cartaRit(r,(Number(r.circulo)>cm&&Number(r.circulo)!==0)?'data-acima="1"':'')).join('')}</div>${ls.length>120?'<p class="small">Mostrando 120. Use a busca ou os filtros.</p>':''}${ls.length?'':'<p class="small">Nada encontrado.</p>'}`};
-  const ELS=[['','Todos'],['sangue','Sangue'],['morte','Morte'],['conhecimento','Conhecimento'],['energia','Energia'],['medo','Medo'],['variavel','Variável']];
-  caixa(hab?'Ritual de '+hab.hab:'Adicionar ritual',`${hab?`<p class="small" style="margin-top:0">${esc(hab.hab)} te dá ${esc(hab.m.desc)}.</p>`:''}<input id="raBusca" placeholder="Buscar ritual" value="${esc(ritFiltro.q)}">
-    <div class="rchips">${ELS.map(([k,l])=>`<span class="rchip ${k?'rel-'+k:''} ${ritFiltro.el===k?'on':''}" data-rfel="${k}">${l}</span>`).join('')}</div>
-    <div class="rchips">${[['','Todos'],['1','1º'],['2','2º'],['3','3º'],['4','4º'],['0','M']].map(([k,l])=>`<span class="rchip ${ritFiltro.c===k?'on':''}" data-rfc="${k}">${l}</span>`).join('')}</div>
-    <div id="raLista" style="margin-top:8px"></div>`);
-  $('raBusca').oninput=()=>{ritFiltro.q=$('raBusca').value;sel=null;desenhar()};desenhar();
-  $('mCorpo').onclick=e=>{const t=e.target;const fe=t.closest('[data-rfel]');if(fe){ritFiltro.el=fe.dataset.rfel;abrirAddRit(op);return}
-    const fc=t.closest('[data-rfc]');if(fc){ritFiltro.c=fc.dataset.rfc;abrirAddRit(op);return}
-    if(t.closest('[data-rhabesc]')&&sel&&hab){const a=f.ritHab[hab.key]||[];a.push(sel.nome);f.ritHab[hab.key]=a.slice(-(hab.m.n||1));salvar();render();fecharModal();return}
+const raF={q:'',fs:{},fpan:false,ord:'circ'};
+const RA_EL=r=>{const e=elDoRit(r);return e==='variavel'?'Variável':(r.elemento||'Variável')};
+const raCap=v=>v?String(v).charAt(0).toUpperCase()+String(v).slice(1):'';
+function raFacetas(){const f=ficha,cm=circMax(f);return [
+  {k:'el',lab:'Elemento',get:r=>[RA_EL(r)],ord:['Sangue','Morte','Conhecimento','Energia','Medo','Variável']},
+  {k:'c',lab:'Círculo',get:r=>[Number(r.circulo)===0?'Manifestação':r.circulo+'º'],ord:['Manifestação','1º','2º','3º','4º']},
+  {k:'ex',lab:'Execução',get:r=>{const e=String(r.execucao||'').toLowerCase();return [/^padr/.test(e)?'Padrão':/^movim/.test(e)?'Movimento':/^complet/.test(e)?'Completa':/rea[cç]/.test(e)?'Reação':/^livre/.test(e)?'Livre':'Outras']},ord:['Padrão','Movimento','Completa','Reação','Livre','Outras']},
+  {k:'al',lab:'Alcance',get:r=>{const e=String(r.alcance||'').toLowerCase();const m=['pessoal','toque','curto','médio','longo','extremo'].find(x=>e.startsWith(x));return [m?raCap(m):'Outros']},ord:['Pessoal','Toque','Curto','Médio','Longo','Extremo','Outros']},
+  {k:'du',lab:'Duração',get:r=>{const e=String(r.duracao||'').toLowerCase();return [/^instant/.test(e)?'Instantânea':/^cena/.test(e)?'Cena':/^sustent/.test(e)?'Sustentada':'Outras']},ord:['Instantânea','Cena','Sustentada','Outras']},
+  {k:'re',lab:'Resistência',get:r=>{const e=String(r.resistencia||'');if(!e||e==='None')return ['Sem teste'];const o=[];if(/disciplina|vontade/i.test(e))o.push('Disciplina');if(/fortitude/i.test(e))o.push('Fortitude');if(/reflexos/i.test(e))o.push('Reflexos');return o.length?o:['Outras']},ord:['Sem teste','Disciplina','Fortitude','Reflexos','Outras']},
+  {k:'pd',lab:'Pra você',get:r=>[Number(r.circulo)===0||Number(r.circulo)<=cm?'Até o meu círculo':'Acima do meu círculo']},
+  {k:'tem',lab:'Na ficha',get:r=>[(f.rituais||[]).some(x=>x.nome===r.nome)?'Já tenho':'Ainda não tenho']},
+  {k:'lv',lab:'Livro',get:r=>r.fonte?[r.fonte]:[]}]}
+function raPassa(r,fac,exceto){for(const fc of fac){if(fc.k===exceto)continue;const sel=raF.fs[fc.k];if(!sel||!sel.length)continue;const v=fc.get(r);if(!sel.some(x=>v.includes(x)))return false}return true}
+function raPainel(FAC,base){return `<div class="iafph"><span>Filtros</span><a href="#" data-raflimpa>Limpar</a></div>`+FAC.map(fc=>{const c={};for(const r of base){if(!raPassa(r,FAC,fc.k))continue;for(const v of fc.get(r))c[v]=(c[v]||0)+1}for(const v of (raF.fs[fc.k]||[]))if(!(v in c))c[v]=0;
+  let vs=Object.keys(c);if(!vs.length)return '';vs.sort((x,y)=>fc.ord?((fc.ord.indexOf(x)+1||99)-(fc.ord.indexOf(y)+1||99))||x.localeCompare(y,'pt'):fc.k==='lv'?x.localeCompare(y,'pt'):c[y]-c[x]||x.localeCompare(y,'pt'));
+  return `<div class="iafg"><div class="iafl">${fc.lab}</div><div class="iafv">${vs.map(v=>{const on=(raF.fs[fc.k]||[]).includes(v),ek=fc.k==='el'?ELK(v):'';return `<span class="iafc ${on?'on':''} ${ek?'rel-'+ek+' raec':''}" data-rafk="${fc.k}" data-rafv="${esc(v)}">${esc(v)} <i>${c[v]}</i></span>`}).join('')}</div></div>`}).join('')}
+function abrirAddRit(op={}){const f=ficha;let sel=null;const hab=op.hab||null;
+  if(hab){raF.fs={};if(hab.m.el){const nm={sangue:'Sangue',morte:'Morte',conhecimento:'Conhecimento',energia:'Energia',medo:'Medo'}[hab.m.el];if(nm)raF.fs.el=[nm]}}
+  const desenhar=(soPrev)=>{const W=!!$('raPrev');
+    if(sel){const d=`${W?'':'<button data-ravolta style="margin-bottom:8px">‹ Voltar</button>'}`+detalheRit(sel,{modo:'add',hab});if(W)$('raPrev').innerHTML=d;else{$('raLista').innerHTML=d;return}if(soPrev===true)return}
+    else if(W)$('raPrev').innerHTML='<div class="iavazio">Toque num ritual pra ler o texto aqui.</div>';
+    const q=semAcento(raF.q||'').trim();let ls=RITUAIS.slice();if(hab)ls=ls.filter(r=>Number(r.circulo)>=1&&Number(r.circulo)<=hab.m.cmax);
+    if(q)ls=ls.filter(r=>{const bt=BIB&&BIB.rituais?BIB.rituais.find(x=>x.nome===r.nome):null;return semAcento(r.nome+' '+(r.elemento||'')+' '+(bt?bt.texto||'':'')).includes(q)});
+    const FAC=raFacetas(),base=ls;ls=ls.filter(r=>raPassa(r,FAC));if($('raFp'))$('raFp').innerHTML=raPainel(FAC,base);const nf=Object.values(raF.fs).reduce((a2,v)=>a2+(v||[]).length,0);if($('raFb'))$('raFb').textContent=nf?'Filtros · '+nf:'Filtros';
+    ls.sort(raF.ord==='az'?(a2,b2)=>a2.nome.localeCompare(b2.nome,'pt'):raF.ord==='el'?(a2,b2)=>RA_EL(a2).localeCompare(RA_EL(b2),'pt')||a2.nome.localeCompare(b2.nome,'pt'):(a2,b2)=>((Number(a2.circulo)||9)-(Number(b2.circulo)||9))||a2.nome.localeCompare(b2.nome,'pt'));const cm=circMax(f);
+    $('raLista').innerHTML=`<div class="small" style="margin:0 0 6px;color:var(--dim)">${ls.length} rituais</div><div class="rgrid add rt-p">${ls.slice(0,150).map(r=>cartaRit(r,((Number(r.circulo)>cm&&Number(r.circulo)!==0)?'data-acima="1" ':'')+(sel&&sel.nome===r.nome?'data-rasel="1"':''))).join('')}</div>${ls.length>150?'<p class="small">Mostrando 150. Use a busca ou os filtros.</p>':''}${ls.length?'':'<p class="small">Nada encontrado.</p>'}`};
+  caixa(hab?'Ritual de '+hab.hab:'Adicionar ritual',`${hab?`<p class="small" style="margin-top:0">${esc(hab.hab)} te dá ${esc(hab.m.desc)}.</p>`:''}<div class="iabusca"><button class="iafb ${raF.fpan?'on':''}" id="raFb" data-rafpan>Filtros</button><input id="raBusca" placeholder="Buscar por nome ou texto do ritual" value="${esc(raF.q||'')}"><select data-raord>${[['circ','Ordenar: círculo'],['el','Ordenar: elemento'],['az','Ordenar: A–Z']].map(([v,l])=>`<option value="${v}" ${raF.ord===v?'selected':''}>${l}</option>`).join('')}</select></div><div id="raFp" class="iafp ${raF.fpan?'':'hidden'}"></div>
+    <div id="raLista" class="pclista" style="margin-top:8px"></div>`);
+  telaLarga('raPrev');$('mCorpo').scrollTop=0;
+  $('raBusca').oninput=()=>{raF.q=$('raBusca').value;sel=null;desenhar()};desenhar();
+  $('mCorpo').onchange=e=>{const s2=e.target.closest('[data-raord]');if(s2){raF.ord=s2.value;desenhar()}};
+  $('mCorpo').onclick=e=>{const t=e.target;
+    if(t.closest('[data-rafpan]')){raF.fpan=!raF.fpan;$('raFp').classList.toggle('hidden',!raF.fpan);$('raFb').classList.toggle('on',raF.fpan);desenhar();return}
+    if(t.closest('[data-raflimpa]')){e.preventDefault();raF.fs={};sel=null;desenhar();return}
+    const fc=t.closest('[data-rafk]');if(fc){const k=fc.dataset.rafk,v=fc.dataset.rafv,L=raF.fs[k]=raF.fs[k]||[];const ix=L.indexOf(v);if(ix>=0)L.splice(ix,1);else L.push(v);if(!L.length)delete raF.fs[k];sel=null;desenhar();return}
+    if(t.closest('[data-rhabesc]')&&sel&&hab){const a2=f.ritHab[hab.key]||[];a2.push(sel.nome);f.ritHab[hab.key]=a2.slice(-(hab.m.n||1));salvar();render();fecharModal();return}
     if(t.closest('[data-ravolta]')){sel=null;desenhar();return}
     const ad=t.closest('[data-radc]');if(ad&&sel){const fo=ad.dataset.radc==='1',rr=sel;
       if(ELEM_FIXO.includes(rr.nome)){escolherEl(rr,f.rituais.filter(x=>x.nome===rr.nome).map(x=>x.el),v=>{f.rituais.push({nome:rr.nome,fonte:fo,el:v});salvar();render();fecharModal()});return}
       f.rituais.push({nome:rr.nome,fonte:fo});salvar();render();sel=null;desenhar();return}
-    const cd=t.closest('[data-rit]');if(cd){sel=RITUAIS.find(r=>r.nome===cd.dataset.rit);desenhar();$('mCorpo').scrollTop=0}}}
+    const cd=t.closest('#raLista [data-rit]');if(cd){sel=RITUAIS.find(r=>r.nome===cd.dataset.rit);if(!$('raPrev')&&raF.fpan){raF.fpan=false;$('raFp').classList.add('hidden');$('raFb').classList.remove('on')}if($('raPrev')){$('raLista').querySelectorAll('[data-rit]').forEach(x=>x.toggleAttribute('data-rasel',x===cd));desenhar(true);$('raPrev').scrollTop=0}else{desenhar();$('mCorpo').scrollTop=0}}}}
 $('aba-rit').addEventListener('click',e=>{const t=e.target;
   if(t.closest('[data-rorg]')){const f=ficha;if(!ritOrg&&ordemDe('rit')!=='minha'){const box=document.querySelector('#aba-rit [data-ordbox="rit"]');f.ordemLista=f.ordemLista||{};f.ordemLista.rit=box?[...box.querySelectorAll('[data-ok]')].map(x=>x.dataset.ok):[];f.ordem=f.ordem||{};f.ordem.rit='minha';salvar()}ritOrg=!ritOrg;ritAberto=null;renderRit();return}
   if(ritOrg&&t.closest('.rorg [data-ok]'))return;const rtm=t.closest('[data-rtam]');if(rtm){ritTamSel=rtm.dataset.rtam;try{localStorage.setItem('ritTam',ritTamSel)}catch(x){}renderRit();return}const v=t.closest('[data-rvis]');if(v){try{localStorage.setItem('fichaOrdem.ritVista',v.dataset.rvis)}catch(x){}renderRit();return}
