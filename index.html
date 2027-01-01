@@ -259,6 +259,15 @@ mark.fm.cur{background:#ff7a00;color:#111;box-shadow:0 0 0 3px #ff7a00aa}
 @media (max-width:760px){.fbusca{order:10;flex-basis:100%;width:auto;margin:6px 0 0}
 .fbusca.doca{position:fixed;left:8px;right:8px;bottom:10px;margin:0;z-index:9000;border-color:var(--acc);box-shadow:0 6px 24px #000c;padding:6px 6px 6px 12px}
 .fbusca.doca button{min-width:36px;padding:6px 10px}}
+.rgtopo{display:flex;align-items:center;gap:6px}.rgic{padding:4px 9px;font-size:15px;line-height:1}.rgic.rgic.on{background:transparent;border-color:#ffc83d;color:#ffc83d}
+.rgdica{font-size:12px;color:var(--dim);margin:14px 0 0}
+.rglbl{display:flex;justify-content:space-between;color:var(--dim);font-size:11px;letter-spacing:.06em;text-transform:uppercase;padding:12px 14px 6px}.rglbl i{font-style:normal}
+.rgfav{border-bottom:1px solid var(--line)}.rgst{color:#ffc83d}.rgfita{display:inline-block;width:5px;height:12px;background:#f97352;border-radius:1px;vertical-align:-1px}
+.rgtx .rgbm{border-left:4px solid #f97352;padding-left:10px;border-radius:2px}
+.rgtx ul.rgbm,.rgtx ol.rgbm{padding-left:28px}
+.rgbarra{position:fixed;z-index:9500;display:flex;gap:5px;align-items:center;background:#262233;border:1px solid #3a3550;border-radius:10px;padding:5px 7px;box-shadow:0 8px 24px #000a}
+.rgbarra button{padding:4px 8px;font-size:13px;white-space:nowrap}.rgbarra .rgdot{width:22px;height:22px;min-width:0;padding:0;border-radius:50%;border:2px solid #0006}.rgbarra .rgdot.on{border-color:#fff}
+.rgbarra .rgbmb{color:#f97352}
 .ltdt{display:inline-block;background:#231f31;border:1px solid var(--line);border-radius:8px;padding:1px 8px;font-size:13px;color:var(--acc2);margin-left:6px;vertical-align:middle;font-weight:600}
 .ltsub{color:var(--mut);font-size:14px;margin:0 0 12px}.ltbig{display:flex;flex-direction:column;gap:8px}
 .ltbig button{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px 13px;font-size:15px;font-weight:600;border-radius:10px;text-align:left;flex:1}
@@ -740,7 +749,7 @@ body:has(#viewPlayer:not(.hidden)){overflow:hidden}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2027-01-02.8';
+const VERSAO='2027-01-02.10';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1489,7 +1498,7 @@ $('vdiv').addEventListener('pointerdown',e=>{e.preventDefault();const d=$('vdiv'
   d.addEventListener('pointermove',mv);d.addEventListener('pointerup',up)});
 function abaBef(){return MQL.matches?abaB:null}
 function abaVisivel(t){return t===abaA||t===abaBef()}
-function mostrarAbas(){const B=abaBef();abaAtual=abaA;
+function mostrarAbas(){const B=abaBef();abaAtual=abaA;if(abaA==='reg'||B==='reg')setTimeout(regRestaurarScroll,40);
   for(const t of ABAS){const c=$('aba-'+t);if(t===abaA)$('bodyA').appendChild(c);else if(t===B)$('bodyB').appendChild(c);c.classList.toggle('hidden',!abaVisivel(t))}
   document.querySelectorAll('#abas [data-aba]').forEach(x=>x.classList.toggle('on',x.dataset.aba===abaA));
   document.querySelectorAll('#abas2 [data-aba]').forEach(x=>x.classList.toggle('on',x.dataset.aba===abaB));
@@ -1521,7 +1530,42 @@ MQL.addEventListener('change',mostrarAbas);
 
 const MOB=matchMedia('(max-width:760px)');
 // ---------- aba Regras ----------
-let regSel=null,regQ='';const regAb=new Set();
+let regSel=null,regQ='';const regAb=new Set();let regY=0,regCor='y';
+const REG_KEY=()=>'fichaOrdem.reg.'+(ficha?ficha.id:'');
+function regSalvarEstado(){if(!ficha)return;try{localStorage.setItem(REG_KEY(),JSON.stringify({sel:regSel,q:regQ,ab:[...regAb],y:regY}))}catch(e){}}
+function regCarregar(){regSel=null;regQ='';regAb.clear();regY=0;try{const z=JSON.parse(localStorage.getItem(REG_KEY())||'null');if(z){regSel=z.sel||null;regQ=z.q||'';(z.ab||[]).forEach(x=>regAb.add(x));regY=Number(z.y)||0}}catch(e){}}
+function regScrollPai(){let e=$('aba-reg');while(e&&e!==document.body){const cs=getComputedStyle(e);if(/(auto|scroll)/.test(cs.overflowY)&&e.scrollHeight>e.clientHeight+2)return e;e=e.parentElement}return document.scrollingElement}
+function regRestaurarScroll(){const el=$('aba-reg');if(!el||el.classList.contains('hidden'))return;const y=regY;requestAnimationFrame(()=>{const p=regScrollPai();if(!p)return;if(p===document.scrollingElement){const top=el.getBoundingClientRect().top+scrollY;window.scrollTo(0,Math.max(0,top-70+y))}else p.scrollTop=y})}
+document.addEventListener('scroll',e=>{const el=$('aba-reg');if(!el||el.classList.contains('hidden')||!ficha)return;const p=regScrollPai();const alvo=e.target===document?document.scrollingElement:e.target;if(alvo!==p)return;
+  clearTimeout(regScrollPai.t);regScrollPai.t=setTimeout(()=>{const y=p===document.scrollingElement?-(el.getBoundingClientRect().top-70):p.scrollTop;regY=Math.max(0,Math.round(y));regSalvarEstado()},150)},true);
+// marcações, favoritas e marca-páginas (ficam na ficha)
+const REG_CORES={y:'#ffe600',g:'#4ade80',b:'#60a5fa',p:'#f472b6',r:'#f87171'};
+const regMarcas=n=>((ficha.regMarc=ficha.regMarc||{})[n]=ficha.regMarc[n]||[]);
+const regFav=()=>(ficha.regFav=ficha.regFav||[]);
+function regOffsets(root,rg){const a=document.createRange();a.selectNodeContents(root);a.setEnd(rg.startContainer,rg.startOffset);const i=a.toString().length;return [i,rg.toString().length]}
+function regEnvolver(root,i,n,mk){const w=document.createTreeWalker(root,NodeFilter.SHOW_TEXT);let pos=0;const alvo=[];while(w.nextNode()){const t=w.currentNode,L=t.nodeValue.length;const a=Math.max(i,pos),b=Math.min(i+n,pos+L);if(a<b)alvo.push([t,a-pos,b-pos]);pos+=L;if(pos>=i+n)break}
+  for(const [t,a,b] of alvo){const r=document.createRange();r.setStart(t,a);r.setEnd(t,b);const sp=mk();try{r.surroundContents(sp)}catch(e){}}}
+function regAplicarMarcas(nome){const root=document.querySelector('#aba-reg .rgtx');if(!root)return;const txt=root.textContent,M=regMarcas(nome);
+  const blocos=[...root.children];
+  for(const m of M){if(m.t==='bm'){const bl=blocos[m.b];if(bl&&bl.textContent.slice(0,40)===m.txt)bl.classList.add('rgbm');else{const o=blocos.find(x=>x.textContent.slice(0,40)===m.txt);if(o){o.classList.add('rgbm');m.b=blocos.indexOf(o)}}continue}
+    let i=m.i;if(txt.substr(i,m.n)!==m.txt){const j=txt.indexOf(m.txt);if(j<0)continue;i=m.i=j}
+    const cor=REG_CORES[m.c]||REG_CORES.y;
+    regEnvolver(root,i,m.n,()=>{const sp=document.createElement('span');sp.className='rgm';if(m.t==='hl')sp.style.background=cor+'55';if(m.t==='u'){sp.style.textDecoration='underline';sp.style.textDecorationColor=cor;sp.style.textDecorationThickness='2px';sp.style.textUnderlineOffset='3px'}if(m.t==='c')sp.style.color=cor;return sp})}}
+function regBarra(){let b=$('rgBarra');if(!b){b=document.createElement('div');b.id='rgBarra';b.className='rgbarra hidden';document.body.appendChild(b);
+    b.addEventListener('pointerdown',e=>e.preventDefault());
+    b.addEventListener('click',e=>{const x=e.target.closest('[data-rgm]');if(!x)return;regAcao(x.dataset.rgm,x.dataset.c)})}
+  b.innerHTML=`${['y','g','b','p'].map(c=>`<button data-rgm="hl" data-c="${c}" class="rgdot ${regCor===c?'on':''}" style="background:${REG_CORES[c]}" title="Marca-texto"></button>`).join('')}<button data-rgm="u" title="Sublinhar"><u>S</u></button><button data-rgm="c" title="Cor da letra" style="color:${REG_CORES[regCor==='y'?'r':regCor]}">A</button><button data-rgm="bm" class="rgbmb" title="Marca-página">&#9646; Marca-página</button><button data-rgm="x" title="Tirar marcação">&#10005;</button>`;return b}
+function regSelecao(){const s=getSelection(),root=document.querySelector('#aba-reg .rgtx');if(!s||!s.rangeCount||s.isCollapsed||!root)return null;const r=s.getRangeAt(0);if(!root.contains(r.commonAncestorContainer))return null;return r}
+function regMostrarBarra(){const r=regSelecao(),b=regBarra();if(!r){b.classList.add('hidden');return}const q=r.getBoundingClientRect();b.classList.remove('hidden');
+  const w=b.offsetWidth,h=b.offsetHeight;let x=Math.min(innerWidth-w-8,Math.max(8,q.left+q.width/2-w/2)),y=q.bottom+10;if(y+h>innerHeight-8)y=Math.max(8,q.top-h-10);b.style.left=x+'px';b.style.top=y+'px'}
+document.addEventListener('selectionchange',()=>{clearTimeout(regMostrarBarra.t);regMostrarBarra.t=setTimeout(regMostrarBarra,120)});
+function regAcao(a,c){const r=regSelecao(),root=document.querySelector('#aba-reg .rgtx');if(!r||!root||!regSel)return;const M=regMarcas(regSel);const [i,n]=regOffsets(root,r);const txt=root.textContent.substr(i,n);
+  if(a==='hl'){regCor=c;M.push({t:'hl',c,i,n,txt})}
+  else if(a==='u')M.push({t:'u',c:regCor==='y'?'b':regCor,i,n,txt});
+  else if(a==='c')M.push({t:'c',c:regCor==='y'?'r':regCor,i,n,txt});
+  else if(a==='bm'){let bl=r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentElement;while(bl&&bl.parentElement!==root)bl=bl.parentElement;if(bl){const k=[...root.children].indexOf(bl),t40=bl.textContent.slice(0,40);const j=M.findIndex(m=>m.t==='bm'&&m.txt===t40);if(j>=0)M.splice(j,1);else M.push({t:'bm',b:k,txt:t40})}}
+  else if(a==='x'){for(let k=M.length-1;k>=0;k--){const m=M[k];if(m.t==='bm')continue;if(m.i<i+n&&m.i+m.n>i)M.splice(k,1)}}
+  getSelection().removeAllRanges();regBarra().classList.add('hidden');salvar();renderReg()}
 function regInline(s){return esc(s).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(m,a,b)=>{const alvo=a.split('#')[0].trim();const ok=BIB&&BIB.regras&&BIB.regras.some(r=>r.nome===alvo);return ok?`<a href="#" data-regir="${esc(alvo)}">${b||a}</a>`:(b||a)}).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<i>$2</i>')}
 function regMd(txt){const L=txt.split('\n');let h='',i=0;const cel=l=>l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
   while(i<L.length){let l=L[i];
@@ -1535,20 +1579,28 @@ function regMd(txt){const L=txt.split('\n');let h='',i=0;const cel=l=>l.trim().r
     let p=[];while(i<L.length&&L[i].trim()&&!/^(\||#|\s*- |\d+\. |> )/.test(L[i]))p.push(L[i++]);h+=`<p>${regInline(p.join(' '))}</p>`}
   return h}
 function renderReg(){const el=$('aba-reg');if(!el)return;if(!BIB||!BIB.regras){el.innerHTML='<p class="small" style="padding:10px">As regras aparecem depois que a chave da mesa é colocada.</p>';return}
-  const R=BIB.regras;if(regSel){const r=R.find(x=>x.nome===regSel);if(r){el.innerHTML=`<div class="rgpag"><button class="rgvolta" data-regvolta>&#8249; Regras</button><h3>${esc(r.nome)}</h3><div class="rgsec">${esc(r.secao)}</div><div class="rgtx">${regMd(r.texto)}</div>${r.fonte?`<div class="isrc">${esc(r.fonte)}</div>`:''}</div>`;return}regSel=null}
+  const R=BIB.regras;if(regSel){const r=R.find(x=>x.nome===regSel);if(r){const fav=regFav().includes(r.nome),tem=regMarcas(r.nome).length;
+    el.innerHTML=`<div class="rgpag"><div class="rgtopo"><button class="rgvolta" data-regvolta>&#8249; Regras</button><span style="flex:1"></span><button class="rgic ${fav?'on':''}" data-regfav title="${fav?'Tirar das favoritas':'Favoritar'}">&#9733;</button>${tem?'<button class="rgic" data-reglimpa title="Limpar marcações desta regra">&#9003;</button>':''}</div><h3>${esc(r.nome)}</h3><div class="rgsec">${esc(r.secao)}</div><div class="rgtx">${regMd(r.texto)}</div>${r.fonte?`<div class="isrc">${esc(r.fonte)}</div>`:''}<p class="rgdica">Selecione um trecho pra marcar, sublinhar, mudar a cor ou pôr um marca-página.</p></div>`;regAplicarMarcas(r.nome);return}regSel=null}
   const q=semAcento(regQ).trim();let h=`<input class="rgbusca" data-regbusca placeholder="Buscar regra ou termo (ex.: sangrando, carga, interlúdio)" value="${esc(regQ)}">`;
   if(q){const res=[];for(const r of R){let por='';if(semAcento(r.nome).includes(q))por='nome';else{const a=(r.aliases||[]).find(x=>semAcento(x).includes(q));if(a)por=a;else if(semAcento(r.texto).includes(q))por='texto'}if(por)res.push([r,por])}
     res.sort((a,b)=>(a[1]==='nome'?0:a[1]==='texto'?2:1)-(b[1]==='nome'?0:b[1]==='texto'?2:1));
     h+=`<div class="rglist">${res.map(([r,por])=>`<button class="rgit" data-regir="${esc(r.nome)}"><b>${esc(r.nome)}</b><span>${esc(r.secao)}${por!=='nome'&&por!=='texto'?' · '+esc(por):por==='texto'?' · no texto':''}</span></button>`).join('')||'<p class="small">Nada encontrado.</p>'}</div>`}
-  else{const secs=[];for(const r of R){let s=secs.find(x=>x[0]===r.secao);if(!s)secs.push(s=[r.secao,[]]);s[1].push(r)}
+  else{const F=regFav().filter(n=>R.some(r=>r.nome===n)),BM=[];for(const [n,L] of Object.entries(ficha.regMarc||{}))if(R.some(r=>r.nome===n))for(const m of L)if(m.t==='bm')BM.push([n,m]);
+    if(F.length)h+=`<div class="rglbl"><span>&#9733; Favoritas</span><i>${F.length}</i></div><div class="rglist rgfav">${F.map(n=>{const r=R.find(x=>x.nome===n);return `<button class="rgit" data-regir="${esc(n)}"><b><span class="rgst">&#9733;</span> ${esc(n)}</b><span>${esc(r.secao)}</span></button>`}).join('')}</div>`;
+    if(BM.length)h+=`<div class="rglbl"><span>Marca-páginas</span><i>${BM.length}</i></div><div class="rglist rgfav">${BM.map(([n,m])=>`<button class="rgit" data-regir="${esc(n)}" data-regbm="${m.b}"><b><span class="rgfita"></span> ${esc(n)}</b><span>"${esc(m.txt.slice(0,28))}…"</span></button>`).join('')}</div>`;
+    if(F.length||BM.length)h+=`<div class="rglbl"><span>Todas as regras</span></div>`;
+    const secs=[];for(const r of R){let s=secs.find(x=>x[0]===r.secao);if(!s)secs.push(s=[r.secao,[]]);s[1].push(r)}
     h+=secs.map(([s,L])=>`<div class="rgsecb ${regAb.has(s)?'on':''}"><button class="rgsech" data-regsec="${esc(s)}"><span>${esc(s)}</span><i>${L.length}</i></button>${regAb.has(s)?`<div class="rglist">${L.map(r=>`<button class="rgit" data-regir="${esc(r.nome)}"><b>${esc(r.nome)}</b></button>`).join('')}</div>`:''}</div>`).join('')}
   const foco=document.activeElement&&document.activeElement.matches&&document.activeElement.matches('[data-regbusca]');el.innerHTML=h;if(foco){const b=el.querySelector('[data-regbusca]');b.focus();b.setSelectionRange(b.value.length,b.value.length)}}
-document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest('#aba-reg'))return;const ir=t.closest('[data-regir]');if(ir){e.preventDefault();regSel=ir.dataset.regir;renderReg();const d=$('aba-reg');d.scrollIntoView&&d.scrollTop!==undefined&&(d.scrollTop=0);return}
-  if(t.closest('[data-regvolta]')){regSel=null;renderReg();return}const sc=t.closest('[data-regsec]');if(sc){const s=sc.dataset.regsec;if(regAb.has(s))regAb.delete(s);else regAb.add(s);renderReg()}});
-document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('[data-regbusca]')){regQ=e.target.value;renderReg()}});
+document.addEventListener('click',e=>{const t=e.target;if(!t.closest||!t.closest('#aba-reg'))return;const ir=t.closest('[data-regir]');if(ir){e.preventDefault();regSel=ir.dataset.regir;regY=0;regSalvarEstado();renderReg();const bm=ir.dataset.regbm;
+    if(bm!=null){const bl=document.querySelector('#aba-reg .rgtx .rgbm');if(bl)setTimeout(()=>bl.scrollIntoView({block:'center'}),30)}else regRestaurarScroll();return}
+  if(t.closest('[data-regfav]')){const F=regFav(),k=F.indexOf(regSel);if(k>=0)F.splice(k,1);else F.push(regSel);salvar();renderReg();return}
+  if(t.closest('[data-reglimpa]')){if(!confirm('Tirar todas as marcações desta regra?'))return;delete ficha.regMarc[regSel];salvar();renderReg();return}
+  if(t.closest('[data-regvolta]')){regSel=null;regY=0;regSalvarEstado();renderReg();regRestaurarScroll();return}const sc=t.closest('[data-regsec]');if(sc){const s=sc.dataset.regsec;if(regAb.has(s))regAb.delete(s);else regAb.add(s);regSalvarEstado();renderReg()}});
+document.addEventListener('input',e=>{if(e.target.matches&&e.target.matches('[data-regbusca]')){regQ=e.target.value;regSalvarEstado();renderReg()}});
 function gavAberta(){return $('direita').classList.contains('aberta')}
 function railRender(){const r=$('mrail');if(!r)return;const ab=gavAberta();r.innerHTML=[...document.querySelectorAll('#abas [data-aba]')].map(x=>`<button data-raba="${x.dataset.aba}" class="${ab&&x.dataset.aba===abaA?'on':''} ${x.classList.contains('off')?'off':''}">${esc(x.textContent)}</button>`).join('')}
-function abrirGav(a){mostrarAba(a,'A');$('direita').classList.add('aberta');$('mrail').classList.add('aberta');$('mdim').classList.add('on');const t=document.querySelector(`#abas [data-aba="${a}"]`);$('mtit').textContent=t?t.textContent:'';document.body.style.overflow='hidden';$('direita').scrollTop=0;railRender();setTimeout(()=>{try{invTam()}catch(e){}},300)}
+function abrirGav(a){mostrarAba(a,'A');$('direita').classList.add('aberta');$('mrail').classList.add('aberta');$('mdim').classList.add('on');const t=document.querySelector(`#abas [data-aba="${a}"]`);$('mtit').textContent=t?t.textContent:'';document.body.style.overflow='hidden';$('direita').scrollTop=0;railRender();if(a==='reg')setTimeout(regRestaurarScroll,60);setTimeout(()=>{try{invTam()}catch(e){}},300)}
 function fecharGav(){$('direita').classList.remove('aberta');$('mrail').classList.remove('aberta');$('mdim').classList.remove('on');document.body.style.overflow='';railRender()}
 $('mrail').addEventListener('click',e=>{const b=e.target.closest('[data-raba]');if(!b||b.classList.contains('off'))return;if(gavAberta()&&abaA===b.dataset.raba)fecharGav();else abrirGav(b.dataset.raba)});
 $('mdim').addEventListener('click',fecharGav);$('mfecha').addEventListener('click',fecharGav);
@@ -2764,7 +2816,7 @@ function irPara(t){tela=t;$('viewHome').classList.toggle('hidden',t!=='home');$(
   $('btnInicio').classList.toggle('hidden',t==='home');
   if(t==='home')renderHome();if(t==='ficha'){render();renderSessao()}if(t==='mestre')renderMesa();
   const h=t==='mestre'?'#mestre':t==='ficha'?'#ficha':'';if(location.hash!==h)history.replaceState(null,'',location.pathname+h);window.scrollTo(0,0)}
-function abrirFicha(id){ficha=fichas.find(f=>f.id===id)||null;if(!ficha)return irPara('home');localStorage.setItem(KEY_ABERTA,id);irPara('ficha')}
+function abrirFicha(id){ficha=fichas.find(f=>f.id===id)||null;if(!ficha)return irPara('home');regCarregar();localStorage.setItem(KEY_ABERTA,id);irPara('ficha')}
 $('btnInicio').onclick=()=>irPara('home');
 
 function renderHome(){
