@@ -299,7 +299,7 @@ details.treino[open] summary{color:var(--txt)}
 .hgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
 /* modal */
 .modal{position:fixed;inset:0;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;z-index:70;padding:14px}
-.modal .box{background:var(--card);border:1px solid var(--line);border-radius:12px;width:min(520px,100%);max-height:85vh;display:flex;flex-direction:column}
+.modal .box{background:var(--card);border:1px solid var(--line);border-radius:12px;width:min(520px,100%);max-height:85vh;display:flex;flex-direction:column}.modal .box.iawide{width:min(1000px,100%);max-height:90vh;height:90vh}.iawrap{display:grid;grid-template-columns:minmax(0,1fr) 360px;gap:14px;height:100%;min-height:0}.iacol{display:flex;flex-direction:column;min-height:0}.iacol #iaLista{flex:1;overflow:auto;min-height:0}.iaprev{border-left:1px solid var(--line);padding-left:14px;overflow:auto;min-height:0}.iavazio{color:var(--mut);font-size:13px;text-align:center;border:1px dashed var(--line);border-radius:12px;padding:40px 14px;margin-top:6px}.iahero{height:170px;border-radius:12px;background:radial-gradient(circle at 50% 45%,#1d2a44,#121019 70%);display:flex;align-items:center;justify-content:center;margin-bottom:10px;color:var(--ic)}.iahero svg{width:110px;height:110px;fill:currentColor}.iahero img{max-height:150px;max-width:90%;object-fit:contain}.iahero .iph{font-size:44px;font-weight:700;border:2px dashed var(--ic);border-radius:50%;width:90px;height:90px;display:flex;align-items:center;justify-content:center}.iafil{display:flex;gap:6px;flex-wrap:wrap;margin-top:6px}.box.iawide #mCorpo{flex:1;min-height:0;overflow:hidden;display:flex;flex-direction:column}.box.iawide .iawrap{flex:1}.iafil select{flex:1;min-width:130px;font-size:12.5px}
 .modal .hd{display:flex;align-items:center;gap:8px;padding:12px;border-bottom:1px solid var(--line)}
 .modal .hd b{flex:1}
 .modal .lista{overflow:auto;padding:6px}
@@ -700,7 +700,7 @@ body:has(#viewPlayer:not(.hidden)){overflow:hidden}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2027-01-01.24';
+const VERSAO='2027-01-01.25';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1276,7 +1276,7 @@ function mexer(t,d,f=ficha,local=true){const v=f[t];let abrir=false;
     if(t==='pd'&&v.max>0&&v.atual<=0&&Number(v.temp||0)<=0&&(dano>0||antes<=0)){abrir=antes<=0&&f.traumaPendente===false;f.traumaPendente=true}}
   else{v.atual=Math.min(v.max,v.atual+d);if(t==='pd'&&v.atual>0)f.traumaPendente=false}
   salvar(f);if(ficha&&f.id===ficha.id){render();if(abrir&&local&&tela==='ficha')abrirTeste('trauma')}renderHome()}
-function caixa(tit,html){$('mTit').textContent=tit;$('mBusca').classList.add('hidden');$('mCorpo').className='corpo';$('mCorpo').innerHTML=html;$('modal').classList.remove('hidden')}
+function caixa(tit,html){try{$('modal').querySelector('.box').classList.remove('iawide')}catch(e){}$('mTit').textContent=tit;$('mBusca').classList.add('hidden');$('mCorpo').className='corpo';$('mCorpo').innerHTML=html;$('modal').classList.remove('hidden')}
 function abrirAjuste(t){const v=ficha[t],nome=t==='vida'?'Vida':'PD';
   caixa(nome,`<div class="lbl">Valor</div><input id="ajVal" type="number" inputmode="numeric" placeholder="ex.: 7">
    <div class="row" style="margin-top:10px"><button id="ajDano" style="flex:1;border-color:var(--vida)">Dano / gasto</button><button id="ajCura" style="flex:1">Cura</button></div>
@@ -1844,7 +1844,7 @@ function notaRitHab(f,key,arq,k){const ms=RITHAB.filter(m=>m.src==='trilha'&&m.a
     return `<p class="rnota">Ritual: ${base||(m.tipo==='escolha'?'escolha um na aba Rituais':esc(m.desc)+', escolha na aba Rituais')}</p>`}).join('')}
 
 // ---------- inventário ----------
-let ITENS={itens:[],mods:[],mald:[]},invFiltro={aba:'todos',q:'',cat:''};
+let ITENS={itens:[],mods:[],mald:[]},invFiltro={aba:'todos',q:'',cat:'',el:'',fonte:'',esp:'',ord:''};
 fetch('dados/itens.json').then(r=>r.json()).then(d=>{ITENS=d;if(ficha){aplicarCalc(ficha);render()}}).catch(()=>{});
 const ROM={'0':0,'I':1,'II':2,'III':3,'IV':4,'V':5,'VI':6,'VII':7};const romano=n=>n<=0?'0':['0','I','II','III','IV','V','VI','VII'][n]||String(n);
 const catNum=c=>{c=String(c==null?'':c).trim();return c in ROM?ROM[c]:null};
@@ -2324,17 +2324,23 @@ function abrirAddItem(){const f=ficha;let sel=null,selEl='';
       let icIc='',icQ='';const icIcR=()=>{$('icIcP').innerHTML=`<button type="button" class="ictl txt ${icIc?'':'on'}" data-icpc="">Padrão</button>`+icListaHtml(icIc,icQ,'data-icpc',[])};icIcR();$('icBuscaP').oninput=ev=>{icQ=ev.target.value;icIcR();if(icQ&&!GI)giCarregar(()=>{if($('icIcP'))icIcR()})};$('icIcP').addEventListener('click',ev=>{const bb=ev.target.closest('[data-icpc]');if(!bb)return;ev.stopPropagation();icIc=bb.dataset.icpc;icIcR()});
       let icF=null;const icDes=()=>{const n=pecaN(parseFloat(String($('icEsp').value).replace(',','.'))||1);const op=FK_OPC[n];if(!op){$('icFmt').innerHTML='';icF=null;return}if(!op.some(o=>o[0]===icF))icF=op[0][0];$('icFmt').innerHTML=fmtPicker(op,icF,'icf')+'<p class="small" style="margin:6px 0 0;color:var(--dim)">Depois dá pra girar e espelhar a peça dentro do inventário.</p>'};icDes();$('icEsp').oninput=icDes;$('icFmt').onclick=ev=>{const bt=ev.target.closest('[data-icf]');if(bt){icF=bt.dataset.icf;icDes()}};
       $('icOk').onclick=()=>{const nm=$('icNome').value.trim();if(!nm)return;f.inv.push({uid:novoUid(),custom:{nome:nm,categoria:$('icCat').value,espacos:$('icEsp').value,pasta:$('icPasta').value,texto:$('icTxt').value.trim(),...(icF?{forma:icF}:{})},...icAttrs(icIc),qtd:1});salvar();render();fecharModal()};return}
-    if(sel){const pv=BIB&&BIB.itens?BIB.itens[sel.id]:null;const e={b:sel};
-      $('iaLista').innerHTML=`<button data-iavolta style="margin-bottom:8px">‹ Voltar</button><div style="font-size:15px;font-weight:600;margin-bottom:6px">${esc(sel.nome)}</div><div class="small" style="margin-bottom:6px">${esc(resumoItem(f,{},e))} · categoria ${esc(sel.categoria||'?')} · ${esc(sel.espacos||'?')} esp.</div>
+    const W=!!$('iaPrev');if(sel){const pv=BIB&&BIB.itens?BIB.itens[sel.id]:null;const e={b:sel};const xx={id:sel.id};const mi=mesaIcDe(xx,sel),ic=icoDe(xx);const temA=ARTE_IDX[sel.id]&&BIB;
+      const hero=`<div class="iahero" style="--ic:${invCor(sel)}" ${temA?`data-iaart="${esc(sel.id)}"`:''}>${mi?mesaSvg(mi.url,''):ic?`<svg aria-hidden="true"><use href="#${ic}"/></svg>`:`<span class="iph">${esc((sel.nome||'?').trim()[0])}</span>`}</div>`;
+      (W?$('iaPrev'):$('iaLista')).innerHTML=`${W?'':'<button data-iavolta style="margin-bottom:8px">‹ Voltar</button>'}${hero}<div style="font-size:15px;font-weight:600;margin-bottom:6px">${esc(sel.nome)}</div><div class="small" style="margin-bottom:6px">${esc(resumoItem(f,{},e))} · categoria ${esc(sel.categoria||'?')} · ${esc(sel.espacos||'?')} esp.</div>
         ${pv?`<div class="rtx"><p>${mdTxt(pv.texto||pv.desc||'')}</p></div>`:'<p class="small">Texto com a chave da mesa.</p>'}
         ${/\(Elemento\)/.test(sel.nome||'')?`<div class="lbl" style="margin-top:10px">Elemento</div><div class="rchips" style="margin-top:4px">${['Sangue','Morte','Conhecimento','Energia'].map(e=>`<span class="rchip rel-${ELK(e)} ${selEl===e?'on':''}" data-iael="${e}">${e}</span>`).join('')}</div>`:''}
-        <div class="rbts"><button data-iaok="0" ${/\(Elemento\)/.test(sel.nome||'')&&!selEl?'disabled title="Escolha o elemento"':''}>Adicionar (da Ordem)</button><button data-iaok="1" ${/\(Elemento\)/.test(sel.nome||'')&&!selEl?'disabled title="Escolha o elemento"':''}>Adicionar (encontrado)</button></div>`;return}
-    const q=semAcento(invFiltro.q);let ls=ITENS.itens.filter(x=>(a==='todos'?(x.kind==='amald'||(x.kind==='item'&&x.grupo!=='Veículos')):a==='Amaldiçoados'?x.kind==='amald':x.kind==='item'&&x.pasta===a&&x.grupo!=='Veículos')&&(!invFiltro.cat||String(x.categoria)===invFiltro.cat)&&(!q||semAcento(x.nome+' '+(x.elemento||'')+' '+(x.pasta||'')).includes(q)));
-    ls.sort((p,q2)=>(catNum(p.categoria)??9)-(catNum(q2.categoria)??9)||p.nome.localeCompare(q2.nome,'pt'));
+        <div class="rbts"><button data-iaok="0" ${/\(Elemento\)/.test(sel.nome||'')&&!selEl?'disabled title="Escolha o elemento"':''}>Adicionar (da Ordem)</button><button data-iaok="1" ${/\(Elemento\)/.test(sel.nome||'')&&!selEl?'disabled title="Escolha o elemento"':''}>Adicionar (encontrado)</button></div>`;
+      const hh=document.querySelector('.iahero[data-iaart]');if(hh)carregarArteFull(hh.dataset.iaart).then(u=>{if(u&&hh.isConnected)hh.innerHTML=`<img src="${u}" alt="">`});if(!W)return}else if(W)$('iaPrev').innerHTML='<div class="iavazio">Clique num item para ver a descrição e a imagem aqui.</div>';
+    const q=semAcento(invFiltro.q);let ls=ITENS.itens.filter(x=>(a==='todos'?(x.kind==='amald'||(x.kind==='item'&&x.grupo!=='Veículos')):a==='Amaldiçoados'?x.kind==='amald':x.kind==='item'&&x.pasta===a&&x.grupo!=='Veículos')&&(!invFiltro.cat||String(x.categoria)===invFiltro.cat)&&(!invFiltro.el||semAcento(x.elemento||'').includes(semAcento(invFiltro.el)))&&(!invFiltro.fonte||x.fonte===invFiltro.fonte)&&(!invFiltro.esp||(invFiltro.esp==='5+'?espNum(x.espacos)>=5:String(espNum(x.espacos))===invFiltro.esp))&&(!q||semAcento(x.nome+' '+(x.elemento||'')+' '+(x.pasta||'')).includes(q)));
+    ls.sort(invFiltro.ord==='nome'?(p,q2)=>p.nome.localeCompare(q2.nome,'pt'):invFiltro.ord==='esp'?(p,q2)=>(espNum(p.espacos)??9)-(espNum(q2.espacos)??9)||p.nome.localeCompare(q2.nome,'pt'):(p,q2)=>(catNum(p.categoria)??9)-(catNum(q2.categoria)??9)||p.nome.localeCompare(q2.nome,'pt'));
     $('iaLista').innerHTML=ls.slice(0,200).map(x=>`<div class="it" data-iasel="${esc(x.id)}"><div>${esc(x.nome)} <span class="f">· ${esc(x.categoria||'?')} · ${esc(x.espacos||'?')} esp.${a==='Amaldiçoados'?' · '+esc(x.pasta):a==='todos'?' · '+esc(x.kind==='amald'?'Amaldiçoado':x.pasta):''}</span></div><div class="d">${esc(resumoItem(f,{},{b:x}))}</div></div>`).join('')+(ls.length>200?'<p class="small">Mostrando 200. Use a busca.</p>':'')||'<p class="small">Nada encontrado.</p>'};
   caixa('Adicionar item',`<div class="rchips" style="margin-top:0">${ABAS.map(([k,l])=>`<span class="rchip ${invFiltro.aba===k?'on':''}" data-iaaba="${k}">${l}</span>`).join('')}</div>
     ${invFiltro.aba==='custom'?'':`<input id="iaBusca" placeholder="Buscar item" value="${esc(invFiltro.q)}" style="margin-top:8px"><div class="rchips">${['','0','I','II','III','IV'].map(c=>`<span class="rchip ${invFiltro.cat===c?'on':''}" data-iacat="${c}">${c===''?'Todas':'Cat. '+c}</span>`).join('')}</div>`}
+    ${invFiltro.aba==='custom'?'':(()=>{const FT=[...new Set(ITENS.itens.map(x=>x.fonte).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'pt'));const sl=(id,val,ops)=>`<select data-iaf="${id}">${ops.map(([v,l])=>`<option value="${esc(v)}" ${val===v?'selected':''}>${esc(l)}</option>`).join('')}</select>`;
+      return `<div class="iafil">${sl('el',invFiltro.el,[['','Elemento: todos'],...['Sangue','Morte','Conhecimento','Energia','Medo','Fé','Fervor'].map(e=>[e,e])])}${sl('fonte',invFiltro.fonte,[['','Livro: todos'],...FT.map(x=>[x,x])])}${sl('esp',invFiltro.esp,[['','Espaços: todos'],['0','0'],['0.5','0,5'],['1','1'],['2','2'],['3','3'],['4','4'],['5+','5 ou mais']])}${sl('ord',invFiltro.ord,[['','Ordenar: categoria'],['nome','Ordenar: nome'],['esp','Ordenar: espaços']])}</div>`})()}
     <div id="iaLista" class="lista" style="padding:0;margin-top:8px"></div>`);
+  if(invFiltro.aba!=='custom'&&matchMedia('(min-width:900px)').matches){const bx=$('modal').querySelector('.box');bx.classList.add('iawide');const c=$('mCorpo');const w=document.createElement('div');w.className='iawrap';const col=document.createElement('div');col.className='iacol';while(c.firstChild)col.appendChild(c.firstChild);const pv=document.createElement('div');pv.id='iaPrev';pv.className='iaprev';w.append(col,pv);c.appendChild(w)}
+  $('mCorpo').onchange=ev=>{const s=ev.target.closest('[data-iaf]');if(s){invFiltro[s.dataset.iaf]=s.value;sel=null;desenhar()}};
   if($('iaBusca'))$('iaBusca').oninput=()=>{invFiltro.q=$('iaBusca').value;sel=null;desenhar()};desenhar();
   $('mCorpo').onclick=ev=>{const t=ev.target;const ab=t.closest('[data-iaaba]');if(ab){const k=ab.dataset.iaaba;invFiltro.aba=invFiltro.aba===k?'todos':k;abrirAddItem();return}
     const ct=t.closest('[data-iacat]');if(ct){invFiltro.cat=ct.dataset.iacat;abrirAddItem();return}
