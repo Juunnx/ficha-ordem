@@ -700,7 +700,7 @@ body:has(#viewPlayer:not(.hidden)){overflow:hidden}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2027-01-01.17';
+const VERSAO='2027-01-01.18';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -2166,7 +2166,7 @@ function invTam(){const el=$('aba-inv');if(!el)return;el.querySelectorAll('.igri
   }else{for(const o of info){if(o.n<2){marca(o,encaixa(o.sh,false))}else{let best=null;for(const cand of o.fs){const p=encaixa(cand,false),hh=Math.max(...cand.map(q=>q[0]))+1;const k=[p[0],p[1],hh];if(!best||k[0]<best.k[0]||(k[0]===best.k[0]&&(k[1]<best.k[1]||(k[1]===best.k[1]&&k[2]<best.k[2]))))best={k,cand,p}}o.sh=best.cand;marca(o,best.p)}}}
   let cheia=true;for(let k=0;k<cap;k++)if(!ocup.has(Math.floor(k/cols)+','+(k%cols))){cheia=false;break}
   const naLar=o=>o.pos&&o.sh.some(q=>idx(o.pos[0]+q[0],o.pos[1]+q[1])>=cap);
-  const zona=true;const lim=zona?cap2:cap;gr._capV=lim;
+  const zona=cheia||info.some(naLar)||!!gr._drag;const lim=zona?cap2:cap;gr._capV=lim;
   for(const o of info)o.lar=!!(o.pos&&naLar(o));
   const gRows=Math.ceil(lim/cols);let maxR=gRows;for(const o of info)if(o.pos)maxR=Math.max(maxR,o.pos[0]+Math.max(...o.sh.map(q=>q[0]))+1);
   const F0=(manual?gRows:maxR)+1;gr._f0=F0;gr._frows=0;
