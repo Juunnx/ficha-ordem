@@ -304,6 +304,7 @@ mark.fm.cur{background:#ff7a00;color:#111;box-shadow:0 0 0 3px #ff7a00aa}
 .clic{width:44px;height:44px;border-radius:12px;display:flex;align-items:center;justify-content:center;font-size:22px;background:color-mix(in srgb,var(--cc) 15%,transparent);color:var(--cc)}
 .clc h4{margin:0;font-size:17px}.clc h4 small{font-size:11px;color:#5fd38d;font-weight:500;margin-left:4px}.cld{font-size:12.5px;color:#cfc8e2;line-height:1.5}
 .clst{display:grid;grid-template-columns:1fr 1fr;gap:6px}.clst div{background:#1d1a27;border-radius:8px;padding:6px 8px;font-size:11px;color:var(--mut)}.clst b{display:block;font-size:15px;color:var(--txt)}
+.clnone{margin-left:10px;font-size:12px;padding:3px 10px;vertical-align:middle;font-weight:500}
 .clc ul{margin:0;padding-left:16px;font-size:12px;color:#cfc8e2;line-height:1.5}.clc button{margin-top:auto;padding:10px}
 .rgrid [data-rasel]{outline:2px solid var(--acc);outline-offset:1px}
 .iafc.raec{border-color:color-mix(in srgb,var(--rc) 55%,transparent)}.iafc.raec.on{background:var(--rc);border-color:var(--rc);color:#111}.iafc.raec.on i{color:#222}
@@ -790,7 +791,7 @@ body:has(#viewPlayer:not(.hidden)){overflow:hidden}
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2027-01-02.15';
+const VERSAO='2027-01-02.16';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1855,7 +1856,8 @@ function abrirSelClasse(){const f=ficha;let sel=f.classe||'';
       <div class="clst"><div>PV iniciais<b>${t.pv[0]}+VIG</b></div><div>PD iniciais<b>${t.pd[0]}+PRE</b></div><div>${sob?'Por estágio':'Por nível'}<b>+${t.pv[1]} PV</b></div><div>${sob?'Por estágio':'Por nível'}<b>+${t.pd[1]} PD</b></div></div>
       <ul>${PER_CLASSE[c]?`<li>${PER_CLASSE[c]} perícias + INT</li>`:'<li>Perícias da classe</li>'}${pr.length?`<li>${esc(pr.join(', ').replace(/^./,x=>x.toUpperCase()))}</li>`:''}</ul>
       <button class="${on?'pri':''}" data-clok="${c}" ${at?'disabled':''}>${at?'Classe atual':on?'Escolher '+c:'Ver e escolher'}</button></div>`}).join('')}</div>`};
-  caixa('Escolher classe','');const bx=$('modal').querySelector('.box');bx.classList.add('clwide');desenhar();
+  caixa('Escolher classe','');$('mTit').innerHTML='Escolher classe <button class="clnone" data-clnone>Sem classe</button>';const bx=$('modal').querySelector('.box');bx.classList.add('clwide');desenhar();
+  $('mTit').querySelector('[data-clnone]').onclick=()=>{if(f.classe&&!confirm('Tirar a classe da ficha?'))return;bx.classList.remove('clwide');fecharModal();setClasse('')};
   $('mCorpo').onclick=e=>{const ok=e.target.closest('[data-clok]');if(ok&&sel===ok.dataset.clok){const v=ok.dataset.clok;
       if(f.classe&&f.classe!==v&&!confirm(`Trocar a classe de ${f.classe} pra ${v}? A trilha pode sair se não for permitida na classe nova.`))return;
       bx.classList.remove('clwide');fecharModal();setClasse(v);return}
@@ -1887,7 +1889,7 @@ function abrirSelTrilha(aba){const f=ficha;selAberto=null;
     else if(t){$('stLista').innerHTML='<button data-stvolta style="margin-bottom:8px">‹ Voltar</button>'+prev;return}
     $('stLista').innerHTML=(ls.length?`<div class="small" style="margin:0 0 6px;color:var(--dim)">${ls.length} trilhas</div><div class="pcg">`+ls.map(x=>{const id=x.arq||x.nome;return pccard(`data-stab="${esc(id)}"`,x.nome,x.fonte,(x.habs||[]).slice(0,2).map(h=>h[0]),selAberto===id,f.trilha===x.nome)}).join('')+'</div>':'<p class="small">Nenhuma trilha.</p>')};
   caixa('Escolher trilha',`${temGeral?`<div class="row" style="flex-wrap:nowrap;margin-bottom:8px"><button data-staba="classe" class="${aba==='classe'?'on':''}" style="flex:1;font-size:12px">De ${esc((f.classe||'classe').toLowerCase())}</button><button data-staba="geral" class="${aba==='geral'?'on':''}" style="flex:1;font-size:12px">Gerais</button></div>`:''}
-    <div class="pcbus"><input id="stBusca" placeholder="Buscar trilha ou habilidade">${f.trilha?'<button data-stnone>Remover a trilha</button>':''}</div><div id="stLista" class="pclista" style="margin-top:8px"></div>`);
+    <div class="pcbus"><input id="stBusca" placeholder="Buscar trilha ou habilidade"><button data-stnone>Sem trilha</button></div><div id="stLista" class="pclista" style="margin-top:8px"></div>`);
   telaLarga('stPrev');$('stBusca').oninput=()=>{selAberto=null;desenhar()};desenhar();
   $('mCorpo').onclick=e=>{const a=e.target.closest('[data-staba]');if(a){abrirSelTrilha(a.dataset.staba);return}
     if(e.target.closest('[data-stnone]')){f.trilha='';f.trilhaArq='';f.caminho='';salvar();render();fecharModal();return}
