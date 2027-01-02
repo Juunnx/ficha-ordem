@@ -1051,7 +1051,7 @@ html[data-skin="ambar"] header h1::after{content:"_";color:#ff9a1f;animation:skp
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2027-01-02.26';
+const VERSAO='2027-01-02.27';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -2271,7 +2271,7 @@ function versDe(f,nome){return ELEM_FIXO.includes(nome)?[...new Set([...(f.ritua
 function corpoRitAberto(nome,el){const f=ficha,r=vistaRit(ritObj(nome),el),vers=versDe(f,nome);
   return (vers.length>1?`<div class="rvers">${vers.map(v=>`<button class="rel-${ELK(v)} ${v===el?'on':''}" data-rver="${esc(v)}">${esc(v)}</button>`).join('')}</div>`:'')+detalheRit(r)}
 function abrirRit(nome,el){ritAberto=ritAberto&&ritAberto.nome===nome&&(ritAberto.el||'')===(el||'')?null:{nome,el:el||''};renderRit();if(ritAberto&&matchMedia('(max-width:760px)').matches){const d=$('direita');if(d)d.scrollTop=0}}
-const raF={q:'',fs:{},fpan:false,ord:'circ'};
+const raF={q:'',fs:{},fpan:false,ord:'circ'};let raObs=null;
 const RA_EL=r=>{const e=elDoRit(r);return e==='variavel'?'Variável':(r.elemento||'Variável')};
 const raCap=v=>v?String(v).charAt(0).toUpperCase()+String(v).slice(1):'';
 function raFacetas(){const f=ficha,cm=circMax(f);return [
@@ -2297,7 +2297,10 @@ function abrirAddRit(op={}){const f=ficha;let sel=null;const hab=op.hab||null;
     if(q)ls=ls.filter(r=>{const bt=BIB&&BIB.rituais?BIB.rituais.find(x=>x.nome===r.nome):null;return semAcento(r.nome+' '+(r.elemento||'')+' '+(bt?bt.texto||'':'')).includes(q)});
     const FAC=raFacetas(),base=ls;ls=ls.filter(r=>raPassa(r,FAC));if($('raFp'))$('raFp').innerHTML=raPainel(FAC,base);const nf=Object.values(raF.fs).reduce((a2,v)=>a2+(v||[]).length,0);if($('raFb'))$('raFb').textContent=nf?'Filtros · '+nf:'Filtros';
     ls.sort(raF.ord==='az'?(a2,b2)=>a2.nome.localeCompare(b2.nome,'pt'):raF.ord==='el'?(a2,b2)=>RA_EL(a2).localeCompare(RA_EL(b2),'pt')||a2.nome.localeCompare(b2.nome,'pt'):(a2,b2)=>((Number(a2.circulo)||9)-(Number(b2.circulo)||9))||a2.nome.localeCompare(b2.nome,'pt'));const cm=circMax(f);
-    $('raLista').innerHTML=`<div class="small" style="margin:0 0 6px;color:var(--dim)">${ls.length} rituais</div><div class="rgrid add rt-p">${ls.slice(0,150).map(r=>cartaRit(r,((Number(r.circulo)>cm&&Number(r.circulo)!==0)?'data-acima="1" ':'')+(sel&&sel.nome===r.nome?'data-rasel="1"':''))).join('')}</div>${ls.length>150?'<p class="small">Mostrando 150. Use a busca ou os filtros.</p>':''}${ls.length?'':'<p class="small">Nada encontrado.</p>'}`};
+    $('raLista').innerHTML=`<div class="small" style="margin:0 0 6px;color:var(--dim)">${ls.length} rituais</div><div class="rgrid add rt-p" id="raGrid"></div><div id="raMais" style="height:1px"></div>${ls.length?'':'<p class="small">Nada encontrado.</p>'}`;
+    const card=r=>cartaRit(r,((Number(r.circulo)>cm&&Number(r.circulo)!==0)?'data-acima="1" ':'')+(sel&&sel.nome===r.nome?'data-rasel="1"':''));let n=0;const gd=$('raGrid');
+    const mais=()=>{if(n>=ls.length)return;gd.insertAdjacentHTML('beforeend',ls.slice(n,n+60).map(card).join(''));n+=60};mais();
+    try{raObs&&raObs.disconnect()}catch(e){}if(n<ls.length&&window.IntersectionObserver){raObs=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){mais();if(n>=ls.length)raObs.disconnect()}},{rootMargin:'600px'});raObs.observe($('raMais'))}else while(n<ls.length)mais()};
   caixa(hab?'Ritual de '+hab.hab:'Adicionar ritual',`${hab?`<p class="small" style="margin-top:0">${esc(hab.hab)} te dá ${esc(hab.m.desc)}.</p>`:''}<div class="iabusca"><button class="iafb ${raF.fpan?'on':''}" id="raFb" data-rafpan>Filtros</button><input id="raBusca" placeholder="Buscar por nome ou texto do ritual" value="${esc(raF.q||'')}"><select data-raord>${[['circ','Ordenar: círculo'],['el','Ordenar: elemento'],['az','Ordenar: A–Z']].map(([v,l])=>`<option value="${v}" ${raF.ord===v?'selected':''}>${l}</option>`).join('')}</select></div><div id="raFp" class="iafp ${raF.fpan?'':'hidden'}"></div>
     <div id="raLista" class="pclista" style="margin-top:8px"></div>`);
   telaLarga('raPrev');$('mCorpo').scrollTop=0;
