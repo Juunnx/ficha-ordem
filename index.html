@@ -1059,7 +1059,7 @@ html[data-skin="ambar"] header h1::after{content:"_";color:#ff9a1f;animation:skp
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2027-01-02.28';
+const VERSAO='2027-01-02.29';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1968,9 +1968,13 @@ async function destravar(ch,silencioso){chaveMsg='';
   renderHab()}
 try{const c=localStorage.getItem(KEY_CHAVE);if(c)destravar(c,true)}catch(e){}
 function mdTxt(t){return esc(t).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/\*([^*]+)\*/g,'<i>$1</i>').replace(/\n{2,}/g,'</p><p>').replace(/\n/g,'<br>')}
+function origTxt(orig,n){if(!BIB||!BIB.origens)return '';const L=BIB.origens[orig]||[],k=semAcento(n).trim();const d=L.find(p=>semAcento(p.nome).trim()===k);if(d&&d.texto)return d.texto;
+  const lim=h=>semAcento(h.replace(/^poder alternativo:\s*/i,'')).replace(/[.:\s]+$/,'').trim();
+  for(const e of L){const t=e.texto||'';const ls=t.split('\n');for(let i=0;i<ls.length;i++){const m=ls[i].match(/^#{2,4}\s*(.+?)\s*$/);if(!m||lim(m[1])!==k)continue;const out=[];for(let j=i+1;j<ls.length;j++){if(/^#{1,4}\s/.test(ls[j]))break;out.push(ls[j])}const r=out.join('\n').trim();if(r)return r}}
+  return ''}
 function textoBib(tipo,nome,extra){if(!BIB)return null;
   if(tipo==='trilha'){const t=BIB.trilhas[nome];return t&&t.habs[extra]?t.habs[extra].texto:''}
-  if(tipo==='origem'){const o=BIB.origens[extra]||[];const x=o.find(p=>semAcento(p.nome)===semAcento(nome));return x?x.texto:''}
+  if(tipo==='origem')return origTxt(extra,nome);
   const p=BIB.poderes.find(p=>p.nome===nome&&(!tipo||p.tipo===tipo));return p?p.texto:''}
 let HABCOL=null,HABSEC='';
 function itemHab(nome,tag,corpo,{off=false,rm=null}={}){
@@ -2165,7 +2169,7 @@ function abrirSelTrilha(aba){const f=ficha;selAberto=null;
     const es=e.target.closest('[data-stesc]');if(es){const t=TRILHAS.find(x=>(x.arq||x.nome)===es.dataset.stesc);f.trilha=t.nome;f.trilhaArq=t.arq||'';f.caminho=es.dataset.cam||'';salvar();render();fecharModal();return}
     const h=e.target.closest('[data-stab]');if(h){selAberto=h.dataset.stab;if($('stPrev')){$('stLista').querySelectorAll('.pcd').forEach(x=>x.classList.toggle('on',x===h));desenhar(true);$('stPrev').scrollTop=0}else{desenhar();$('mCorpo').scrollTop=0}}}}
 function abrirSelOrigem(idx){const f=ficha;selAberto=null;
-  const corpoDe=o=>{let corpo='';const ab=true;if(ab){const txs=BIB&&BIB.origens[o.nome]||[];const tx=n=>{const x=txs.find(p=>semAcento(p.nome)===semAcento(n));return x?x.texto:''};
+  const corpoDe=o=>{let corpo='';const ab=true;if(ab){const tx=n=>origTxt(o.nome,n);
         const linha=(n,tag)=>{const t=tx(n);return t?`<details class="shb"><summary><span>${esc(n)}</span><small>${tag}</small></summary><div class="htx"><p>${mdTxt(t)}</p></div></details>`:`<div class="shb"><span>${esc(n)}</span><small>${tag}</small></div>`};
         corpo=`<div class="sd">${esc(o.descricao||'')}</div><div class="shb"><span>Perícias</span><small>${esc((o.pericias||[]).join(', '))}</small></div>`+[].concat(o.poder||[]).map(p=>linha(p,'poder')).join('')+[].concat(o.poder_alt||[]).map(p=>linha(p,'alternativo')).join('')
           +`<div class="sbt"><button data-soesc="${esc(o.nome)}">Escolher esta origem</button></div>`+(BIB?'':'<p class="small" style="margin:6px 0 0">Com a chave da mesa, toque num poder para ler o texto.</p>')}
