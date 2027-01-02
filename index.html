@@ -311,6 +311,7 @@ mark.fm.cur{background:#ff7a00;color:#111;box-shadow:0 0 0 3px #ff7a00aa}
 .iafc.raec{border-color:color-mix(in srgb,var(--rc) 55%,transparent)}.iafc.raec.on{background:var(--rc);border-color:var(--rc);color:#111}.iafc.raec.on i{color:#222}
 .iaprev .rpop{grid-template-columns:1fr;gap:10px}.iaprev .rpl{display:flex;flex-direction:column;align-items:center}
 .iacol #raFp{flex-shrink:0}
+@media (max-width:760px){.aptabs{flex-wrap:wrap!important}.aptabs button{flex:1 1 40%!important}}
 .fvst{position:absolute;z-index:3;display:grid;place-items:center;width:26px;height:26px;padding:0;border:0!important;background:transparent!important;color:var(--dim);cursor:pointer;box-shadow:none!important}
 .fvst svg path{fill:none}.fvst:hover{color:var(--txt)}.fvst.on{color:#f5c542}.fvst.on svg path{fill:#f5c542}
 .rgrid.add .rcard{position:relative}.rgrid.add .rcard .fvst{right:3px;top:26px}
@@ -1059,7 +1060,7 @@ html[data-skin="ambar"] header h1::after{content:"_";color:#ff9a1f;animation:skp
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2027-01-02.29';
+const VERSAO='2027-01-02.31';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1503,12 +1504,14 @@ function render(){try{aplicarOrdemAbas()}catch(e){}try{const a=ficha&&ficha.afin
     <div class="mini"><div data-mini="defesa"><span class="lbl">Defesa</span><b>${c.defesa}</b>${c.defTxt.length?`<small class="mcond">${esc(c.defTxt.join(', '))}</small>`:''}</div><div data-mini="limite" ${E?'':'style="cursor:pointer"'}><span class="lbl">Limite PD</span><b>${c.limite}${Number(f.limiteTemp)?`<small style="color:var(--acc2)"> (${f.limiteTemp>0?'+':''}${f.limiteTemp})</small>`:''}</b></div><div><span class="lbl">Desloc.</span><b>${String(c.desloc).replace('.',',')} m</b>${c.deslocTxt?`<small class="mcond">${esc(c.deslocTxt)}</small>`:''}</div></div>
     ${(()=>{const rf=linhaPer(f,'Reflexos','agi',''),ft=linhaPer(f,'Fortitude','vig','');
       const box=(lbl,ok,val,sub,falta)=>`<div class="${ok?'':'off'}"><span class="lbl">${lbl}</span><b>${ok?val:'—'}</b><small>${ok?sub:'precisa treinar '+falta}</small></div>`;
-      return `<div class="mini reac">${box('Esquiva',rf.g>0,c.defesa+rf.tot,'Defesa + Reflexos '+rf.tot,'Reflexos')}${box('Bloqueio',ft.g>0,'RD '+Math.max(0,ft.tot),'bônus de Fortitude','Fortitude')}</div>`})()}
+      const eb=Number(f.bonus.esquiva||0),bb=Number(f.bonus.bloqueio||0),sg=n=>n?(n>0?' + '+n:' − '+(-n)):'';return `<div class="mini reac">${box('Esquiva',rf.g>0,c.defesa+rf.tot+eb,'Defesa + Reflexos '+rf.tot+sg(eb),'Reflexos')}${box('Bloqueio',ft.g>0,'RD '+Math.max(0,ft.tot+bb),'bônus de Fortitude'+sg(bb),'Fortitude')}</div>`})()}
     ${blocoRD(f,E)}
     ${E?`<div class="calcb"><div class="calch" data-mintog="calc"><span class="mseta">${MINI.calc?'▸':'▾'}</span>Como os valores são calculados${MINI.calc?`<span class="calcr">Vida ${c.pv.total} · PD ${c.pd.total} · Def ${c.defBase} · Lim ${c.limBase+Number(f.bonus.limite||0)} · ${c.dBase} m</span>`:''}</div>${MINI.calc?'':`<div>${semClasse?'<p class="dica" style="margin:0 0 8px">Escolha a classe para calcular Vida e PD.</p>':''}
       ${comp('Vida máxima',[`Classe ${c.pv.classe}`,`VIG ${c.pv.attr}`,`${nv} ${Math.max(0,f.nivel-1)}×${c.pv.per}`,...(c.pv.les?[`Lesões −${c.pv.les}`]:[])],'vida',c.pv.total)}
       ${comp('PD máximo',[`Classe ${c.pd.classe}`,`PRE ${c.pd.attr}`,`${nv} ${Math.max(0,f.nivel-1)}×${c.pd.per}`,...(c.pd.les?[`Traumas −${c.pd.les}`]:[])],'pd',c.pd.total)}
       ${comp('Defesa',['10',`AGI ${f.atrib.agi}`,...(c.prot.d?[`Proteção ${c.prot.d}`]:[])],'defesa',c.defBase)}
+      ${(()=>{const rf=linhaPer(f,'Reflexos','agi',''),ft=linhaPer(f,'Fortitude','vig',''),eb=Number(f.bonus.esquiva||0),bb=Number(f.bonus.bloqueio||0);
+        return comp('Esquiva'+(rf.g>0?'':' <small class="cnt">(precisa treinar Reflexos)</small>'),[`Defesa ${c.defesa}`,`Reflexos ${rf.tot}`],'esquiva',rf.g>0?c.defesa+rf.tot+eb:'—')+comp('Bloqueio (RD)'+(ft.g>0?'':' <small class="cnt">(precisa treinar Fortitude)</small>'),[`Fortitude ${ft.tot}`],'bloqueio',ft.g>0?'RD '+Math.max(0,ft.tot+bb):'—')})()}
       ${comp('Limite de PD',[ehSobrev(f)?'Sobrevivente 1':`Nível ${f.nivel}`],'limite',c.limBase+Number(f.bonus.limite||0))}
       ${comp('Deslocamento',['9 m'],'desloc',c.dBase+' m')}</div>`}</div>`:''}</div>`);
   // dado de pavor (só aparece quando tem)
@@ -2008,6 +2011,7 @@ function renderHab(){const el=$('aba-hab');if(!el||!ficha)return;const f=ficha,E
   const nomeCl=f.classe?f.classe.toLowerCase():'classe';HABSEC='poder';
   if((f.poderes||[]).length||E){h+=`<div class="hsec"><span>Poderes</span>${!sob&&f.classe?`<span>de ${nomeCl}: ${usados} de ${slots}${slots?` (${sob?'estágios':'níveis'} ${NIV_PODER.filter(x=>x<=n).join(', ')})`:''}</span>`:''}</div>`;
     h+=(f.poderes||[]).map((p,i)=>{if(p.tipo==='custom')return itemHab(p.nome,'personalizado',`<p>${mdTxt(p.texto||'')}</p>`,{rm:i});
+      if(p.tipo==='origem'){const tx=BIB?origTxt(p.origem,p.nome):null;return itemHab(p.nome,'origem · '+esc(p.origem||''),tx==null?SEM_CHAVE:`<p>${mdTxt(tx)}</p>`,{rm:i})}
       const q=PODERES.find(q=>q.nome===p.nome&&q.tipo===p.tipo)||{};const tag=p.tipo==='paranormal'?'paranormal · '+esc(q.elemento||''):esc((q.classe||[]).join(', ').toLowerCase());
       const tx=textoBib(p.tipo,p.nome);return itemHab(p.nome,tag,(q.prereq?`<p class="small">Pré-requisito: ${esc(q.prereq)}</p>`:'')+(tx==null?SEM_CHAVE:`<p>${mdTxt(tx)}</p>`),{rm:i})}).join('');
     if(E)h+=`<button class="hadd" id="btnAddPoder">+ Adicionar poder</button>`}
@@ -2026,12 +2030,14 @@ function renderHab(){const el=$('aba-hab');if(!el||!ficha)return;const f=ficha,E
   el.querySelectorAll('[data-hrm]').forEach(b=>b.onclick=()=>{f.poderes.splice(Number(b.dataset.hrm),1);salvar();renderHab()});
 }
 const apF={q:'',fs:{},fpan:false,ord:'classe'};let apTxtIdx=null;
-function apTexto(p){if(!BIB||!BIB.poderes)return '';if(!apTxtIdx){apTxtIdx=new Map();for(const x of BIB.poderes)apTxtIdx.set(x.tipo+'|'+x.nome,x)}return apTxtIdx.get(p.tipo+'|'+p.nome)||null}
+let PODORIG=null;function poderesOrig(){if(!PODORIG){PODORIG=[];for(const o of ORIGENS){for(const [L,alt] of [[o.poder,false],[o.poder_alt,true]])for(const n of [].concat(L||[]))if(n&&!/^conforme/i.test(n))PODORIG.push({tipo:'origem',nome:n,origem:o.nome,fonte:o.fonte,alt})}}return PODORIG}
+const apKey=p=>p.tipo==='origem'?p.origem+'::'+p.nome:p.nome;const apMesmo=(x,p)=>x.nome===p.nome&&x.tipo===p.tipo&&(p.tipo!=='origem'||x.origem===p.origem);
+function apTexto(p){if(p&&p.tipo==='origem'){const t=origTxt(p.origem,p.nome);return t?{texto:t}:null}if(!BIB||!BIB.poderes)return '';if(!apTxtIdx){apTxtIdx=new Map();for(const x of BIB.poderes)apTxtIdx.set(x.tipo+'|'+x.nome,x)}return apTxtIdx.get(p.tipo+'|'+p.nome)||null}
 function apOutra(f,p){if(p.tipo!=='classe')return false;const cl=p.classe||[];if(cl.includes('Geral'))return false;if(!f.classe||ehSobrev(f))return true;return !cl.includes(f.classe)}
-function apFacetas(aba){const f=ficha,FV=favs('pod');return [{k:'fav',lab:'Favoritos',get:p=>FV.has(p.tipo+'|'+p.nome)?['Favoritos']:[]},aba==='classe'?{k:'classe',lab:'Classe',get:p=>(p.classe||[]).length?p.classe:['Sem classe'],ord:['Combatente','Especialista','Ocultista','Transformado','Geral','Coletivo']}:{k:'elem',lab:'Elemento',get:p=>[p.elemento||'Sem elemento'],ord:['Sangue','Morte','Conhecimento','Energia','Medo','Fé','Fervor','Qualquer']},
+function apFacetas(aba){const f=ficha,FV=favs('pod');return [{k:'fav',lab:'Favoritos',get:p=>FV.has(p.tipo+'|'+apKey(p))?['Favoritos']:[]},aba==='origem'?{k:'alt',lab:'Tipo',get:p=>[p.alt?'Poder alternativo':'Poder da origem']}:aba==='classe'?{k:'classe',lab:'Classe',get:p=>(p.classe||[]).length?p.classe:['Sem classe'],ord:['Combatente','Especialista','Ocultista','Transformado','Geral','Coletivo']}:{k:'elem',lab:'Elemento',get:p=>[p.elemento||'Sem elemento'],ord:['Sangue','Morte','Conhecimento','Energia','Medo','Fé','Fervor','Qualquer']},
   {k:'func',lab:'Função',get:p=>(p.funcao||[]).map(x=>x==='Perícias'?'Perícia':x)},
   {k:'pre',lab:'Pré-requisito',get:p=>[p.prereq?'Com pré-requisito':'Sem pré-requisito']},
-  {k:'tem',lab:'Na ficha',get:p=>[(f.poderes||[]).some(x=>x.nome===p.nome&&x.tipo===p.tipo)?'Já tenho':'Ainda não tenho']},
+  {k:'tem',lab:'Na ficha',get:p=>[(f.poderes||[]).some(x=>apMesmo(x,p))?'Já tenho':'Ainda não tenho']},
   {k:'livro',lab:'Livro',get:p=>p.fonte?[p.fonte]:[]}]}
 function apPassa(p,fac,exceto){for(const fc of fac){if(fc.k===exceto)continue;const sel=apF.fs[fc.k];if(!sel||!sel.length)continue;const v=fc.get(p);if(!sel.some(x=>v.includes(x)))return false}return true}
 function apPainel(FAC,base){return `<div class="iafph"><span>Filtros</span><a href="#" data-apflimpa>Limpar</a></div>`+FAC.map(fc=>{const c={};for(const p of base){if(!apPassa(p,FAC,fc.k))continue;for(const v of fc.get(p))c[v]=(c[v]||0)+1}for(const v of (apF.fs[fc.k]||[]))if(!(v in c))c[v]=0;
@@ -2042,25 +2048,25 @@ function abrirAddPoder(aba){const f=ficha;let sel=null;if(aba!==abrirAddPoder.ul
     if(aba==='custom'){$('apLista').innerHTML=`<input id="apNome" placeholder="Nome do poder"><textarea id="apTexto" rows="5" placeholder="O que ele faz" class="p0txt" style="width:100%;margin-top:8px"></textarea><button class="pri" id="apOk" style="width:100%;margin-top:8px">Adicionar</button>`;
       $('apOk').onclick=()=>{const nm=$('apNome').value.trim();if(!nm)return;f.poderes.push({tipo:'custom',nome:nm,texto:$('apTexto').value.trim()});salvar();renderHab();fecharModal()};return}
     const W=!!$('apPrev');
-    if(sel){const bp=apTexto(sel),ja=(f.poderes||[]).some(x=>x.nome===sel.nome&&x.tipo===sel.tipo),out=apOutra(f,sel);
-      const meta=[sel.tipo==='paranormal'?(sel.elemento||'Paranormal'):(sel.classe||[]).join(', '),(sel.funcao||[]).join(', '),sel.fonte].filter(Boolean).join(' · ');
+    if(sel){const bp=apTexto(sel),ja=(f.poderes||[]).some(x=>apMesmo(x,sel)),out=apOutra(f,sel);
+      const meta=[sel.tipo==='origem'?'Origem '+sel.origem+(sel.alt?' (alternativo)':''):sel.tipo==='paranormal'?(sel.elemento||'Paranormal'):(sel.classe||[]).join(', '),(sel.funcao||[]).join(', '),sel.fonte].filter(Boolean).join(' · ');
       (W?$('apPrev'):$('apLista')).innerHTML=`${W?'':'<button data-apvolta style="margin-bottom:8px">‹ Voltar</button>'}<div class="appnm">${esc(sel.nome)}</div><div class="small" style="margin-bottom:8px">${esc(meta)}</div>
         ${sel.prereq?`<div class="appre">Pré-requisito: ${esc(sel.prereq)}</div>`:''}
         ${bp?`<div class="rtx"><p>${mdTxt(bp.texto||bp.desc||'')}</p></div>`:'<p class="small">O texto aparece com a chave da mesa.</p>'}
         ${out?'<div class="apout">Poder de outra classe: combine com o mestre como você consegue ele (trilha, origem, item, treino).</div>':''}
         <button class="pri" data-apok style="width:100%;padding:11px;margin-top:10px" ${ja?'disabled':''}>${ja?'Já está na sua ficha':'Adicionar à ficha'}</button>`;
       if(!W||soPrev===true)return}else if(W)$('apPrev').innerHTML='<div class="iavazio">Clique num poder para ler o texto aqui.</div>';
-    const q=semAcento(apF.q||'').trim();let ls=PODERES.filter(p=>p.tipo===aba);
-    if(q)ls=ls.filter(p=>{const bp=apTexto(p);return semAcento(p.nome+' '+(p.prereq||'')+' '+(p.elemento||'')+' '+(p.funcao||[]).join(' ')+' '+(bp?(bp.texto||bp.desc||''):'')).includes(q)});
+    const q=semAcento(apF.q||'').trim();let ls=aba==='origem'?poderesOrig().slice():PODERES.filter(p=>p.tipo===aba);
+    if(q)ls=ls.filter(p=>{const bp=apTexto(p);return semAcento(p.nome+' '+(p.origem||'')+' '+(p.prereq||'')+' '+(p.elemento||'')+' '+(p.funcao||[]).join(' ')+' '+(bp?(bp.texto||bp.desc||''):'')).includes(q)});
     const FAC=apFacetas(aba),base=ls;ls=ls.filter(p=>apPassa(p,FAC));
     if($('apFp'))$('apFp').innerHTML=apPainel(FAC,base);const nf=Object.values(apF.fs).reduce((s2,v)=>s2+(v||[]).length,0);if($('apFb'))$('apFb').textContent=nf?'Filtros · '+nf:'Filtros';
     const meu=p=>aba==='paranormal'?0:(p.classe||[]).includes(f.classe)?0:(p.classe||[]).includes('Geral')?1:2;
-    ls.sort(apF.ord==='az'?(x,y)=>x.nome.localeCompare(y.nome,'pt'):apF.ord==='livro'?(x,y)=>(x.fonte||'').localeCompare(y.fonte||'','pt')||x.nome.localeCompare(y.nome,'pt'):aba==='paranormal'?(x,y)=>(x.elemento||'').localeCompare(y.elemento||'','pt')||x.nome.localeCompare(y.nome,'pt'):(x,y)=>meu(x)-meu(y)||x.nome.localeCompare(y.nome,'pt'));const FVp=favs('pod'),fk=p=>p.tipo+'|'+p.nome;ls.sort((x,y)=>FVp.has(fk(y))-FVp.has(fk(x)));
+    ls.sort(apF.ord==='az'?(x,y)=>x.nome.localeCompare(y.nome,'pt'):apF.ord==='livro'?(x,y)=>(x.fonte||'').localeCompare(y.fonte||'','pt')||x.nome.localeCompare(y.nome,'pt'):aba==='origem'?(x,y)=>x.origem.localeCompare(y.origem,'pt')||(x.alt-y.alt):aba==='paranormal'?(x,y)=>(x.elemento||'').localeCompare(y.elemento||'','pt')||x.nome.localeCompare(y.nome,'pt'):(x,y)=>meu(x)-meu(y)||x.nome.localeCompare(y.nome,'pt'));const FVp=favs('pod'),fk=p=>p.tipo+'|'+apKey(p);ls.sort((x,y)=>FVp.has(fk(y))-FVp.has(fk(x)));
     const info=`<div class="small" style="margin:0 0 6px;color:var(--dim)">${ls.length} ${ls.length===1?'poder':'poderes'}${aba==='classe'&&apF.ord==='classe'?' · sua classe e gerais primeiro':''}</div>`;
-    $('apLista').innerHTML=info+(ls.slice(0,300).map(p=>{const ja=(f.poderes||[]).some(x=>x.nome===p.nome&&x.tipo===p.tipo),out=apOutra(f,p);const sub=[p.tipo==='paranormal'?(p.elemento||''):(p.classe||[]).join(', '),(p.funcao||[]).join(', ')].filter(Boolean).join(' · ');
-      return `<div class="it apit" data-apsel="${esc(p.nome)}">${favBtn('pod',fk(p),FVp.has(fk(p)))}<div class="apl"><span>${esc(p.nome)}${out?'<span class="apou">outra classe</span>':''}${ja?'<span class="small ok"> · já tem</span>':''}</span><small>${esc(sub)}</small></div></div>`}).join('')+(ls.length>300?'<p class="small">Mostrando 300. Use a busca ou os filtros.</p>':'')||'<p class="small">Nada encontrado.</p>')};
-  caixa('Adicionar poder',`<div class="row" style="flex-wrap:nowrap;margin-bottom:8px">${[['classe','Classe e gerais'],['paranormal','Paranormais'],['custom','Personalizado']].map(([k,l])=>`<button data-apaba="${k}" class="${k===aba?'on':''}" style="flex:1;font-size:12px">${l}</button>`).join('')}</div>
-    ${aba==='custom'?'':`<div class="iabusca"><button class="iafb ${apF.fpan?'on':''}" id="apFb" data-apfpan>Filtros</button><input id="apBusca" placeholder="Buscar por nome, pré-requisito ou texto" value="${esc(apF.q||'')}"><select data-apord>${[['classe',aba==='paranormal'?'Ordenar: elemento':'Minha classe primeiro'],['az','Ordenar: A–Z'],['livro','Ordenar: livro']].map(([v,l])=>`<option value="${v}" ${apF.ord===v?'selected':''}>${l}</option>`).join('')}</select></div><div id="apFp" class="iafp ${apF.fpan?'':'hidden'}"></div>`}
+    $('apLista').innerHTML=info+(ls.slice(0,300).map(p=>{const ja=(f.poderes||[]).some(x=>apMesmo(x,p)),out=apOutra(f,p);const sub=[p.tipo==='origem'?p.origem+(p.alt?' · alternativo':''):p.tipo==='paranormal'?(p.elemento||''):(p.classe||[]).join(', '),(p.funcao||[]).join(', ')].filter(Boolean).join(' · ');
+      return `<div class="it apit" data-apsel="${esc(apKey(p))}">${favBtn('pod',fk(p),FVp.has(fk(p)))}<div class="apl"><span>${esc(p.nome)}${out?'<span class="apou">outra classe</span>':''}${ja?'<span class="small ok"> · já tem</span>':''}</span><small>${esc(sub)}</small></div></div>`}).join('')+(ls.length>300?'<p class="small">Mostrando 300. Use a busca ou os filtros.</p>':'')||'<p class="small">Nada encontrado.</p>')};
+  caixa('Adicionar poder',`<div class="row aptabs" style="flex-wrap:nowrap;margin-bottom:8px">${[['classe','Classe e gerais'],['paranormal','Paranormais'],['origem','De origem'],['custom','Personalizado']].map(([k,l])=>`<button data-apaba="${k}" class="${k===aba?'on':''}" style="flex:1;font-size:12px">${l}</button>`).join('')}</div>
+    ${aba==='custom'?'':`<div class="iabusca"><button class="iafb ${apF.fpan?'on':''}" id="apFb" data-apfpan>Filtros</button><input id="apBusca" placeholder="Buscar por nome, pré-requisito ou texto" value="${esc(apF.q||'')}"><select data-apord>${[['classe',aba==='origem'?'Ordenar: origem':aba==='paranormal'?'Ordenar: elemento':'Minha classe primeiro'],['az','Ordenar: A–Z'],['livro','Ordenar: livro']].map(([v,l])=>`<option value="${v}" ${apF.ord===v?'selected':''}>${l}</option>`).join('')}</select></div><div id="apFp" class="iafp ${apF.fpan?'':'hidden'}"></div>`}
     <div id="apLista" class="lista" style="padding:0;margin-top:8px"></div>`);
   if(aba!=='custom'&&matchMedia('(min-width:900px)').matches){const bx=$('modal').querySelector('.box');bx.classList.add('iawide');const c=$('mCorpo');const w=document.createElement('div');w.className='iawrap';const col=document.createElement('div');col.className='iacol';while(c.firstChild)col.appendChild(c.firstChild);const pv=document.createElement('div');pv.id='apPrev';pv.className='iaprev';w.append(col,pv);c.appendChild(w)}
   $('mCorpo').scrollTop=0;if($('apBusca'))$('apBusca').oninput=()=>{apF.q=$('apBusca').value;sel=null;desenhar()};favRedesenhar=()=>desenhar();desenhar();
@@ -2070,8 +2076,8 @@ function abrirAddPoder(aba){const f=ficha;let sel=null;if(aba!==abrirAddPoder.ul
     if(t.closest('[data-apflimpa]')){e.preventDefault();apF.fs={};sel=null;desenhar();return}
     const fc=t.closest('[data-apfk]');if(fc){const k=fc.dataset.apfk,v=fc.dataset.apfv,L=apF.fs[k]=apF.fs[k]||[];const ix=L.indexOf(v);if(ix>=0)L.splice(ix,1);else L.push(v);if(!L.length)delete apF.fs[k];sel=null;desenhar();return}
     if(t.closest('[data-apvolta]')){sel=null;desenhar();return}
-    if(t.closest('[data-apok]')&&sel){if((f.poderes||[]).some(x=>x.nome===sel.nome&&x.tipo===sel.tipo))return;f.poderes.push({tipo:aba,nome:sel.nome});salvar();renderHab();fecharModal();return}
-    const it=t.closest('[data-apsel]');if(it){sel=PODERES.find(p=>p.tipo===aba&&p.nome===it.dataset.apsel)||null;if(!$('apPrev')&&apF.fpan){apF.fpan=false;$('apFp').classList.add('hidden');$('apFb').classList.remove('on')}if($('apPrev')){$('apLista').querySelectorAll('.apit').forEach(x=>x.classList.toggle('on',x===it));desenhar(true);$('apPrev').scrollTop=0}else{desenhar();$('mCorpo').scrollTop=0}}}}
+    if(t.closest('[data-apok]')&&sel){if((f.poderes||[]).some(x=>apMesmo(x,sel)))return;f.poderes.push(aba==='origem'?{tipo:'origem',nome:sel.nome,origem:sel.origem}:{tipo:aba,nome:sel.nome});salvar();renderHab();fecharModal();return}
+    const it=t.closest('[data-apsel]');if(it){sel=(aba==='origem'?poderesOrig():PODERES).find(p=>p.tipo===aba&&apKey(p)===it.dataset.apsel)||null;if(!$('apPrev')&&apF.fpan){apF.fpan=false;$('apFp').classList.add('hidden');$('apFb').classList.remove('on')}if($('apPrev')){$('apLista').querySelectorAll('.apit').forEach(x=>x.classList.toggle('on',x===it));desenhar(true);$('apPrev').scrollTop=0}else{desenhar();$('mCorpo').scrollTop=0}}}}
 
 // ---------- janela de subir de nível ----------
 function ganhosNivel(f,n){const c=f.classe,G=[];
