@@ -991,6 +991,7 @@ html[data-skin="minimal"] .at{background:#1a1a1a!important;border:1px solid #4a4
 html[data-skin="minimal"] .icd{border:1px solid #3a3a3a!important;box-shadow:none}
 html[data-skin="minimal"] .modal{background:#000a}
 html[data-skin="minimal"] ::selection{background:#2680eb;color:#fff}
+@media (max-width:420px){html[data-skin="caderno"] header h1{font-size:16px}html[data-skin="editorial"] header h1{font-size:16px}}
 
 /* ===================== TERMINAL ÂMBAR (gerado) ===================== */
 html[data-skin="ambar"]{--bg:#060302;--card:#110a03;--line:#4a2f12;--txt:#ffe2bd;--mut:#d9a066;--dim:#8a6a40;--acc:#ff9a1f;--acc2:#ffc266;--vida:#ff5a4f;--pd:#5ec8ff;--in:#030201}
@@ -1100,7 +1101,7 @@ html[data-skin="ambar"] header h1::after{content:"_";color:#ff9a1f;animation:skp
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2027-01-02.34';
+const VERSAO='2027-01-02.35';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -1209,11 +1210,11 @@ function penalidades(f,nome,atr){const out=[];try{if(['Acrobacia','Crime','Furti
 function dadosAtr(n){n=Number(n)||0;return n<=0?'2d20 (menor)':n+'d20'}
 function migrarApt(f){if(f.pericias['Aptidão'])return;let g=0,x=0;for(const [r] of RAMOS){const p=f.pericias['Aptidão: '+r];if(p){g=Math.max(g,Number(p.g)||0);x=Math.max(x,Number(p.x)||0)}}f.pericias['Aptidão']={g,x}}
 function ramosDe(f){if(!Array.isArray(f.ramos))f.ramos=RAMOS.map(r=>r[0]).filter(r=>Number((f.pericias['Aptidão: '+r]||{}).g)>0);return f.ramos}
-function linhaPer(f,nome,atr,tags){const p=f.pericias[nome]||{},g0=Number(p.g)||0,x=Number(p.x)||0,ef=p.a&&p.a!==atr?p.a:atr,pen=penalidades(f,nome,ef),dd=dadosCond(f,nome,ef);let au={g:0,add:[],d20:[],lemb:[],src:[]};try{au=auPer(f,nome,ef,g0)}catch(e){}const g=Math.max(g0,Math.min(3,au.g||0));for(const d of au.d20)dd.push(d);const tot=GRAUS[g][1]+x+pen.reduce((a,b)=>a+b[0],0)+au.add.reduce((a,b)=>a+b[0],0);return{nome,atr,ef,tags,g,g0,x,pen,dd,tot,au}}
+function linhaPer(f,nome,atr,tags){const p=f.pericias[nome]||{},g0=Number(p.g)||0,x=Number(p.x)||0,ef=p.a&&p.a!==atr?p.a:(auAtrChave(f,nome,atr)||atr),pen=penalidades(f,nome,ef),dd=dadosCond(f,nome,ef);let au={g:0,add:[],d20:[],lemb:[],src:[]};try{au=auPer(f,nome,ef,g0)}catch(e){}const g=Math.max(g0,Math.min(3,au.g||0));for(const d of au.d20)dd.push(d);const tot=GRAUS[g][1]+x+pen.reduce((a,b)=>a+b[0],0)+au.add.reduce((a,b)=>a+b[0],0);return{nome,atr,ef,tags,g,g0,x,pen,dd,tot,au}}
 function renderPericias(){const el=$('aba-pericias');if(!el||!ficha)return;const f=ficha,E=editando(),ramos=ramosDe(f);migrarApt(f);
   const AT={agi:'AGI',for:'FOR',int:'INT',pre:'PRE',vig:'VIG'};
   const lin=PERICIAS.map(([nome,atr,tags])=>tags==='APT'?{...linhaPer(f,nome,atr,''),apt:true}:linhaPer(f,nome,atr,tags));
-  const subs=RAMOS.filter(r=>ramos.includes(r[0])).map(([r])=>r==='Profissão'&&f.profissao?`Profissão (${f.profissao})`:r);
+  const ramAu=auRamos(f);const subs=RAMOS.filter(r=>ramos.includes(r[0])||ramAu.includes(r[0])).map(([r])=>r==='Profissão'&&f.profissao?`Profissão (${f.profissao})`:r);
   const trein=lin.filter(l=>l.g>0).length;
   let ls=lin.slice();if(perSoTrein&&!E)ls=ls.filter(l=>l.g>0);
   if(perOrdem==='az')ls.sort((a,b)=>a.nome.localeCompare(b.nome,'pt'));
@@ -1244,7 +1245,7 @@ function encerrarCena(f){try{auPassar(f,3)}catch(e){}f.cena={lesao:0,trauma:0};f
 function calc(f){
   const t=TAB[f.classe]||{pv:[0,0],pd:[0,0]},a=atribEf(f),n=Math.max(1,f.nivel),b=f.bonus,s=ehSobrev(f);const AM=auMods(f);
   const parte=(ini,per,attr)=>({classe:ini,attr,niveis:(n-1)*(per+(s?0:attr)),per:per+(s?0:attr)});
-  const pv=parte(t.pv[0],t.pv[1],Number(a.vig)),pd=parte(t.pd[0],t.pd[1],Number(a.pre));
+  const pv=parte(t.pv[0],t.pv[1],Number(a.vig)),pd=parte(t.pd[0],t.pd[1],Number(a[auAtrPD(f,a)]));
   pv.les=5*laceracoes(f);pd.les=(f.traumas||[]).some(t=>t.nome==='Chaga da alma')?5:0;
   pv.auto=auSoma(AM.pv);pd.auto=auSoma(AM.pd);pv.total=Math.max(0,pv.classe+pv.attr+pv.niveis+pv.auto+Number(b.vida||0)-pv.les);pd.total=Math.max(0,pd.classe+pd.attr+pd.niveis+pd.auto+Number(b.pd||0)-pd.les);
   const limBase=s?1:n;
@@ -1275,6 +1276,7 @@ function auFontes(f){const out=[],vis=new Set(),n=Number(f.nivel)||1;if(!AUTO||!
     if(e)push(kk,e,{n0:nome,cat,src,...o})};
   try{const OS=origemEstado(f);for(const p of OS.poderes)add('origem',p.origem,p.nome,p.origem)}catch(e){}
   for(const x of (HAB_CLASSE[f.classe]||[]))if(n>=x.nv)add('classe',f.classe,x.n,f.classe);
+  try{if(f.trilha&&typeof HAB_SOBREV!=='undefined'&&HAB_SOBREV[f.trilha]){for(const [nm,lv] of HAB_SOBREV[f.trilha])if(n>=lv)add('trilha',f.trilha,nm,f.trilha)}}catch(e){}
   try{if(f.trilha){const tr=acharTrilha(f.trilha);if(tr&&tr.arq)for(const x of habsTrilha(f,tr))if(x.rota!==-1&&n>=nivelNex(x.nex))add('trilha',f.trilha,x.nome,f.trilha)}}catch(e){}
   for(const p of (f.poderes||[])){if(!p||p.tipo==='custom')continue;if(p.tipo==='origem')add('origem',p.origem,p.nome,p.origem);else add('poder','',p.nome,p.tipo==='paranormal'?'poder paranormal':'poder')}
   (f.inv||[]).forEach((x,i)=>{let b;try{b=itemBase(x)}catch(e){return}const ks=[];if(x.id)ks.push('item||'+auN(x.id));ks.push('item||'+auN(b.nome));const kk=ks.find(q=>E[q]);if(!kk)return;const e=E[kk];
@@ -1296,9 +1298,20 @@ function auVal(v,ctx){const s=String(v==null?'':v).replace(/\s/g,'');let m=s.mat
 const auFmt=(v)=>v.d20!=null?(v.d20>0?'+':'−')+Math.abs(v.d20)+'d20':v.dado!=null?'+'+v.dado+' dado'+(v.dado>1?'s':''):v.dice?'+'+v.dice+(v.n?(v.n>0?'+':'−')+Math.abs(v.n):''):v.n!=null?(v.n>=0?'+':'−')+Math.abs(v.n):String(v.txt||'');
 function auLimite(e,f){const l=e&&e.ativacao?e.ativacao.limite:null;if(!l)return null;if(typeof l==='string')return l;return (f.afinidade&&l.com_afinidade)?l.com_afinidade:(l.padrao||null)}
 function auOn(f,k){return auSt(f).on.find(o=>o.k===k)}
+// escolha da entrada (ou herdada de outra entrada / da afinidade, com escolha.de)
+function auEscDe(f,fo){const st=auSt(f),e=fo.e,de=e&&e.escolha&&e.escolha.de;if(de==='afinidade')return f.afinidade||undefined;if(de){const v=st.esc[de];return v!=null?v:undefined}const kk=fo.kb||fo.k;return st.esc[kk]!=null?st.esc[kk]:(fo.rel||undefined)}
+// ativável que passa a valer sempre a partir de um nível (ex.: Ser Amaldiçoado com Ser Aterrorizante)
+function auFixoNivel(f,e){const x=e&&e.categoria==='ativavel'&&e.ativacao&&e.ativacao.fixo_nivel;return !!x&&(Number(f.nivel)||1)>=Number(x)}
+// atributo-chave trocado por automação (perícia ou PD); melhor = usa o maior
+function auAtrChave(f,nome,atr){let M;try{M=auMods(f)}catch(e){return null}if(!M.atrCh||!M.atrCh.length)return null;const a=atribEf(f);let r=atr;
+  for(const x of M.atrCh){if(x.quando||x.rec||!x.sel)continue;if(x.exceto.includes(auN(nome)))continue;if(!auPerBate(x.sel,nome,atr,1))continue;if(x.melhor){if((Number(a[x.at])||0)>(Number(a[r])||0))r=x.at}else r=x.at}
+  return r!==atr?r:null}
+function auAtrPD(f,a){let r='pre';try{const M=auMods(f);for(const x of (M.atrCh||[])){if(x.quando||x.rec!=='pd')continue;if(x.melhor){if((Number(a[x.at])||0)>(Number(a[r])||0))r=x.at}else r=x.at}}catch(e){}return r}
+// ramos de Aptidão ganhos por automação (pericia_treino com ramo)
+function auRamos(f){try{return [...new Set(auMods(f).perTr.filter(t=>t.ramo&&!t.quando).map(t=>t.ramo))]}catch(e){return []}}
 const AU_ATRN={agi:'agi',agilidade:'agi',for:'for',forca:'for',int:'int',intelecto:'int',pre:'pre',presenca:'pre',vig:'vig',vigor:'vig'};
 function auAtrDe(v){return AU_ATRN[auN(v||'')]||''}
-function auOpcoes(e){const out=[];for(const ef of (e.efeitos||[])){if(!ef)continue;if(Array.isArray(ef.opcoes))for(const o of ef.opcoes)if(!out.includes(o))out.push(o);if(ef.opcao&&!out.includes(ef.opcao))out.push(ef.opcao)}
+function auOpcoes(e){const out=[];if(e.escolha&&Array.isArray(e.escolha.opcoes))for(const o of e.escolha.opcoes)if(!out.includes(o))out.push(o);for(const ef of (e.efeitos||[])){if(!ef)continue;if(Array.isArray(ef.opcoes))for(const o of ef.opcoes)if(!out.includes(o))out.push(o);if(ef.opcao&&!out.includes(ef.opcao))out.push(ef.opcao)}
   if(out.length&&e.escolha&&e.escolha.rotulo&&!out.some(o=>AU_ATRN[o])){const m=String(e.escolha.rotulo).split(':').slice(1).join(':');if(m)for(const o of m.split(/,|\bou\b/).map(x=>x.trim()).filter(Boolean))if(!out.some(y=>auN(y)===auN(o)))out.push(o)}return out}
 function auRitDe(fo){return fo&&fo.rit?RITUAIS.find(r=>auN(r.nome)===auN(fo.n0)):null}
 // versões de um efeito: lista (ex.: ["discente","verdadeira"]) ou null se é efeito base
@@ -1316,32 +1329,33 @@ function auCustoVer(f,fo,ver){const e=fo.e,at=e.ativacao||{},cs=at.custos||e.cus
   const r=auRitDe(fo);if(r){let c=custoRit(r);if(ver==='discente')c+=Number(r.discente)||0;if(ver==='verdadeira')c+=Number(r.verdadeiro)||0;return c}
   return at.custo_pd==='variavel'?null:(auNum(at.custo_pd||0,C)||0)}
 // junta todos os efeitos que valem agora
-function auMods(f){if(AU_C&&AU_C.f===f)return AU_C.M;
-  const M={def:[],pv:[],pd:[],lim:[],limRit:[],desl:[],carga:[],atr:{},per:[],perTr:[],perCrit:[],golpe:[],rd:[],bloq:[],sent:[],prof:[],notas:{},dtRit:[],custoRit:[],fontes:[]};
+function auMods(f,_adj){if(!_adj&&AU_C&&AU_C.f===f)return AU_C.M;
+  const M={def:[],pv:[],pd:[],lim:[],limRit:[],desl:[],carga:[],atr:{},per:[],perTr:[],perCrit:[],golpe:[],rd:[],bloq:[],sent:[],prof:[],notas:{},dtRit:[],custoRit:[],atrCh:[],fontes:[]};
   if(!AUTO||!f){return M}
   const st=auSt(f),n=Number(f.nivel)||1,FO=auFontes(f);M.fontes=FO;
   for(const fo of FO){const e=fo.e;if(st.off[fo.k])continue;const cat=e.categoria;if(cat==='texto')continue;
     if(e.nivel_minimo&&n<Number(e.nivel_minimo))continue;
-    const kesc=fo.kb||fo.k,esc=st.esc[kesc]!=null?st.esc[kesc]:(fo.rel||undefined);
-    const nota=(loc,src,t,q)=>{loc=String(loc||'combate');t=String(t||'');if(auN(t).startsWith(auN(src)+':'))t=t.slice(String(src).length+1).trim();if(loc==='pericia:escolha')loc=esc?'pericia:'+esc:'combate';(M.notas[loc]=M.notas[loc]||[]).push({src,t:t+(q?' ('+q+')':'')})};
+    const esc=auEscDe(f,fo);
+    const nota=(loc,src,t,q)=>{loc=String(loc||'combate');t=String(t||'');if(auN(t).startsWith(auN(src)+':'))t=t.slice(String(src).length+1).trim();if(loc==='pericia:escolha')loc=esc?'pericia:'+esc:'combate';const _fl=((e.efeitos||[]).find(ef=>ef&&ef.filtro&&(ef.alvo==='dano'||ef.alvo==='ataque'||ef.alvo==='margem'))||{}).filtro||'';(M.notas[loc]=M.notas[loc]||[]).push({src,t:t+(q?' ('+q+')':''),item:fo.item||null,filtro:_fl})};
     const on=(cat==='ativavel'||cat==='situacional')?auOn(f,fo.k):null;
-    if(cat==='situacional'&&e.lembrete&&e.lembrete.texto)nota(e.lembrete.local,fo.nome,e.lembrete.texto);
+    if(e.lembrete&&e.lembrete.texto&&(cat==='situacional'||(cat==='sempre'&&!(e.efeitos||[]).some(ef=>ef&&ef.alvo==='nota'&&ef.local===e.lembrete.local))))nota(e.lembrete.local,fo.nome,e.lembrete.texto);
     if(on&&e.lembrete&&e.lembrete.texto&&String(e.lembrete.local||'')!=='combate'&&!(e.efeitos||[]).some(ef=>ef&&ef.alvo==='nota'&&ef.local===e.lembrete.local))nota(e.lembrete.local,fo.nome,e.lembrete.texto);
-    const vale=cat==='sempre'||cat==='situacional'||(cat==='ativavel'&&on);
+    const fixoN=auFixoNivel(f,e);
+    const vale=cat==='sempre'||cat==='situacional'||(cat==='ativavel'&&(on||fixoN));
     const aliado=(e.alvo_ritual==='aliado'||e.alvo_ritual==='area')&&!(on&&on.self);
-    const ctx=auCtx(f,{pd:on?Number(on.pd)||0:0});
+    const ctx=auCtx(f,{pd:on?Number(on.pd)||0:0,...(_adj||{})});
     let efs=(e.efeitos||[]).filter(Boolean).filter(ef=>!(ef.nivel_minimo&&n<Number(ef.nivel_minimo)));
     if(efs.some(auVerEf))efs=auEfsVer(efs,on&&on.ver||'normal');
     // afinidade: o efeito marcado só vale com afinidade (no elemento citado); sem ela fica só como lembrete
-    efs=efs.map(ef=>{if(!ef.afinidade)return ef;const m=String(ef.quando||'').match(/afinidade(?: em| com)? (\S+)/i);const el=typeof ef.afinidade==='string'?ef.afinidade:(m?m[1]:'');const tem=!!f.afinidade&&(!el||auN(f.afinidade)===auN(el));return tem?{...ef,quando:''}:(ef.quando?ef:{...ef,quando:'com afinidade'})});
+    efs=efs.map(ef=>{if(!ef.afinidade)return ef;if(typeof ef.afinidade==='string'){const tem=!!f.afinidade&&auN(f.afinidade)===auN(ef.afinidade);return tem?ef:{...ef,quando:'com afinidade em '+ef.afinidade+(ef.quando?'; '+ef.quando:'')}}const m=String(ef.quando||'').match(/afinidade(?: em| com)? (\S+)/i);const el=typeof ef.afinidade==='string'?ef.afinidade:(m?m[1]:'');const tem=!!f.afinidade&&(!el||auN(f.afinidade)===auN(el));return tem?{...ef,quando:''}:(ef.quando?ef:{...ef,quando:'com afinidade'})});
     // opção escolhida (ex.: Chamejar)
     efs=efs.filter(ef=>!ef.opcao||auN(ef.opcao)===auN(esc||''));
     // situacional aplicado na mão: vale sem a condição
     if(cat==='situacional'&&on)efs=efs.map(ef=>ef.alvo==='nota'?ef:{...ef,quando:''});
     if(on&&Array.isArray(on.efx))efs=efs.concat(on.efx);
     for(const ef of efs){if(!ef.alvo)continue;
-      if(ef.alvo==='nota'){if(cat!=='ativavel'||on)nota(ef.local,fo.nome,ef.texto,ef.quando);continue}
-      if(!vale||aliado)continue;
+      if(ef.alvo==='nota'){if(cat!=='ativavel'||on||fixoN||ef.fixo)nota(ef.local,fo.nome,ef.texto,ef.quando);continue}
+      if(!(vale||(ef.fixo&&cat==='ativavel'))||aliado)continue;
       const base={src:fo.nome,k:fo.k,quando:ef.quando||'',ativo:!!on};
       const num=()=>{const v=auNum(ef.valor,ctx);return isNaN(v)?0:v};
       switch(ef.alvo){
@@ -1354,7 +1368,7 @@ function auMods(f){if(AU_C&&AU_C.f===f)return AU_C.M;
         case 'carga':M.carga.push({...base,v:num()});break;
         case 'atributo':{const a=ef.atributo==='escolha'?auAtrDe(esc):ef.atributo;if(a&&['agi','for','int','pre','vig'].includes(a))(M.atr[a]=M.atr[a]||[]).push({...base,v:num()});break}
         case 'pericia':M.per.push({...base,sel:ef.pericia==='escolha'?(esc||''):ef.pericia,val:auVal(ef.valor,ctx)});break;
-        case 'pericia_treino':{let gr=ef.grau||'treinado';if(gr==='escolha'){const gp=(e.escolha&&e.escolha.graus_por_nivel)||{};gr='treinado';for(const k of Object.keys(gp).map(Number).sort((a,b)=>a-b))if(n>=k)gr=gp[k]}M.perTr.push({...base,sel:ef.pericia==='escolha'?(esc||''):ef.pericia,grau:gr});break}
+        case 'pericia_treino':{let gr=ef.grau||'treinado';if(gr==='escolha'){const gp=(e.escolha&&e.escolha.graus_por_nivel)||{};gr='treinado';for(const k of Object.keys(gp).map(Number).sort((a,b)=>a-b))if(n>=k)gr=gp[k]}M.perTr.push({...base,sel:ef.pericia==='escolha'?(esc||''):ef.pericia,grau:gr,se:ef.se_ja_treinado||null,ramo:ef.ramo||null});break}
         case 'critico_pericia':M.perCrit.push({...base,sel:ef.pericia==='escolha'?(esc||''):ef.pericia,v:Number(ef.valor)||19});break;
         case 'ataque':case 'dano':case 'margem':case 'multiplicador':
           M.golpe.push({...base,tipo:ef.alvo,filtro:ef.filtro||'todos',val:auVal(ef.valor,ctx),el:ef.elemento||(ef.tipo==='escolha'?esc:ef.tipo)||(e.escolha&&e.escolha.tipo==='elemento'?esc:'')||'',esc,arma:on&&on.arma||null,item:fo.item||null,rit:!!fo.rit});break;
@@ -1364,10 +1378,13 @@ function auMods(f){if(AU_C&&AU_C.f===f)return AU_C.M;
         case 'proficiencia':M.prof.push({...base,t:String(ef.valor||'')});break;
         case 'dt_ritual':M.dtRit.push({...base,v:num(),el:ef.elemento||''});break;
         case 'custo_ritual':M.custoRit.push({...base,v:num(),el:ef.elemento||'',rit:ef.ritual||''});break;
+        case 'atributo_chave':{const at=auAtrDe(ef.atributo)||ef.atributo;if(['agi','for','int','pre','vig'].includes(at))M.atrCh.push({...base,sel:ef.pericia==='escolha'?(esc||''):(ef.pericia||''),rec:ef.recurso||'',at,melhor:!!ef.melhor,exceto:(ef.exceto||[]).map(auN)});break}
       }}}
   // penalidade de proteção sem proficiência: a ficha aplica sozinha (some se tiver a proficiência)
   for(const p of M.per){const m=auN(p.quando||'').match(/sem proficiencia em protec(?:oes|ao) (leves|pesadas)/);if(!m)continue;const k=m[1]==='leves'?'leves':'ppesadas';p.profPen=1;p.quando=((f.prof&&f.prof[k])||M.prof.some(x=>AU_PROF[auN(x.t).replace(/\s/g,'_')]===k))?'\u0000tem':''}
   {const vp=new Set();M.per=M.per.filter(p=>{if(p.quando==='\u0000tem')return false;if(p.profPen){const k=p.sel+'|'+auFmt(p.val);if(vp.has(k))return false;vp.add(k)}return true})}
+  // expressões com atributo (ex.: "int", "for") usam o atributo já modificado pela automação: refaz uma vez com os valores efetivos
+  if(!_adj){const d={};let tem=false;for(const k in M.atr){const v=auSoma(M.atr[k]);if(v){tem=true;d[k]=(Number((f.atrib||{})[k])||0)+v}}if(tem){const M2=auMods(f,d);AU_C={f,M:M2};queueMicrotask(()=>{if(AU_C&&AU_C.M===M2)AU_C=null});return M2}}
   AU_C={f,M};queueMicrotask(()=>{if(AU_C&&AU_C.M===M)AU_C=null});return M}
 const auSoma=L=>(L||[]).filter(x=>!x.quando).reduce((a,b)=>a+(Number(b.v)||0),0);
 function atribEf(f){const a={...(f.atrib||{})};try{const M=auMods(f);for(const k in M.atr)a[k]=(Number(a[k])||0)+auSoma(M.atr[k])}catch(e){}return a}
@@ -1383,7 +1400,10 @@ function auPerBate(sel,nome,atr,g){sel=String(sel||'');if(!sel)return false;if(s
   if(/^aptidao\s*\(/.test(s))return nome==='Aptidão';
   return s===auN(nome)||(s==='vontade'&&nome==='Disciplina')||(s==='iniciativa'&&nome==='Reflexos')}
 function auPer(f,nome,atr,g){const M=auMods(f),r={g:0,src:[],add:[],d20:[],lemb:[],crit:null};
-  for(const t of M.perTr)if(!t.quando&&auPerBate(t.sel,nome,atr,g)){const v=AU_GRAU[auN(t.grau)]||1;if(v>r.g)r.g=v;r.src.push(t.src)}
+  {let cur=Number(g)||0;const rs=t=>!t.ramo||(ramosDe(f)||[]).includes(t.ramo);
+  for(const t of M.perTr.filter(t=>!t.quando&&auPerBate(t.sel,nome,atr,g)).sort((a,b)=>(a.se?1:0)-(b.se?1:0))){const v=AU_GRAU[auN(t.grau)]||1;
+    if(t.se&&cur>=v&&rs(t)){const vv=auVal(t.se,{});const rot=t.ramo?nome+' ('+t.ramo+')':'';if(rot)r.lemb.push(`${auFmt(vv)} em ${rot} (${t.src}, já treinado)`);else if(vv.d20!=null)r.d20.push([vv.d20,t.src]);else if(vv.n!=null&&!vv.dice)r.add.push([vv.n,t.src]);else r.lemb.push(`${auFmt(vv)} (${t.src})`);continue}
+    if(v>r.g)r.g=v;if(v>cur)cur=v;r.src.push(t.src)}}
   for(const p of M.per){if(!auPerBate(p.sel,nome,atr,g))continue;const v=p.val;if(p.quando){r.lemb.push(`${auFmt(v)} ${p.quando} (${p.src})`);continue}
     if(v.d20!=null)r.d20.push([v.d20,p.src]);else if(v.n!=null&&!v.dice)r.add.push([v.n,p.src]);else r.lemb.push(`${auFmt(v)} (${p.src})`)}
   for(const c of M.perCrit)if(auPerBate(c.sel,nome,atr,g))r.crit={v:c.v,src:c.src};
@@ -1407,7 +1427,9 @@ function auGolpe(f,gm){const M=auMods(f),r={atk:0,atkD20:0,dmg:0,dado:0,dice:[],
     else if(g.tipo==='dano'){if(v.dado!=null){r.dado+=v.dado;et=auFmt(v)+' de dano'}else if(v.dice){if(g.el){r.extras.push({d:v.dice,t:g.el,el:g.el});et='+'+v.dice+' '+g.el}else{r.dice.push(v.dice);et='+'+v.dice+' dano'}r.dmg+=v.n||0}else if(v.n!=null){r.dmg+=v.n;et=auFmt(v)+' dano'}else{r.lemb.push(`${g.src}: ${auFmt(v)} no dano`);continue}}
     else if(g.tipo==='margem'){r.mg+=Number(v.n)||0;et='margem +'+(Number(v.n)||0)}else{r.mu+=Number(v.n)||0;et='multiplicador +'+(Number(v.n)||0)}
     r.lin.push({t:g.src+' '+et,on:g.ativo,el:g.el})}
-  for(const x of (M.notas.arma||[]))r.lemb.push(x.src+': '+x.t);
+  for(const x of (M.notas.arma||[])){
+    if(x.item){const ehArma=itemBase(x.item).subtipo==='arma';if(ehArma&&x.item!==gm.x&&!(gm.x&&x.item.uid&&gm.x.uid===x.item.uid))continue;if(!ehArma&&x.filtro&&!auFiltro(x.filtro,x,gm))continue}
+    const l=x.src+': '+x.t;if(!r.lemb.includes(l))r.lemb.push(l)}
   return r}
 const AU_PROF={taticas:'taticas',pesadas:'pesadas',protecoes_leves:'leves',protecoes_pesadas:'ppesadas',leves:'leves'};
 function profTem(f,k,b){if(f.prof&&f.prof[k])return true;try{return auMods(f).prof.some(p=>{if(AU_PROF[auN(p.t).replace(/\s/g,'_')]!==k)return false;if(!b||!p.quando)return true;const q=auN(p.quando),fogo=/fogo/i.test(b.ataque||'');if(/nao de fogo|exceto de fogo/.test(q))return !fogo;if(/fogo/.test(q))return fogo;return true})}catch(e){return false}}
@@ -1428,7 +1450,8 @@ function auUsar(f,k){const fo=auFonte(f,k);if(!fo)return;const e=fo.e,at=e.ativa
   if(auOn(f,k)){auDesligar(f,k);return}
   const precisaArma=e.alvo_ritual==='arma',paraQuem=e.alvo_ritual==='aliado'||e.alvo_ritual==='area';const armas=(f.inv||[]).filter(x=>{try{return itemBase(x).subtipo==='arma'}catch(er){return false}});
   const vers=auVersoes(fo),dv=auDivisao(fo);const variavel=at.custo_pd==='variavel'&&!vers&&!dv;
-  if(!variavel&&!precisaArma&&!vers&&!dv&&!paraQuem){auLigar(f,fo,{pd:auCustoVer(f,fo,null)||0});return}
+  const pdv=(e.efeitos||[]).find(ef=>ef&&ef.alvo==='pd_temp'&&String(ef.valor)==='variavel');const pdvOps=pdv?(Array.isArray(pdv.opcoes)&&pdv.opcoes.length?pdv.opcoes:[1,2,3,4,5,6]):null;
+  if(!variavel&&!precisaArma&&!vers&&!dv&&!paraQuem&&!pdv){auLigar(f,fo,{pd:auCustoVer(f,fo,null)||0});return}
   const lim=calc(f).limite;const ops=[];for(let i=1;i<=Math.max(1,Math.min(lim,12));i++)ops.push(i);
   let dvMax=0,dvMin=0;if(dv){const n=Number(f.nivel)||1;dvMin=Number(dv.pd_min)||1;dvMax=n>=17?5:n>=11?4:n>=5?3:2;if(dv.max_pd!=null){const v=auNum(dv.max_pd,auCtx(f));if(!isNaN(v))dvMax=v}}
   const VN={normal:'Normal',discente:'Discente',verdadeira:'Verdadeira'};
@@ -1437,46 +1460,50 @@ function auUsar(f,k){const fo=auFonte(f,k);if(!fo)return;const e=fo.e,at=e.ativa
     ${dv?`<div class="lbl">Quanto PD vai gastar</div><div class="aupds">${Array.from({length:dvMax-dvMin+1},(_,i)=>dvMin+i).map(i=>`<button data-aupdv="${i}" class="${i===dvMin?'on':''}">${i} PD · +${(i-dvMin+1)*dv.passo}</button>`).join('')}</div>
       <div class="lbl" style="margin-top:10px">Onde vai o bônus</div><div class="audiv"><div><span>Ataque</span><button data-audv="-1">−</button><b id="auDvA">+${dv.passo}</b><button data-audv="1">+</button></div><div><span>Dano</span><button data-audv="1">−</button><b id="auDvD">+0</b><button data-audv="-1">+</button></div></div>`:''}
     ${variavel?`<div class="lbl">Quanto PD vai gastar</div><div class="aupds">${ops.map(i=>`<button data-aupdv="${i}" class="${i===1?'on':''}">${i}</button>`).join('')}</div>`:''}
+    ${pdv?`<div class="lbl">Quantos PD temporários${pdv.duracao==='missao'?' (duram até o fim da missão)':''}</div><div class="aupds">${pdvOps.map((v,i)=>`<button data-aupdt="${esc(v)}" class="${i===0?'on':''}">${esc(v)}</button>`).join('')}</div>`:''}
     ${variavel||dv?`<p class="small" style="margin:6px 0 10px">Seu limite de PD é ${lim}. Você tem ${Number(f.pd.atual)+Number(f.pd.temp||0)} PD.</p>`:''}
     ${precisaArma?`<div class="lbl" style="margin-top:8px">Em qual arma</div><select id="auArma" style="width:100%;margin-bottom:10px">${armas.length?armas.map(x=>`<option value="${esc(x.uid||'')}">${esc(itemBase(x).nome)}</option>`).join(''):'<option value="">Nenhuma arma no inventário</option>'}</select>`:''}
     ${paraQuem?`<div class="lbl" style="margin-top:8px">${e.alvo_ritual==='area'?'Você está na área?':'Em quem'}</div><div class="aupds"><button data-auquem="1" class="on">${e.alvo_ritual==='area'?'Sim, vale pra mim':'Em mim'}</button><button data-auquem="0">${e.alvo_ritual==='area'?'Não':'Em outra pessoa'}</button></div><p class="small" style="margin:6px 0 0">Só conta nos números desta ficha se for em você.</p>`:''}
     <button class="pri" data-auok style="width:100%;padding:11px;margin-top:10px">Ligar</button>`);
-  let pd=dv?dvMin:1,ver=vers?vers[0]:null,passosA=1,self=paraQuem;
+  let pd=dv?dvMin:1,ver=vers?vers[0]:null,passosA=1,self=paraQuem,tmpV=pdvOps?Number(pdvOps[0])||0:0;
   const atDv=()=>{const tot=pd-dvMin+1;passosA=Math.max(0,Math.min(tot,passosA));$('auDvA').textContent='+'+passosA*dv.passo;$('auDvD').textContent='+'+(tot-passosA)*dv.passo};
   $('mCorpo').onclick=ev=>{const b=ev.target.closest('[data-aupdv]');if(b){pd=Number(b.dataset.aupdv);$('mCorpo').querySelectorAll('[data-aupdv]').forEach(x=>x.classList.toggle('on',x===b));if(dv){passosA=pd-dvMin+1;atDv()}return}
     const d=ev.target.closest('[data-audv]');if(d){passosA+=Number(d.dataset.audv);atDv();return}
+    const pt=ev.target.closest('[data-aupdt]');if(pt){tmpV=Number(pt.dataset.aupdt)||0;$('mCorpo').querySelectorAll('[data-aupdt]').forEach(x=>x.classList.toggle('on',x===pt));return}
     const q=ev.target.closest('[data-auquem]');if(q){self=q.dataset.auquem==='1';$('mCorpo').querySelectorAll('[data-auquem]').forEach(x=>x.classList.toggle('on',x===q));return}
     const v=ev.target.closest('[data-auver]');if(v){ver=v.dataset.auver;$('mCorpo').querySelectorAll('[data-auver]').forEach(x=>x.classList.toggle('on',x===v));return}
     if(ev.target.closest('[data-auok]')){const a=$('auArma');const arma=a&&a.value?a.value:null;fecharModal();
       let efx=null;if(dv){const tot=pd-dvMin+1;efx=[];if(passosA)efx.push({alvo:'ataque',filtro:'todos',valor:passosA*dv.passo});if(tot-passosA)efx.push({alvo:'dano',filtro:'todos',valor:(tot-passosA)*dv.passo})}
-      const c=vers?auCustoVer(f,fo,ver):null;auLigar(f,fo,{pd:(variavel||dv)?pd:(c!=null?c:(auCustoVer(f,fo,null)||0)),arma,ver,efx,self:paraQuem&&self})}}}
+      const c=vers?auCustoVer(f,fo,ver):null;auLigar(f,fo,{pd:(variavel||dv)?pd:(c!=null?c:(auCustoVer(f,fo,null)||0)),arma,ver,efx,self:paraQuem&&self,tmpV})}}}
 function auLigar(f,fo,o){const st=auSt(f),e=fo.e,at=e.ativacao||{},av=[];let gasto=Number(o.pd)||0;
   const custoInfo=gasto;// PD é descontado pelo player, na mão
   const lm=auLimite(e,f);let per=null;if(lm){const m=String(lm).match(/(\d+)\s*\/\s*(\w+)/);if(m){per=semAcento(m[2]);const q=Number(m[1]);const u=(st.uso[fo.k]=st.uso[fo.k]||{});if((u[per]||0)>=q)av.push(`já usou ${q}x ${per==='cena'?'nesta cena':per==='rodada'?'nesta rodada':per==='turno'?'neste turno':per==='missao'?'nesta missão':'('+per+')'}`);u[per]=(u[per]||0)+1}}
-  const off=!!st.off[fo.k];let tmp=0,pvt=0,pvtTxt='';
+  const off=!!st.off[fo.k];let tmp=0,tmpM=0,pvt=0,pvtTxt='';
   const self=!!o.self||(e.alvo_ritual!=='aliado'&&e.alvo_ritual!=='area');let efsL=(e.efeitos||[]).filter(Boolean);if(efsL.some(auVerEf))efsL=auEfsVer(efsL,o.ver||'normal');
-  if(!off)for(const ef of efsL){if(!ef)continue;if(ef.alvo==='pd_temp'&&self){const v=auNum(ef.valor,auCtx(f,{pd:gasto}));if(v>0)tmp+=v}
+  if(!off)for(const ef of efsL){if(!ef)continue;if(ef.alvo==='pd_temp'&&self){const v=String(ef.valor)==='variavel'?(Number(o.tmpV)||0):auNum(ef.valor,auCtx(f,{pd:gasto}));if(v>0){if(ef.duracao==='missao')tmpM+=v;else tmp+=v}}
     if(ef.alvo==='pv_temp'&&self){const s=String(ef.valor||'');let v;if(/d\d/i.test(s)){v=0;pvtTxt=` · role ${esc(s.replace(/^\+/,''))} no dado e some nos PV temporários`}else v=auNum(s,auCtx(f,{pd:gasto}));if(v>0)pvt+=v}}
   if(tmp){f.pd.temp=Number(f.pd.temp||0)+tmp;st.pdTemp=(Number(st.pdTemp)||0)+tmp}
+  if(tmpM){f.pd.temp=Number(f.pd.temp||0)+tmpM;st.pdTempM=(Number(st.pdTempM)||0)+tmpM}
   if(pvt){f.vida.temp=Number(f.vida.temp||0)+pvt}
   let gastouItem=false;if(e.consumivel&&fo.item){const q=fo.item.qtd==null?1:Number(fo.item.qtd)||0;if(q<=0)av.push('o item acabou');else{fo.item.qtd=q-1;gastouItem=true}}
-  const dur=at.duracao||'cena';const reg={k:fo.k,nome:fo.nome,dur,t:Date.now(),rod:st.rod,pd:0,per,tmp,pvt,item:gastouItem?(fo.item.uid||''):''};if(o.arma)reg.arma=o.arma;if(o.ver&&o.ver!=='normal')reg.ver=o.ver;if(o.self)reg.self=1;if(o.efx&&o.efx.length)reg.efx=o.efx;
+  const dur=at.duracao||'cena';const reg={k:fo.k,nome:fo.nome,dur,t:Date.now(),rod:st.rod,pd:0,per,tmp,tmpM,pvt,item:gastouItem?(fo.item.uid||''):''};if(o.arma)reg.arma=o.arma;if(o.ver&&o.ver!=='normal')reg.ver=o.ver;if(o.self)reg.self=1;if(o.efx&&o.efx.length)reg.efx=o.efx;
   let rol='';if(e.rolagem&&e.rolagem.dado){const tp=String(e.rolagem.tipo||'').replace(/_/g,' ').replace(/\bpv\b/,'PV');rol=` · ${esc(tp&&tp!=='outro'?tp:(e.rolagem.rotulo||'rolagem'))}: <b>${esc(e.rolagem.dado)}</b> no dado`}
   if(dur!=='instantaneo'){for(const x of st.on.filter(x=>x.k===fo.k))auTira(f,x,false);st.on.push(reg)}
   auInval();salvar(f);render();
   const efxT=reg.efx?' · '+reg.efx.map(x=>'+'+x.valor+' '+(x.alvo==='ataque'?'no ataque':'no dano')).join(', '):'';
-  const msg=`<b>${esc(fo.nome)}</b> ${dur==='instantaneo'?'usado':'ligado'}${reg.ver?' ('+reg.ver+')':''}${efxT}${custoInfo?` · custo ${custoInfo} PD (desconte na ficha)`:''}${tmp?` · +${tmp} PD temporário`:''}${pvt?` · +${pvt} PV temporário`:''}${pvtTxt}${gastouItem?' · −1 '+esc(fo.nome):''}${rol}${av.length?`<br><span class="auav">Atenção: ${esc(av.join('; '))}.</span>`:''}`;
+  const msg=`<b>${esc(fo.nome)}</b> ${dur==='instantaneo'?'usado':'ligado'}${reg.ver?' ('+reg.ver+')':''}${efxT}${custoInfo?` · custo ${custoInfo} PD (desconte na ficha)`:''}${tmp?` · +${tmp} PD temporário`:''}${tmpM?` · +${tmpM} PD temporário até o fim da missão`:''}${pvt?` · +${pvt} PV temporário`:''}${pvtTxt}${gastouItem?' · −1 '+esc(fo.nome):''}${rol}${av.length?`<br><span class="auav">Atenção: ${esc(av.join('; '))}.</span>`:''}`;
   auToast(msg,dur==='instantaneo'?{rot:'Desfazer',fn:()=>auDesfazer(f,reg)}:null)}
 function auTira(f,o,devolver){const st=auSt(f);st.on=st.on.filter(x=>x!==o);
   if(o.pvt)f.vida.temp=Math.max(0,Number(f.vida.temp||0)-o.pvt);
   if(devolver){if(o.pd)f.pd.atual=Math.min(Number(f.pd.max)||Infinity,Number(f.pd.atual)+o.pd);
     if(o.tmp){f.pd.temp=Math.max(0,Number(f.pd.temp||0)-o.tmp);st.pdTemp=Math.max(0,(Number(st.pdTemp)||0)-o.tmp)}
+    if(o.tmpM){f.pd.temp=Math.max(0,Number(f.pd.temp||0)-o.tmpM);st.pdTempM=Math.max(0,(Number(st.pdTempM)||0)-o.tmpM)}
     if(o.per&&st.uso[o.k]&&st.uso[o.k][o.per])st.uso[o.k][o.per]--;
     if(o.item){const x=(f.inv||[]).find(y=>(y.uid||'')===o.item);if(x)x.qtd=(Number(x.qtd)||0)+1}}}
 function auDesfazer(f,reg){auTira(f,reg,true);auInval();salvar(f);render()}
 function auRecente(st,o){const dt=Date.now()-(Number(o.t)||0);return dt<120000||(o.rod===st.rod&&dt<600000)}
 function auDesligar(f,k){const st=auSt(f),o=st.on.find(x=>x.k===k);if(!o)return;
-  if((o.pd>0||o.tmp||o.item)&&auRecente(st,o)){
+  if((o.pd>0||o.tmp||o.tmpM||o.item)&&auRecente(st,o)){
     const oq=[o.pd?o.pd+' PD':'',o.item?'o item':''].filter(Boolean).join(' e ');
     caixa('Desligar '+o.nome,`<p style="margin:0 0 12px">Tem certeza que quer desligar esse efeito agora? Você ligou há pouco; se foi sem querer, dá pra devolver o que gastou.</p><button class="pri" data-audev style="width:100%;padding:11px;margin-bottom:8px">Desligar e devolver ${oq||'o que ganhou'}</button><button data-auso style="width:100%;padding:11px;margin-bottom:8px">Só desligar</button><button data-aunao style="width:100%;padding:11px">Cancelar</button>`);
     $('mCorpo').onclick=ev=>{if(ev.target.closest('[data-audev]')){fecharModal();auDesfazer(f,o)}else if(ev.target.closest('[data-auso]')){fecharModal();auTira(f,o,false);auInval();salvar(f);render()}else if(ev.target.closest('[data-aunao]'))fecharModal()};return}
@@ -1488,6 +1515,7 @@ function auPassar(f,niv){if(!f)return;const st=auSt(f);for(const o of st.on.slic
   for(const k in st.uso)for(const p of zera)delete st.uso[k][p];
   st.rod=(Number(st.rod)||0)+1;
   if(niv>=3&&st.pdTemp){f.pd.temp=Math.max(0,Number(f.pd.temp||0)-Number(st.pdTemp));st.pdTemp=0}
+  if(niv>=4&&st.pdTempM){f.pd.temp=Math.max(0,Number(f.pd.temp||0)-Number(st.pdTempM));st.pdTempM=0}
   auInval()}
 function auPassarUI(f,niv){f=f||ficha;if(!f)return;auPassar(f,niv);salvar(f);if(ficha&&ficha.id===f.id)render()}
 function passarTurno(f){auPassarUI(f,1)}
@@ -1496,7 +1524,7 @@ function passarCena(f){f=f||ficha;if(!f)return;encerrarCena(f);salvar(f);if(fich
 function passarMissao(f){f=f||ficha;if(!f)return;encerrarCena(f);auPassar(f,4);salvar(f);if(ficha&&ficha.id===f.id)render()}
 // ---------- interface ----------
 const AU_IC={x:'<svg viewBox="0 0 16 16" class="auic"><path d="M4 4l8 8M12 4l-8 8"/></svg>',raio:'<svg viewBox="0 0 16 16" class="auic ra"><path d="M9 1.5L3.5 9H7.5L6.5 14.5L12.5 7H8.5Z"/></svg>'};
-function auEscHtml(f,fo){const e=fo.e;if(!e.escolha)return '';const kk=fo.kb||fo.k,st=auSt(f),v=st.esc[kk]||fo.rel||'',tp=e.escolha.tipo,rot=e.escolha.rotulo||'Escolha';
+function auEscHtml(f,fo){const e=fo.e;if(!e.escolha)return '';if(e.escolha.de){const v=auEscDe(f,fo);return `<label class="auesc ${v?'':'falta'}"><span>${esc(e.escolha.rotulo||'Escolha')}</span><b>${esc(v||(e.escolha.de==='afinidade'?'sem afinidade na ficha':'escolha na outra habilidade'))}</b></label>`}const kk=fo.kb||fo.k,st=auSt(f),v=st.esc[kk]||fo.rel||'',tp=e.escolha.tipo,rot=e.escolha.rotulo||'Escolha';
   let inp='';
   if(tp==='pericia'){const q=Math.max(1,Number(e.escolha.quantidade)||1),vs=String(v).split('|');inp=Array.from({length:q},(_,i)=>`<select data-auesc="${esc(kk)}" data-auidx="${i}" data-auq="${q}"><option value="">Escolher…</option>${PER_NOMES.map(p=>`<option ${p===vs[i]?'selected':''}>${esc(p)}</option>`).join('')}</select>`).join('')}
   else if(tp==='elemento')inp=`<select data-auesc="${esc(kk)}"><option value="">Escolher…</option>${['Sangue','Morte','Conhecimento','Energia','Medo'].map(p=>`<option ${p===v?'selected':''}>${p}</option>`).join('')}</select>`;
@@ -1516,15 +1544,15 @@ function auLinhaUsar(f,fo){const e=fo.e,at=e.ativacao||{},st=auSt(f),on=auOn(f,f
     ${e.resumo?`<div class="aures">${esc(e.resumo)}${at.duracao&&at.duracao!=='instantaneo'?` <i>Dura ${esc(AU_DUR[at.duracao]||at.duracao)}.</i>`:''}</div>`:''}
     ${e.lembrete&&e.lembrete.texto?`<div class="aulem">${esc(e.lembrete.texto)}</div>`:''}
     ${auEscHtml(f,fo)}
-    <div class="aubt">${on?`<span class="auest">${AU_IC.raio}Ligado${on.ver?' · '+esc(on.ver):''}${esc(efxT)} · ${esc(AU_DUR_CURTO[on.dur]||on.dur)}${arma?' · '+esc(itemBase(arma).nome):''}</span><button class="aud" data-audesl="${esc(fo.k)}">${AU_IC.x}Desligar</button>`
+    <div class="aubt">${auFixoNivel(f,e)&&!on?`<span class="auest">${AU_IC.raio}Sempre ligado (nível ${esc(e.ativacao.fixo_nivel)})</span>`:on?`<span class="auest">${AU_IC.raio}Ligado${on.ver?' · '+esc(on.ver):''}${esc(efxT)} · ${esc(AU_DUR_CURTO[on.dur]||on.dur)}${arma?' · '+esc(itemBase(arma).nome):''}</span><button class="aud" data-audesl="${esc(fo.k)}">${AU_IC.x}Desligar</button>`
       :`<button class="auu" data-auusar="${esc(fo.k)}">${e.consumivel&&fo.item?'Usar':'Ligar'}</button>`}</div></div>`}
 function auPainel(f){if(!AUTO)return '';const st=auSt(f);const M=auMods(f);
   const ons=st.on.map(o=>{const fo=M.fontes.find(x=>x.k===o.k);const arma=o.arma?((f.inv||[]).find(x=>x.uid===o.arma)):null;const efxT=o.efx?o.efx.map(x=>'+'+x.valor+' '+(x.alvo==='ataque'?'no ataque':'no dano')).join(', '):'';
     return `<div class="aueo"><div class="aueot"><div class="aueon"><span class="aunm">${AU_IC.raio}<b>${esc(o.nome)}</b>${o.ver?` <small>${esc(o.ver)}</small>`:''}${arma?` <small>em ${esc(itemBase(arma).nome)}</small>`:''}</span><span class="audur">${esc(AU_DUR[o.dur]||o.dur)}</span></div><button class="aud" data-audesl="${esc(o.k)}">${AU_IC.x}Desligar</button></div>${efxT?`<div class="aures">${esc(efxT)}</div>`:fo&&fo.e.resumo?`<div class="aures">${esc(fo.e.resumo)}</div>`:''}</div>`}).join('');
-  const temp=Number(st.pdTemp)||0;
+  const temp=Number(st.pdTemp)||0,tempM=Number(st.pdTempM)||0;
   const sent=[...new Set(M.sent.map(s=>s.t))];
   return `<div class="auef ${ons?'':'vazio'}"><div class="auefh"><span>Efeitos ativos</span>${ons?`<span class="aupass"><button data-aupass="1">Fim do turno</button><button data-aupass="2">Fim da rodada</button><button data-aupass="3">Fim da cena</button></span>`:''}</div>
-    ${ons||'<p class="small">Nada ligado agora. Toque em Usar numa habilidade abaixo.</p>'}${temp?`<div class="aueo"><div class="aueot"><div class="aueon"><span class="aunm"><b>PD temporário</b></span><span class="audur">até o fim da cena</span></div></div><div class="aures">+${temp} PD ganho com habilidades</div></div>`:''}
+    ${ons||'<p class="small">Nada ligado agora. Toque em Ligar numa habilidade abaixo.</p>'}${temp?`<div class="aueo"><div class="aueot"><div class="aueon"><span class="aunm"><b>PD temporário</b></span><span class="audur">até o fim da cena</span></div></div><div class="aures">+${temp} PD ganho com habilidades</div></div>`:''}${tempM?`<div class="aueo"><div class="aueot"><div class="aueon"><span class="aunm"><b>PD temporário</b></span><span class="audur">até o fim da missão</span></div></div><div class="aures">+${tempM} PD ganho com habilidades</div></div>`:''}
     ${sent.length?`<div class="ausent">Sentidos: ${sent.map(esc).join(', ')}</div>`:''}</div>`}
 function auVisaoGeral(f){if(!AUTO)return '';const M=auMods(f),st=auSt(f);const FO=M.fontes.filter(x=>x.e.categoria!=='texto');if(!FO.length)return '';const fe=!MINI['auto_ab'];
   const cat={sempre:'sempre',ativavel:'para usar',situacional:'lembrete'};
@@ -1581,7 +1609,7 @@ function auConjurar(f,k){const o=auRitsAtaque(f).find(x=>x.k===k);if(!o)return;c
   auInval();salvar(f);render();
   auToast(`<b>${esc(o.r.nome)}</b> conjurado${ver!=='normal'?' ('+ver+')':''}${g?` · −${g} PD`:''}${rol}${av.length?`<br><span class="auav">Atenção: ${esc(av.join('; '))}.</span>`:''}`,{rot:'Desfazer',fn:()=>{f.pd.atual=Math.min(Number(f.pd.max)||Infinity,Number(f.pd.atual)+g);if(ligou)st.on=st.on.filter(x=>x!==ligou);auInval();salvar(f);render()}})}
 // poderes/itens que criam um ataque (Arma de Sangue): vira card de golpe enquanto ligado (ou sempre, com afinidade)
-function auGolpesExtras(f){const M=auMods(f),out=[];for(const fo of M.fontes){const cb=fo.e.combate;if(!cb||!cb.arma||fo.rit||fo.item)continue;if(auSt(f).off[fo.k])continue;
+function auGolpesExtras(f){const M=auMods(f),out=[];for(const fo of M.fontes){const cb=fo.e.combate;if(!cb||!cb.arma||fo.rit||fo.item)continue;if(auSt(f).off[fo.k])continue;if(cb.opcao&&auN(cb.opcao)!==auN(auEscDe(f,fo)||''))continue;if(fo.e.nivel_minimo&&(Number(f.nivel)||1)<Number(fo.e.nivel_minimo))continue;
     const on=auOn(f,fo.k);const afin=cb.afinidade&&f.afinidade&&(!fo.e.resumo||true)&&/afinidade/i.test(JSON.stringify(cb.afinidade))&&f.afinidade;const V=auV(cb,on&&on.ver||'normal',f);
     const vale=fo.e.categoria==='ativavel'?(on||(cb.afinidade&&f.afinidade)):(fo.e.categoria==='sempre'&&!/desarmad/i.test(JSON.stringify(cb)));if(!vale||!V.dano)continue;
     const a=cb.arma||{};const corpo=!/dist|disparo|fogo/i.test(a.tipo||'')&&/corpo/i.test(V.alcance||'corpo');
@@ -1774,7 +1802,7 @@ function renderCombate(){const el=$('aba-cmb');if(!el||!ficha)return;const f=fic
   // equipamento
   const eq=(f.inv||[]).map((x,i)=>({x,i})).filter(o=>o.x.estado==='vestida'||(o.x.estado==='empunhada'&&itemBase(o.x).subtipo!=='arma'));
   if(eq.length){h+=`<div class="csec"><span>Equipamento com efeito em combate</span></div>`;
-    h+=eq.map(o=>{const b=itemBase(o.x);const t=o.x.id?efeitoTxt(o.x.id):'';const g=grupoInv(b);const extraTxt=g==='Proteções'?`${b.defesa?'Defesa +'+String(b.defesa).replace(/^\+/,'')+'. ':''}Já somado na Defesa do painel da esquerda.`:'';
+    h+=eq.map(o=>{const b=itemBase(o.x);const t=o.x.id?efeitoTxt(o.x.id):'';const g=grupoInv(b);const extraTxt=g==='Proteções'?`${b.defesa?'Defesa +'+String(b.defesa).replace(/^\+/,'')+'. ':''}Já somado na Defesa da ficha.`:'';
       return `<div class="ceq"><div><b>${esc(b.nome)}</b><span class="tg">${o.x.estado==='vestida'?'vestido':'empunhado'}</span></div>${t||extraTxt?`<p>${esc([t,extraTxt].filter(Boolean).join(' '))}</p>`:''}</div>`}).join('')}
   try{h+=auVisaoGeral(f)}catch(e){}
   el.innerHTML=h}
@@ -1999,7 +2027,7 @@ function abrirLista(qual){
   else{tit=qual==='origem0'?'Origem':'2ª origem';itens=ORIGENS.map(o=>({nome:o.nome,f:o.fonte,d:o.descricao}))}
   itens=[{nome:'',f:'',d:qual==='trilha'?'Remover a trilha':qual==='origem0'?'Sem origem':'Sem segunda origem',vazio:true},...itens];
   listaAtual={qual,itens};$('mTit').textContent=tit;$('mBusca').classList.remove('hidden');$('mInput').value='';desenharLista();
-  $('modal').classList.remove('hidden');setTimeout(()=>$('mInput').focus(),50);
+  if($('modal').classList.contains('hidden')){$('modal').classList.remove('hidden');$('mCorpo').scrollTop=0}setTimeout(()=>$('mInput').focus(),50);
 }
 function semAcento(s){return String(s).normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase()}
 function desenharLista(){
@@ -2017,7 +2045,7 @@ function mostrarInfo(qual){
   else{const o=acharOrigem(ficha.origens[qual==='origem0'?0:1]);if(!o)return;tit=o.nome;const pod=[].concat(o.poder||[]),alt=[].concat(o.poder_alt||[]);
     html=`<p>${esc(o.descricao)}</p><p><b>Perícias:</b> ${esc([].concat(o.pericias||[]).join(', '))}</p><p><b>Poder:</b> ${esc(pod.join(' / '))}${alt.length?`<br><b>Poder alternativo:</b> ${esc(alt.join(' / '))}`:''}</p><p class="small">${esc(o.fonte)}</p>`}
   if(!html)return;
-  $('mTit').textContent=tit;$('mBusca').classList.add('hidden');$('mCorpo').className='corpo';$('mCorpo').innerHTML=html;$('modal').classList.remove('hidden');
+  $('mTit').textContent=tit;$('mBusca').classList.add('hidden');$('mCorpo').className='corpo';$('mCorpo').innerHTML=html;{const h0=$('modal').classList.contains('hidden');$('modal').classList.remove('hidden');if(h0)$('mCorpo').scrollTop=0};
 }
 
 // ---------- modo editar/jogar ----------
@@ -2035,7 +2063,7 @@ function mexer(t,d,f=ficha,local=true){const v=f[t];let abrir=false;
     if(t==='pd'&&v.max>0&&v.atual<=0&&Number(v.temp||0)<=0&&(dano>0||antes<=0)){abrir=antes<=0&&f.traumaPendente===false;f.traumaPendente=true}}
   else{v.atual=Math.min(v.max,v.atual+d);if(t==='pd'&&v.atual>0)f.traumaPendente=false}
   salvar(f);if(ficha&&f.id===ficha.id){render();if(abrir&&local&&tela==='ficha')abrirTeste('trauma')}renderHome()}
-function caixa(tit,html){try{$('modal').querySelector('.box').classList.remove('iawide','clwide')}catch(e){}$('mTit').textContent=tit;$('mBusca').classList.add('hidden');$('mCorpo').className='corpo';$('mCorpo').innerHTML=html;$('modal').classList.remove('hidden')}
+function caixa(tit,html){try{$('modal').querySelector('.box').classList.remove('iawide','clwide')}catch(e){}$('mTit').textContent=tit;$('mBusca').classList.add('hidden');$('mCorpo').className='corpo';$('mCorpo').innerHTML=html;{const h0=$('modal').classList.contains('hidden');$('modal').classList.remove('hidden');if(h0)$('mCorpo').scrollTop=0}}
 function abrirAjuste(t){const v=ficha[t],nome=t==='vida'?'Vida':'PD';
   caixa(nome,`<div class="lbl">Valor</div><input id="ajVal" type="number" inputmode="numeric" placeholder="ex.: 7">
    <div class="row" style="margin-top:10px"><button id="ajDano" style="flex:1;border-color:var(--vida)">Dano / gasto</button><button id="ajCura" style="flex:1">Cura</button></div>
@@ -2273,8 +2301,8 @@ function regAcao(a,c){const r=regSelecao(),root=document.querySelector('#aba-reg
   else if(a==='bm'){let bl=r.startContainer.nodeType===1?r.startContainer:r.startContainer.parentElement;while(bl&&bl.parentElement!==root)bl=bl.parentElement;if(bl){const k=[...root.children].indexOf(bl),t40=bl.textContent.slice(0,40);const j=M.findIndex(m=>m.t==='bm'&&m.txt===t40);if(j>=0)M.splice(j,1);else M.push({t:'bm',b:k,txt:t40})}}
   else if(a==='x'){for(let k=M.length-1;k>=0;k--){const m=M[k];if(m.t==='bm')continue;if(m.i<i+n&&m.i+m.n>i)M.splice(k,1)}}
   getSelection().removeAllRanges();regBarra().classList.add('hidden');salvar();renderReg()}
-function regInline(s){return esc(s).replace(/\[\[([^\]|]+)(?:\|([^\]]+))?\]\]/g,(m,a,b)=>{const alvo=a.split('#')[0].trim();const ok=BIB&&BIB.regras&&BIB.regras.some(r=>r.nome===alvo);return ok?`<a href="#" data-regir="${esc(alvo)}">${b||a}</a>`:(b||a)}).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<i>$2</i>')}
-function regMd(txt){const L=txt.split('\n');let h='',i=0;const cel=l=>l.trim().replace(/^\||\|$/g,'').split('|').map(c=>c.trim());
+function regInline(s){return esc(s).replace(/\[\[([^\]|\\]+)(?:\\?\|([^\]]+))?\]\]/g,(m,a,b)=>{const alvo=a.split('#')[0].trim();const ok=BIB&&BIB.regras&&BIB.regras.some(r=>r.nome===alvo);return ok?`<a href="#" data-regir="${esc(alvo)}">${b||a}</a>`:(b||a)}).replace(/\*\*([^*]+)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*\n]+)\*/g,'$1<i>$2</i>')}
+function regMd(txt){const L=txt.split('\n');let h='',i=0;const cel=l=>l.trim().replace(/^\||\|$/g,'').split(/(?<!\\)\|/).map(c=>c.trim().replace(/\\\|/g,'|'));
   while(i<L.length){let l=L[i];
     if(/^\|/.test(l)){const rows=[];while(i<L.length&&/^\|/.test(L[i]))rows.push(L[i++]);const hd=cel(rows[0]),bd=rows.slice(rows[1]&&/^\|[\s:|-]+\|?$/.test(rows[1])?2:1).map(cel);h+=`<div class="rgtw"><table class="rgt"><thead><tr>${hd.map(c=>`<th>${regInline(c)}</th>`).join('')}</tr></thead><tbody>${bd.map(r=>`<tr>${r.map(c=>`<td>${regInline(c)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;continue}
     if(/^### /.test(l)){h+=`<h5>${regInline(l.slice(4))}</h5>`;i++;continue}
@@ -2526,7 +2554,7 @@ const PROF_TXT={simples:'armas simples',taticas:'armas táticas',pesadas:'armas 
 function abrirSelClasse(){const f=ficha;let sel=f.classe||'';
   const desenhar=()=>{$('mCorpo').innerHTML=`<div class="clg">${CLASSES.map(c=>{const t=TAB[c]||{pv:[0,0],pd:[0,0]},[d,cor,ic]=CLASSE_INFO[c]||['','#888','•'],pr=(PROF_CLASSE[c]||[]).map(k=>PROF_TXT[k]).filter(Boolean),on=sel===c,at=f.classe===c,sob=c==='Sobrevivente';
       return `<div class="clc ${on?'on':''}" data-clsel="${c}" style="--cc:${cor}"><div class="clic">${ic}</div><h4>${c}${at?' <small>atual</small>':''}</h4><div class="cld">${esc(d)}</div>
-      <div class="clst"><div>PV iniciais<b>${t.pv[0]}+VIG</b></div><div>PD iniciais<b>${t.pd[0]}+PRE</b></div><div>${sob?'Por estágio':'Por nível'}<b>+${t.pv[1]} PV</b></div><div>${sob?'Por estágio':'Por nível'}<b>+${t.pd[1]} PD</b></div></div>
+      <div class="clst"><div>PV iniciais<b>${t.pv[0]}+VIG</b></div><div>PD iniciais<b>${t.pd[0]}+PRE</b></div><div>${sob?'Por estágio':'Por nível'}<b>+${t.pv[1]}${sob?'':'+VIG'} PV</b></div><div>${sob?'Por estágio':'Por nível'}<b>+${t.pd[1]}${sob?'':'+PRE'} PD</b></div></div>
       <ul>${PER_CLASSE[c]?`<li>${PER_CLASSE[c]} perícias + INT</li>`:'<li>Perícias da classe</li>'}${pr.length?`<li>${esc(pr.join(', ').replace(/^./,x=>x.toUpperCase()))}</li>`:''}</ul>
       <button class="${on?'pri':''}" data-clok="${c}" ${at?'disabled':''}>${at?'Classe atual':on?'Escolher '+c:'Ver e escolher'}</button></div>`}).join('')}</div>`};
   caixa('Escolher classe','');$('mTit').innerHTML='Escolher classe <button class="clnone" data-clnone>Sem classe</button>';const bx=$('modal').querySelector('.box');bx.classList.add('clwide');desenhar();
@@ -2560,7 +2588,7 @@ function abrirSelTrilha(aba){const f=ficha;selAberto=null;
     const prev=t?`<div class="pvh">${esc(t.nome)}</div><div class="pvs">${esc(t.fonte)}</div>${corpoDe(t)}`:'';
     if(W){$('stPrev').innerHTML=prev||'<div class="iavazio">Toque numa trilha pra ver as habilidades de cada nível.</div>';if(soPrev===true)return}
     else if(t){$('stLista').innerHTML='<button data-stvolta style="margin-bottom:8px">‹ Voltar</button>'+prev;return}
-    $('stLista').innerHTML=(ls.length?`<div class="small" style="margin:0 0 6px;color:var(--dim)">${ls.length} trilhas</div><div class="pcg">`+ls.map(x=>{const id=x.arq||x.nome;return pccard(`data-stab="${esc(id)}"`,x.nome,x.fonte,(x.habs||[]).slice(0,2).map(h=>h[0]),selAberto===id,f.trilha===x.nome,favBtn('tri',id,FVt.has(id)))}).join('')+'</div>':'<p class="small">Nenhuma trilha.</p>')};
+    $('stLista').innerHTML=(ls.length?`<div class="small" style="margin:0 0 6px;color:var(--dim)">${ls.length} ${ls.length===1?'trilha':'trilhas'}</div><div class="pcg">`+ls.map(x=>{const id=x.arq||x.nome;return pccard(`data-stab="${esc(id)}"`,x.nome,x.fonte,(x.habs||[]).slice(0,2).map(h=>h[0]),selAberto===id,f.trilha===x.nome,favBtn('tri',id,FVt.has(id)))}).join('')+'</div>':'<p class="small">Nenhuma trilha.</p>')};
   caixa('Escolher trilha',`${temGeral?`<div class="row" style="flex-wrap:nowrap;margin-bottom:8px"><button data-staba="classe" class="${aba==='classe'?'on':''}" style="flex:1;font-size:12px">De ${esc((f.classe||'classe').toLowerCase())}</button><button data-staba="geral" class="${aba==='geral'?'on':''}" style="flex:1;font-size:12px">Gerais</button></div>`:''}
     <div class="pcbus"><input id="stBusca" placeholder="Buscar trilha ou habilidade">${favSoBtn('tri')}<button data-stnone>Sem trilha</button></div><div id="stLista" class="pclista" style="margin-top:8px"></div>`);
   telaLarga('stPrev');$('stBusca').oninput=()=>{selAberto=null;desenhar()};favRedesenhar=()=>desenhar();desenhar();
@@ -2581,7 +2609,7 @@ function abrirSelOrigem(idx){const f=ficha;selAberto=null;
     const prev=o?`<div class="pvh">${esc(o.nome)}</div><div class="pvs">${esc(o.fonte)}</div>${corpoDe(o)}`:'';
     if(W){$('soPrev').innerHTML=prev||'<div class="iavazio">Toque numa origem pra ver as perícias e os poderes.</div>';if(soPrev===true)return}
     else if(o){$('soLista').innerHTML='<button data-sovolta style="margin-bottom:8px">‹ Voltar</button>'+prev;return}
-    $('soLista').innerHTML=`<div class="small" style="margin:0 0 6px;color:var(--dim)">${ls.length} origens</div><div class="pcg">`+ls.slice(0,300).map(x=>pccard(`data-soab="${esc(x.nome)}"`,x.nome,x.fonte,[].concat(x.pericias||[]).slice(0,3),selAberto===x.nome,f.origens[idx]===x.nome,favBtn('ori',x.nome,FVo.has(x.nome)))).join('')+'</div>'+(ls.length>300?'<p class="small">Mostrando 300. Use a busca.</p>':'')};
+    $('soLista').innerHTML=`<div class="small" style="margin:0 0 6px;color:var(--dim)">${ls.length} ${ls.length===1?'origem':'origens'}</div><div class="pcg">`+ls.slice(0,300).map(x=>pccard(`data-soab="${esc(x.nome)}"`,x.nome,x.fonte,[].concat(x.pericias||[]).slice(0,3),selAberto===x.nome,f.origens[idx]===x.nome,favBtn('ori',x.nome,FVo.has(x.nome)))).join('')+'</div>'+(ls.length>300?'<p class="small">Mostrando 300. Use a busca.</p>':'')};
   caixa(idx?'Escolher 2ª origem':'Escolher origem',`<div class="pcbus"><input id="soBusca" placeholder="Buscar origem, perícia ou poder">${favSoBtn('ori')}<button data-sonone>${idx?'Sem 2ª origem':'Sem origem'}</button></div><div id="soLista" class="pclista" style="margin-top:8px"></div>`);
   telaLarga('soPrev');$('soBusca').oninput=()=>{selAberto=null;desenhar()};favRedesenhar=()=>desenhar();desenhar();
   $('mCorpo').onclick=e=>{if(e.target.closest('[data-sonone]')){f.origens[idx]='';salvar();render();fecharModal();return}
@@ -2721,7 +2749,7 @@ function abrirAddRit(op={}){const f=ficha;let sel=null;const hab=op.hab||null;
     if(q)ls=ls.filter(r=>{const bt=BIB&&BIB.rituais?BIB.rituais.find(x=>x.nome===r.nome):null;return semAcento(r.nome+' '+(r.elemento||'')+' '+(bt?bt.texto||'':'')).includes(q)});
     const FAC=raFacetas(),base=ls;ls=ls.filter(r=>raPassa(r,FAC));if($('raFp'))$('raFp').innerHTML=raPainel(FAC,base);const nf=Object.values(raF.fs).reduce((a2,v)=>a2+(v||[]).length,0);if($('raFb'))$('raFb').textContent=nf?'Filtros · '+nf:'Filtros';
     ls.sort(raF.ord==='az'?(a2,b2)=>a2.nome.localeCompare(b2.nome,'pt'):raF.ord==='el'?(a2,b2)=>RA_EL(a2).localeCompare(RA_EL(b2),'pt')||a2.nome.localeCompare(b2.nome,'pt'):(a2,b2)=>((Number(a2.circulo)||9)-(Number(b2.circulo)||9))||a2.nome.localeCompare(b2.nome,'pt'));const FVr=favs('rit');ls.sort((a2,b2)=>FVr.has(b2.nome)-FVr.has(a2.nome));const cm=circMax(f);
-    $('raLista').innerHTML=`<div class="small" style="margin:0 0 6px;color:var(--dim)">${ls.length} rituais</div><div class="rgrid add rt-p" id="raGrid"></div><div id="raMais" style="height:1px"></div>${ls.length?'':'<p class="small">Nada encontrado.</p>'}`;
+    $('raLista').innerHTML=`<div class="small" style="margin:0 0 6px;color:var(--dim)">${ls.length} ${ls.length===1?'ritual':'rituais'}</div><div class="rgrid add rt-p" id="raGrid"></div><div id="raMais" style="height:1px"></div>${ls.length?'':'<p class="small">Nada encontrado.</p>'}`;
     const card=r=>cartaRit(r,((Number(r.circulo)>cm&&Number(r.circulo)!==0)?'data-acima="1" ':'')+(sel&&sel.nome===r.nome?'data-rasel="1"':'')).replace('<div class="rband',favBtn('rit',r.nome,FVr.has(r.nome))+'<div class="rband');let n=0;const gd=$('raGrid');
     const mais=()=>{if(n>=ls.length)return;gd.insertAdjacentHTML('beforeend',ls.slice(n,n+60).map(card).join(''));n+=60};mais();
     try{raObs&&raObs.disconnect()}catch(e){}if(n<ls.length&&window.IntersectionObserver){raObs=new IntersectionObserver(es=>{if(es.some(x=>x.isIntersecting)){mais();if(n>=ls.length)raObs.disconnect()}},{rootMargin:'600px'});raObs.observe($('raMais'))}else while(n<ls.length)mais()};
@@ -3532,6 +3560,7 @@ function fmt(c){return c.slice(0,3)+'-'+c.slice(3)}
 function entrar(code,fichaId,auto=false){
   limparP(); salaAtual=code; salaFichaId=fichaId; try{localStorage.setItem(KEY_SALA,JSON.stringify({code,fichaId}))}catch{}
   stP(auto?'Reconectando à sala '+fmt(code)+'…':'Conectando…'); renderSessao(); renderHome();
+  if(typeof Peer==='undefined'){stP('Não deu pra conectar: a conexão com o servidor não carregou. Confira a internet e recarregue a página.','err');renderSessao();renderHome();return}
   peerP=new Peer();
   peerP.on('open',()=>{
     conn=peerP.connect(PREFIX+code,{reliable:true,metadata:{fichaId}});
@@ -3601,6 +3630,7 @@ function abrirSala(code,tentativa=0){
   try{peerM&&peerM.destroy()}catch{}
   codeM=code; guardarMesa();
   stM(tentativa?'Reabrindo a sala '+fmt(code)+'…':'Abrindo sala…');
+  if(typeof Peer==='undefined'){stM('Não deu pra abrir a sala: a conexão com o servidor não carregou. Confira a internet e recarregue a página.','err');return}
   peerM=new Peer(PREFIX+code);
   peerM.on('open',()=>{$('codeOut').textContent=fmt(code);$('salaInfo').classList.remove('hidden');$('btnFechar').classList.remove('hidden');
     stM('Sala aberta. Se recarregar a página, ela reabre sozinha com o mesmo código.','ok')});
