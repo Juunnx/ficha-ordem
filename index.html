@@ -1051,7 +1051,7 @@ html[data-skin="ambar"] header h1::after{content:"_";color:#ff9a1f;animation:skp
 <div id="modal" class="modal hidden"><div class="box"><div class="hd"><b id="mTit"></b><button id="mFechar">Fechar</button></div><div id="mBusca" style="padding:10px 12px 0"><input id="mInput" placeholder="Buscar…"></div><div id="mCorpo" class="lista"></div></div></div>
 <script>
 const $=id=>document.getElementById(id);
-const VERSAO='2027-01-02.25';
+const VERSAO='2027-01-02.26';
 const PREFIX='ordem-mesa-juunnx-';
 // avisa quando tem versão nova do site
 setInterval(async()=>{try{const t=await (await fetch(location.pathname+'?v='+Date.now(),{cache:'no-store'})).text();const m=t.match(/const VERSAO='([^']+)'/);
@@ -2982,7 +2982,8 @@ $('aba-inv').addEventListener('click',e=>{const t=e.target;{const rq=t.closest('
   if(t.closest('[data-icup]')){abrirEnvioIcone(invSel);return}
   if(t.closest('[data-ip0add]')){abrirP0();return}
   const itm=t.closest('[data-itam]');if(itm){invTamSel=itm.dataset.itam;try{localStorage.setItem('invTam',invTamSel)}catch(e){}renderInv();return}const iog=t.closest('[data-iorg]');if(iog&&invOrg&&INV_CONF.size){const el=$('aba-inv');const m=el&&el.querySelector('.iorgav');if(m){m.textContent='Arrume os itens em vermelho antes de concluir: arraste pra um espaço livre ou gire de novo.';m.classList.add('iaviso')}el&&el.querySelectorAll('.iconf').forEach(x=>{x.classList.add('ibate');setTimeout(()=>x.classList.remove('ibate'),450)});return}
-  if(iog){invOrg=!invOrg;if(invOrg){invSel=null;if(ordemDe('inv')!=='minha'){ficha.ordem=ficha.ordem||{};ficha.ordem.inv='minha';salvar()}}renderInv();return}
+  if(iog&&invOrg){const el=$('aba-inv');const fo=el?[...el.querySelectorAll('.igr .ifora')]:[];if(fo.length){const m=el.querySelector('.iorgav');if(m){m.textContent='Ainda tem item em Fora da grade: arraste pra dentro da grade antes de concluir.';m.classList.add('iaviso')}fo.forEach(x=>{x.classList.add('ibate');setTimeout(()=>x.classList.remove('ibate'),450)});const lb=el.querySelector('.iforalbl');lb&&lb.scrollIntoView({block:'nearest',behavior:'smooth'});return}}
+   if(iog){invOrg=!invOrg;if(invOrg){invSel=null;if(ordemDe('inv')!=='minha'){ficha.ordem=ficha.ordem||{};ficha.ordem.inv='minha';salvar()}}renderInv();return}
   if(t.closest('.igr[data-org]')&&t.closest('[data-iopen]'))return;
   const op=t.closest('[data-iopen]');if(op&&!t.closest('.dh')){invSel=invSel===op.dataset.iopen?null:op.dataset.iopen;renderInv();return}
   const q=t.closest('[data-iq]');if(q){e.stopPropagation();e.preventDefault();const x=ficha.inv[Number(q.dataset.i)];x.qtd=Math.max(0,(Number(x.qtd)||1)+Number(q.dataset.iq));x.qtdOn=true;if(x.qtd===0)ficha.inv.splice(Number(q.dataset.i),1);salvar();render();return}
